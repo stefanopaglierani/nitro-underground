@@ -368,14 +368,14 @@ normal map tolte. Terreno, strade e villaggi sono generati.
 | Jersey Barrier | emran.bayati | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-b52246c9611a42a99a03b425535a0237 |
 | Road Barrier | sousinho | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-85b489ac36344ca9af98a78ecffa186f |
 | Concrete fence | BlackMike | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-1ca049b5951542f094ef409f74534ae3 |
-| Brick Shop Building | Lowpoly | Fridqeir | Sketchfab | 1868 |
+| Brick Shop Building / Lowpoly | Fridqeir | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-548d4a0e62b54efcab4483fb6d0c3611 |
 | LP Americans House Mobile | spaceparmesan | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-bdd2465e5ff54fe09701cd55b9543b25 |
 | Suburban shabby house low poly | simlion | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-f4678340de204c829e79a01f216e1be0 |
 | Old Wooden House | rescue3d | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-5dcfdaa520814efa931275563ffb7391 |
 | Barn with mini-shop (old age) | Dorin.Stoica | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-5e59322d38d445ada354967ef5932abf |
 | Small Brick House | jimbogies | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-c9ef0a360eff405682015c8813eee41d |
 | The gas pump | ivanjirons0708 | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-47e11796eae3458e955c0809bfcf47cf |
-| Building | Container | Metal | yadrogames | CC BY 4.0 |
+| Building / Container / Metal | yadrogames | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-36380c606bae46848237e9bbe073fa3b |
 | Small Warehouse | WardsterSAW | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-c7f4c017c20943cb9e9e559822a5c402 |
 | Stack Of Bricks (Game Ready / 2K PBR) | meerschaumdigital | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-1a9092ab6cb243d990fddad116f04825 |
 | Old rubbish Skip | sousinho | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-2f9aa03ede3a46a0888e76fed382667f |

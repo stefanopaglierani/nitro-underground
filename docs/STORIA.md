@@ -1,6 +1,6 @@
 # Storia dello sviluppo
 
-Il diario di bordo di Nitro Underground, dalla prima idea alla v0.12, in 7 giorni e 13 versioni.
+Il diario di bordo di Nitro Underground, dalla prima idea alla v0.23, in 14 giorni e 30 versioni.
 
 Ogni versione segue lo stesso ciclo: **Stefano prova la build** sul telefono Android o sul PC,
 scrive cosa non va e cosa vuole, **Claude la costruisce** e la verifica con le prove automatiche,
@@ -34,24 +34,27 @@ Per l'architettura completa vedi [TECNICO.md](TECNICO.md). Le voci più recenti 
 | v0.11 | 31/10/2026 | Circuiti scritti come mappe di testo, ambientazioni rifatte, Deserto | [#17](https://github.com/stefanopaglierani/nitro-underground/pull/17) |
 | v0.11.1 | 31/10/2026 | Sterzo più dolce, niente ribaltamenti in aria, garage da 7 | [#17](https://github.com/stefanopaglierani/nitro-underground/pull/17) |
 | v0.12 | 02/11/2026 | Stabilizzazione: pausa, polizia più giusta, rivali e traffico più furbi | [#19](https://github.com/stefanopaglierani/nitro-underground/pull/19) |
-| v0.13.1 | 04/11/2026 | Il telefono si bloccava: auto e texture alleggerite, addio fumetto 2.5D (grafica realistica di base), via i guardrail, nuova polizia | ramo `claude/project-thread-8bmj8s` |
-| v0.14 | 05/11/2026 | OpenGL sul telefono, nuovo garage di 5 auto guidato anche dai rivali, traffico con 9 auto dettagliate, auto "pre-cotte" per un menù più veloce, via tutte le auto low poly | ramo `claude/project-thread-8bmj8s` |
-| v0.15 | 06/11/2026 | Solo auto "vendibili" (CC BY): 14 nel garage e per i rivali, 4 volanti, 13 mezzi nel traffico; nomi inventati e loghi tolti alle auto di marchi reali | ramo `claude/project-thread-8bmj8s` |
-| v0.16 | 06/11/2026 | Auto lontane in versione leggera contro gli scatti, asfalto a filo del terreno, avviso rosso di contromano, Petalo Roadster non più sospesa | ramo `claude/project-thread-8bmj8s` |
-| v0.17 | 07/11/2026 | Si entra direttamente nel garage (3 auto, scelta definitiva, denaro e reputazione), minimappa in gara, caricamento con la serranda del garage che si apre | ramo `claude/project-thread-v3cjse` |
-| v0.18 | 07/11/2026 | Pagina d'attesa con START, denaro e reputazione che si guadagnano in gara, asfalto 10 cm sopra il terreno, traiettoria semitrasparente | ramo `claude/project-thread-v3cjse` |
-| v0.19 | 08/11/2026 | Dealer con 14 auto, colore RGB ed elaborazioni a 5 livelli; nuova combo delle derapate; dopo la Costa la Città | ramo `claude/project-thread-v3cjse` |
-| v0.21 | 08/11/2026 | Ambienti più ricchi: 51 modelli nuovi (boschi, rocce, case americane, arredo urbano, pali della luce, cartelli americani), neon della città ridotti a un terzo | ramo `claude/project-thread-u6ha4a` |
-| v0.22 | 08/11/2026 | Profilo grafico leggero per il telefono; freno, freno a mano e nitro sistemati, auto più pesanti, rientro in pista nel verso giusto | ramo `claude/project-thread-u6ha4a` |
-| v0.23 | 09/11/2026 | Prima gara su un mondo generato dagli strumenti: isola con strada, villaggi e collisioni in un solo file | ramo `claude/mondo-generato-isola` |
-| v0.24 | 10/11/2026 | Isola x5 caricata a tessere; auto della polizia preparate durante il caricamento | ramo `claude/mondo-x5` |
-| v0.25 | 11/11/2026 | Isola x5 con texture, mare, due villaggi, alberi e modelli leggeri da lontano | ramo `claude/mondo-x5-aspetto` |
-| v0.26 | 11/11/2026 | Circuito Costa nel mondo unico, a giro chiuso, con villaggio e strada di collegamento | ramo `claude/mondo-x5-costa` |
-| v0.27 | 22/11/2026 | Comandi da PC: WASD, telecamera con le frecce in 4 viste, schermo intero, primo eseguibile Windows | ramo `claude/controlli-pc-fullscreen` |
-| v0.28 | 22/11/2026 | ABS e TCS (tasti R e T) con spia di intervento, pulsante EXIT, partita azzerata, tutte le 51 auto al Dealer | ramo `claude/abs-tcs-exit-dealer` |
-| v0.29 | 22/11/2026 | Avversari più bravi: niente più spinta al giocatore in partenza, spazio a chi è affiancato, frenate dosate, traffico che si sposta, 25% di traffico in meno | ramo `claude/project-thread-vhvw0q` |
-| v0.30 | 22/11/2026 | L'isola tropicale del periodo Unreal a tessere, prima gara della campagna; poi Isola X5 e tutti gli altri circuiti | ramo `claude/isola-tropicale` |
-| v0.31 | 22/11/2026 | Telecamera col solo tasto V: via abitacolo e frecce, nuova vista a terra davanti al paraurti | ramo `claude/project-thread-2wp00z` |
+| v0.13.1 | 04/11/2026 | Il telefono si bloccava: auto e texture alleggerite, addio fumetto 2.5D (grafica realistica di base), via i guardrail, nuova polizia | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.14 | 05/11/2026 | OpenGL sul telefono, nuovo garage di 5 auto guidato anche dai rivali, traffico con 9 auto dettagliate, auto "pre-cotte" per un menù più veloce, via tutte le auto low poly | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.15 | 06/11/2026 | Solo auto "vendibili" (CC BY): 14 nel garage e per i rivali, 4 volanti, 13 mezzi nel traffico; nomi inventati e loghi tolti alle auto di marchi reali | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.16 | 06/11/2026 | Auto lontane in versione leggera contro gli scatti, asfalto a filo del terreno, avviso rosso di contromano, Petalo Roadster non più sospesa | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.17 | 07/11/2026 | Si entra direttamente nel garage (3 auto, scelta definitiva, denaro e reputazione), minimappa in gara, caricamento con la serranda del garage che si apre | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.18 | 07/11/2026 | Pagina d'attesa con START, denaro e reputazione che si guadagnano in gara, asfalto 10 cm sopra il terreno, traiettoria semitrasparente | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.19 | 08/11/2026 | Dealer con 14 auto, colore RGB ed elaborazioni a 5 livelli; nuova combo delle derapate; dopo la Costa la Città | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.20-v0.20.4 | 08/11/2026 | Dealer rifatto: auto grande sul piatto girevole, sezioni, vendita, 15 colori, tuning a schede, pulsanti a icone; showroom con pavimento 3D, ombre e riflesso | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.21 | 08/11/2026 | Ambienti più ricchi: 51 modelli nuovi (boschi, rocce, case americane, arredo urbano, pali della luce, cartelli americani), neon della città ridotti a un terzo | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.22 | 08/11/2026 | Profilo grafico leggero per il telefono; freno, freno a mano e nitro sistemati, auto più pesanti, rientro in pista nel verso giusto | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.22.1-v0.22.2 | 08/11/2026 | Garage e dealer con le icone del foglio di icone racing scelto da Stefano | [#20](https://github.com/stefanopaglierani/nitro-underground/pull/20) |
+| v0.23 | 09/11/2026 | Prima gara su un mondo generato dagli strumenti: isola con strada, villaggi e collisioni in un solo file; APK di prova costruito nel cloud con i numeri delle prestazioni a schermo | [#22](https://github.com/stefanopaglierani/nitro-underground/pull/22), [#23](https://github.com/stefanopaglierani/nitro-underground/pull/23) |
+| v0.24 | 10/11/2026 | Isola x5 caricata a tessere; auto della polizia preparate durante il caricamento | [#25](https://github.com/stefanopaglierani/nitro-underground/pull/25) |
+| v0.25 | 11/11/2026 | Isola x5 con texture, mare, due villaggi, alberi e modelli leggeri da lontano | [#26](https://github.com/stefanopaglierani/nitro-underground/pull/26) |
+| v0.26 | 11/11/2026 | Circuito Costa nel mondo unico, a giro chiuso, con villaggio e strada di collegamento | [#27](https://github.com/stefanopaglierani/nitro-underground/pull/27) |
+| — | 22/11/2026 | Solo PC: tolta la versione Android (APK, preset di esportazione, script di build), aggiunta l'esportazione per Windows | [#29](https://github.com/stefanopaglierani/nitro-underground/pull/29) |
+| v0.27 | 22/11/2026 | Comandi da PC: WASD, telecamera con le frecce in 4 viste, schermo intero, primo eseguibile Windows | [#30](https://github.com/stefanopaglierani/nitro-underground/pull/30) |
+| v0.28 | 22/11/2026 | ABS e TCS (tasti R e T) con spia di intervento, pulsante EXIT, partita azzerata, tutte le 51 auto al Dealer | [#31](https://github.com/stefanopaglierani/nitro-underground/pull/31) |
+| v0.29 | 22/11/2026 | Avversari più bravi: niente più spinta al giocatore in partenza, spazio a chi è affiancato, frenate dosate, traffico che si sposta, 25% di traffico in meno | [#32](https://github.com/stefanopaglierani/nitro-underground/pull/32) |
+| v0.30 | 22/11/2026 | L'isola tropicale del periodo Unreal a tessere, prima gara della campagna; poi Isola X5 e tutti gli altri circuiti | [#33](https://github.com/stefanopaglierani/nitro-underground/pull/33) |
+| v0.31 | 22/11/2026 | Telecamera col solo tasto V: via abitacolo e frecce, nuova vista a terra davanti al paraurti | [#34](https://github.com/stefanopaglierani/nitro-underground/pull/34) |
 
 ## Le svolte principali
 
@@ -67,6 +70,21 @@ di Stefano sul telefono:
 4. **Da circuiti generati con formule a circuiti scritti come mappe** (v0.11): ora i circuiti li
    può disegnare chiunque, anche senza programmare.
 5. **Da 54 auto a 7** (v0.5 → v0.11.1): meno auto, ma dettagliate e scelte una per una.
+6. **Dal fumetto 2.5D di nuovo al realistico** (v0.13): sul telefono di prova il gioco si
+   bloccava al caricamento; Stefano ha deciso di tornare alla grafica realistica, e poi a OpenGL (v0.14).
+7. **Solo auto che si potrebbero vendere** (v0.15): tutte le auto in gioco sono CC BY, con nomi
+   inventati; i modelli non commerciali sono usciti anche dal repository.
+8. **Dal menu al garage** (v0.17-v0.18): il gioco si apre con una pagina START e un garage con
+   denaro e reputazione che si guadagnano in gara, le prime fondamenta di una carriera.
+9. **Dal garage al dealer** (v0.19-v0.20.4): si comprano e vendono auto, si verniciano e si
+   elaborano; le gare diventano una campagna (Costa, Città, Deserto, Montagna).
+10. **Un profilo apposta per il telefono** (v0.22): la v0.21, con ambienti molto più ricchi,
+   sull'A51 scattava; il gioco ora riconosce il telefono e alleggerisce la grafica da solo.
+11. **Dal mondo a circuiti a un'isola a tessere** (v0.23-v0.26, v0.30): prima un'isola generata
+   dagli strumenti, poi un mondo cinque volte più grande caricato a pezzi attorno all'auto, infine
+   l'isola tropicale come prima gara della campagna.
+12. **Dal telefono al PC** (22 novembre): dopo una prova con Unreal Engine, Stefano è rimasto su
+   Godot e ha scelto di fare il gioco solo per PC; comandi da tastiera, ABS e TCS (v0.27-v0.31).
 
 ---
 
@@ -934,11 +952,24 @@ gli strumenti privati UPTG e UPRG: dentro il gioco non c'è il loro codice. `scr
 partenza, checkpoint, percorso dei rivali, traffico, polizia e rientro in pista. Il mondo non è
 ancora nella campagna: si avvia con `--level=isola`.
 
+Subito dopo (PR #23) è arrivato un **APK di prova costruito nel cloud**, gratis, senza installare
+niente sul PC: `.github/workflows/apk-prova.yml` è un flusso di GitHub Actions che a ogni
+aggiornamento di `prova-pc` scarica Godot 4.7.2 e i template Android, crea una chiave di firma usa
+e getta e costruisce l'APK. In questa build l'app si chiama "Nitro Prova" e si installa accanto al
+gioco vero, e l'isola diventa la prima gara della campagna (solo qui). Con il profilo telefono
+`scripts/baked_world.gd` mostra a schermo FPS (anche il minimo), memoria, triangoli e chiamate di
+disegno, per misurare l'isola direttamente sul Galaxy A51.
+
 **Verifica ed esito:** gare complete con il pilota automatico, rivali, traffico e polizia, in
 headless, in Vulkan e in OpenGL con il profilo del telefono. Stefano l'ha guidata sul PC e ne è
 soddisfatto. Il telefono vero non è stato provato: con il profilo telefono il PC disegna circa un
 milione di triangoli, quasi il doppio di Costa, e il file aggiunge 45 MB. I modelli sono elencati
 in [`assets/LICENSES.md`](../assets/LICENSES.md).
+
+Per l'APK di prova: build riuscita su GitHub in circa due minuti e mezzo (APK da 480 MB con l'app
+"prova" e l'isola dentro) e gara completa sul PC con il profilo telefono e i numeri a schermo.
+L'installazione e la gara su un telefono vero non sono ancora state provate; la chiave di firma
+cambia a ogni build, quindi per aggiornare va prima disinstallata "Nitro Prova".
 
 ## v0.24 — Un mondo cinque volte più grande, a tessere (10 novembre)
 
@@ -1199,7 +1230,6 @@ provata.
 - Provare l'isola tropicale; sistemare le strade scavate in collina e le pareti a picco dei suoi dati; edifici e villaggi.
 - Costa più fedele all'originale: palme, faro e lungomare.
 - Tappa 4 del mondo unico: Città, Deserto e Montagna.
-
 - Pezzi di strada (incrocio, strada con parcheggio) dentro i circuiti, se approvato; ponte ad arco con la mappa 3D completa.
 - Gli altri pulsanti (garage, menù) nello stesso stile neon; gare che pagano in modo diverso, cosa mostra la mappa.
 - Togliere i loghi dipinti nelle texture delle auto di marchi reali; aggiungere i mezzi della seconda ricerca (fuoristrada, pick-up, buggy, traffico di città).

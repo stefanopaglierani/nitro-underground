@@ -28,11 +28,11 @@ game designer) e vuole capire cosa c'è dietro gli screenshot.
 
 | | |
 |---|---|
-| Durata | 5 giorni, dal 27 al 31 ottobre 2026 (concept → v0.11.1) |
-| Versioni provate su telefono o PC | 12 (v0.1 → v0.11.1), più varianti di prova |
-| Codice | ~7.500 righe di GDScript nel gioco, ~500 di shader, ~1.000 di strumenti e test |
-| Circuiti | 4 (Montagna, Costa, Città di notte, Deserto), da 1,7 a 2,8 km |
-| Auto nel garage | 7, ognuna con velocità massima e trazione proprie |
+| Durata | 27 giorni, dal 27 ottobre al 22 novembre 2026 (concept → v0.31) |
+| Versioni provate su telefono o PC | 38 (v0.1 → v0.31), più varianti di prova |
+| Codice | ~11.900 righe di GDScript nel gioco, ~500 di shader, ~1.400 di strumenti e test |
+| Circuiti | 8 in campagna (dalla v0.30): Isola tropicale (6,5 km), Isola X5, Costa, Città di notte, Deserto, Montagna, Costa X5, Isola piccola |
+| Auto | 51 al dealer dalla v0.28 (le 14 del garage, 20 nuove, 13 del traffico e 4 della polizia, per la cernita di Stefano), 3 da scegliere nel garage iniziale; 4 volanti e 13 mezzi nel traffico |
 | Asset di terze parti | oltre 120 voci nel registro licenze (modelli, texture, suoni), CC0 e CC BY più le eccezioni dichiarate |
 | Budget | 0 €: solo strumenti e asset gratuiti |
 
@@ -40,13 +40,16 @@ game designer) e vuole capire cosa c'è dietro gli screenshot.
 
 Il gioco è fatto con **Godot 4.7** in **GDScript**, renderer **Mobile (Vulkan)** sul PC (fino al 22/11/2026 anche **Compatibility (OpenGL)** sul telefono, tolto con la versione Android), fisica **Jolt**.
 Una scelta presa al primo giorno: quasi tutto viene **costruito dal codice**. Le scene `.tscn`
-sono due file quasi vuoti (menu e gara); strade, terreno, guardrail, alberi, auto, interfaccia e
+sono tre file quasi vuoti (pagina START, garage e gara); strade, terreno, guardrail, alberi, auto, interfaccia e
 materiali nascono dagli script. Così ogni cosa è testo leggibile, versionabile e modificabile senza
 aprire l'editor, che era fondamentale per un progetto sviluppato in sessioni remote.
 
 ```mermaid
 flowchart LR
-    Menu["menu.gd<br/>Route 66: circuito → auto → VIA!"] --> Main["main.gd<br/>regole di gara, checkpoint,<br/>tempo, polizia, telecamera"]
+    Title["title.gd<br/>pagina d'attesa: START"] --> Menu["menu.gd<br/>garage: auto, denaro,<br/>reputazione → GARA"]
+    Menu <--> Dealer["dealer.gd + Tuning<br/>compra, vendi, colore,<br/>6 elaborazioni"]
+    Save["SaveGame<br/>user://partita.cfg"] -.-> Menu
+    Menu --> Main["main.gd<br/>regole di gara, checkpoint,<br/>tempo, polizia, telecamera"]
     Main --> Track["Track (track.gd)<br/>interfaccia comune dei circuiti"]
     Track --> Mountain["Mountain<br/>strada, terreno, guardrail,<br/>traiettoria ideale"]
     Mountain --> Coast & Night["NightCity"] & Desert
@@ -56,7 +59,8 @@ flowchart LR
     Car --> CarAudio["CarAudio"]
     Car --> CarModel["CarModel / CarCatalog"]
     Main --> Traffic["TrafficCar<br/>traffico urtabile"]
-    Main --> Hud["Hud + Dashboard<br/>cruscotto, minimappa"]
+    Main --> Hud["Hud + Dashboard + Minimap<br/>cruscotto, minimappa,<br/>caricamento"]
+    Main -.-> Save
     Comic["ComicStyle<br/>materiali toon + passata a schermo"] -.-> Main
 ```
 
@@ -69,6 +73,44 @@ flowchart LR
   ingressi (`in_throttle`, `in_steer`...) e la fisica fa il resto. Le auto del computer guidano
   quindi con le stesse regole del giocatore, senza scorciatoie.
 - **`CarCatalog`** descrive ogni auto (modello, velocità massima, trazione, nome) e il garage.
+
+### Dalla pagina START alla gara, e i progressi (v0.17-v0.22)
+
+- **Pagina d'attesa** (`scenes/title.tscn`, `scripts/title.gd`): è la prima scena del gioco,
+  con l'immagine scelta da Stefano e un solo pulsante START, in basso al centro, che apre il garage.
+- **Garage iniziale** (`scripts/menu.gd`): l'auto in 3D al centro, frecce per sfogliare tre auto
+  di partenza (provvisorie, scelte da Stefano fra quelle del catalogo), SELEZIONA con conferma in
+  due tocchi perché **la scelta è definitiva**, pannelli di denaro e reputazione, DEALER in basso a
+  sinistra e INIZIO GARA in basso a destra, che apre la prossima gara della campagna. Si leggono dal disco solo le auto in offerta.
+- **Salvataggio** (`scripts/save_game.gd`): auto possedute e quella guidata, colore ed
+  elaborazioni di ognuna, denaro, reputazione e prossima gara della campagna stanno in un file
+  `ConfigFile` (`user://partita.cfg`) sul telefono; il file ha un numero di versione, e un
+  salvataggio della v0.17 (che partiva da 0) viene portato ai 2.000 di partenza della v0.18.
+- **Economia** (`scripts/main.gd`, regole decise da Stefano): 2.000 di denaro all'inizio,
+  5.000 per ogni gara portata al traguardo (non a tempo scaduto né con l'arresto); reputazione
+  +1.000 per la vittoria, +100 per ogni inseguimento della polizia seminato, +20 per una derapata
+  di almeno mezzo secondo, che raddoppia se la successiva comincia entro 3 secondi (fino a 16 volte,
+  320). Il denaro va solo a chi arriva al traguardo; la reputazione guadagnata resta anche se si
+  ricomincia la gara o si torna al garage prima della fine.
+- **Campagna** (v0.19, `Main.CAMPAIGN`): le gare si susseguono in un ordine deciso da Stefano,
+  Costa, Città, Deserto, Montagna; finita l'ultima si ricomincia.
+- **Dealer** (v0.19, rifatto nella v0.20, `scripts/dealer.gd`): l'auto gira sul piatto della foto
+  dello showroom, sempre centrata qualunque sia la forma dello schermo. Tre sezioni: LE MIE AUTO
+  (guidare, verniciare, vendere se non è l'ultima), IN VENDITA (14 auto; le tre di partenza
+  valgono 9.000, le altre hanno un prezzo provvisorio legato alla velocità massima) e TUNING.
+- **Tuning** (`scripts/tuning.gd`): sei pezzi (motore, centralina, scarico, nitro, freni,
+  sospensioni) a cinque livelli; portarli tutti al massimo costa circa due volte l'auto, e ogni
+  livello costa più del precedente. Gli effetti si applicano all'auto del giocatore quando parte
+  la gara: per esempio ogni livello di motore dà +12% di forza, ogni livello di freni +18% di
+  frenata, ogni livello di sospensioni +7,5% di aderenza. Un'auto venduta rende circa metà del prezzo.
+- **Pulsanti e icone** (`scripts/ui_kit.gd`, `scripts/neon.gd`): pezzi comuni a garage e
+  dealer; dalla v0.22.2 le icone sono ritagliate da un foglio di icone fornito da Stefano.
+- **Minimappa** (`scripts/minimap.gd`): il percorso visto dall'alto, nord in alto, freccia nera
+  per il giocatore e rosse per i rivali. La pista si disegna una volta sola; ogni fotogramma si
+  ridisegnano solo le frecce, quindi sul telefono non costa quasi nulla.
+- **Caricamento con la serranda** (`scripts/hud.gd`): sopra l'immagine del garage vista dal cofano
+  la serranda sale con la percentuale. Il caricamento aspetta al massimo 0,12 s per passo che la
+  serranda arrivi (`Main.DOOR_WAIT`), quindi l'animazione aggiunge al più un paio di secondi.
 
 ## 3. Fisica dell'auto
 
@@ -249,6 +291,12 @@ flowchart LR
 contiene anche i dati `terrain_data`, tra cui il percorso e le altezze delle strade: la prima è la
 gara. Il gioco non usa il codice degli strumenti che lo hanno creato.
 
+Dal percorso della strada il circuito ricava partenza, checkpoint, percorso dei rivali, traffico,
+polizia e rientro in pista, come fanno gli altri `Track`. Si avvia con `--level=isola`
+(isola piccola), `--level=x5` (isola grande) o `--level=x5costa` (Costa sull'isola grande); nel
+gioco normale non era in campagna, solo nell'APK di prova (dalla v0.30 l'Isola X5 e l'isola piccola sono nella campagna). Con il profilo telefono mostra a schermo FPS (attuale e minimo), memoria, memoria
+video, triangoli e chiamate di disegno, letti dai monitor `Performance` di Godot.
+
 Dalla v0.24 un mondo troppo grande per stare tutto in memoria arriva a tessere
 (`scripts/tiled_world.gd`): ogni tessera da 320 m ha una mesh dettagliata, una leggera oltre 480 m
 e la sua collisione. Le tessere attorno alla telecamera si leggono in sottofondo, al massimo tre per
@@ -307,8 +355,9 @@ Dopo aver provato uno stile realistico, uno anime e uno a fumetto, Stefano ha sc
   realistici (CC BY) che passano dentro lo stile, così il risultato è ricco ma coerente.
 - **Città di notte luminosa**: finestre accese da uno shader di facciata, pozze di luce sull'asfalto,
   neon e 8 luci vere che seguono la telecamera (la prima città notturna era stata scartata perché troppo buia).
-- **Menu Route 66**: illustrazione originale disegnata in SVG (`tools/art/route66.svg`) e
-  trasformata in immagine con Chromium.
+- **Menu Route 66** (fino alla v0.16): illustrazione originale disegnata in SVG (`tools/art/route66.svg`) e
+  trasformata in immagine con Chromium. Dalla v0.17 il garage e il caricamento usano un'immagine
+  fornita da Stefano.
 
 ## 7. Audio
 
@@ -384,6 +433,8 @@ segnalati da Stefano:
   traffico è di 12 auto, il faro del giocatore è acceso solo di notte e i lampioni accesi in
   città sono 3 invece di 8 (nel renderer Compatibility ogni luce ridisegna ciò che illumina).
   Nelle stesse inquadrature i triangoli calano del 25-39% e le chiamate di disegno del 21-32%.
+- **Isola generata (v0.23)**: con il profilo telefono il PC disegna circa un milione di triangoli,
+  quasi il doppio della Costa, e il file del mondo pesa 45 MB. Non ancora provata sul telefono.
 - **Misure**: lo strumento di screenshot stampa triangoli e chiamate di disegno per inquadratura,
   per controllare il costo di ogni ambientazione prima della prova sul telefono.
 
@@ -411,4 +462,9 @@ da Stefano sul telefono: le sue impressioni sono la base della versione successi
 - **Prova su PC senza installare niente**: `tools/windows/Gioca-Nitro.bat` scarica Godot e
   l'ultima build dal ramo `prova-pc`, la importa e la avvia; riscarica solo quando il ramo cambia.
   È nato perché spostare ogni volta un APK di 300 MB sul telefono era la parte più scomoda delle prove.
+- **APK di prova nel cloud (v0.23-v0.26, tolto il 22/11/2026 con la versione Android)**: a ogni aggiornamento di
+  `prova-pc` GitHub Actions scarica Godot 4.7.2 e i template Android, crea una chiave di firma usa e
+  getta e costruisce l'APK (circa 2 minuti e mezzo). L'app si chiama "Nitro Prova", si installa
+  accanto al gioco vero e ha l'isola come prima gara: queste modifiche valgono solo per questa build.
+  Visto che la chiave cambia ogni volta, per aggiornarla va prima disinstallata.
 - **Pull request per ogni versione**, con descrizione in italiano di cosa cambia e come è stato verificato.
