@@ -84,7 +84,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_viewport().disable_3d = true
 	SaveGame.load_game()
-	_all = CarCatalog.available()
+	# Every car of the project is on sale (v0.28), read from disk only when it is on show.
+	_all = CarCatalog.available(CarCatalog.shop())
 
 	var bg := TextureRect.new()
 	bg.texture = load(BACKGROUND)
@@ -825,16 +826,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ---------- Leaving ----------
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not _leaving:
-		if _color_panel.visible:
-			_close_colors()
-		elif _mode != "mine":
-			_set_mode("mine")
-		else:
-			_back()
-
 
 func _back() -> void:
 	if _leaving:

@@ -28,17 +28,17 @@ game designer) e vuole capire cosa c'è dietro gli screenshot.
 
 | | |
 |---|---|
-| Durata | 13 giorni, dal 27 ottobre all'8 novembre 2026 (concept → v0.22.2) |
-| Versioni provate su telefono o PC | 29 (v0.1 → v0.22.2), più varianti di prova |
-| Codice | ~10.600 righe di GDScript nel gioco, ~500 di shader, ~800 di strumenti e test |
-| Circuiti | 4 (Montagna, Costa, Città di notte, Deserto), da 1,7 a 2,8 km |
-| Auto | 14 nel catalogo (tutte CC BY, nomi inventati), 3 da scegliere nel garage iniziale, tutte in vendita al dealer; 4 volanti e 13 mezzi nel traffico |
+| Durata | 27 giorni, dal 27 ottobre al 22 novembre 2026 (concept → v0.31) |
+| Versioni provate su telefono o PC | 38 (v0.1 → v0.31), più varianti di prova |
+| Codice | ~11.900 righe di GDScript nel gioco, ~500 di shader, ~1.400 di strumenti e test |
+| Circuiti | 8 in campagna (dalla v0.30): Isola tropicale (6,5 km), Isola X5, Costa, Città di notte, Deserto, Montagna, Costa X5, Isola piccola |
+| Auto | 51 al dealer dalla v0.28 (le 14 del garage, 20 nuove, 13 del traffico e 4 della polizia, per la cernita di Stefano), 3 da scegliere nel garage iniziale; 4 volanti e 13 mezzi nel traffico |
 | Asset di terze parti | oltre 120 voci nel registro licenze (modelli, texture, suoni), CC0 e CC BY più le eccezioni dichiarate |
 | Budget | 0 €: solo strumenti e asset gratuiti |
 
 ## 2. Architettura
 
-Il gioco è fatto con **Godot 4.7** in **GDScript**, renderer **Mobile (Vulkan)** sul PC e **Compatibility (OpenGL)** sul telefono (v0.14: con Vulkan la gara sull'A51 di Stefano andava a scatti), fisica **Jolt**.
+Il gioco è fatto con **Godot 4.7** in **GDScript**, renderer **Mobile (Vulkan)** sul PC (fino al 22/11/2026 anche **Compatibility (OpenGL)** sul telefono, tolto con la versione Android), fisica **Jolt**.
 Una scelta presa al primo giorno: quasi tutto viene **costruito dal codice**. Le scene `.tscn`
 sono tre file quasi vuoti (pagina START, garage e gara); strade, terreno, guardrail, alberi, auto, interfaccia e
 materiali nascono dagli script. Così ogni cosa è testo leggibile, versionabile e modificabile senza
@@ -59,7 +59,7 @@ flowchart LR
     Car --> CarAudio["CarAudio"]
     Car --> CarModel["CarModel / CarCatalog"]
     Main --> Traffic["TrafficCar<br/>traffico urtabile"]
-    Main --> Hud["Hud + Dashboard + Minimap<br/>comandi touch, cruscotto,<br/>minimappa, caricamento"]
+    Main --> Hud["Hud + Dashboard + Minimap<br/>cruscotto, minimappa,<br/>caricamento"]
     Main -.-> Save
     Comic["ComicStyle<br/>materiali toon + passata a schermo"] -.-> Main
 ```
@@ -146,6 +146,32 @@ già pronto, per avere il controllo completo del comportamento:
   c'è 0,8 g di gravità in più: niente più voli di diversi metri.
 - **Salti**: in aria lo sterzo non fa nulla (un'auto non ha contro cosa girare); l'auto si
   raddrizza da sola. Vengono contati decollo, rotazioni e qualità dell'atterraggio.
+- **ABS e TCS** (v0.28, tasti R e T, accesi in una partita nuova; `scripts/car.gd`). Spenti,
+  l'auto guida esattamente come prima. Il problema misurato: con la tastiera lo sterzo è tutto o
+  niente, e l'aiuto alla rotazione chiedeva all'auto di girare fino a cinque volte più in fretta
+  di quanto le gomme permettono a 180 km/h, quindi il retrotreno partiva (20-26° di scivolamento).
+  - **TCS** (trazione e stabilità): la rotazione chiesta dallo sterzo è limitata a quella che
+    l'aderenza può dare a quella velocità (aderenza laterale più deportanza, diviso la velocità);
+    se l'auto scivola di oltre 4° il gas viene tolto e il muso riportato verso la direzione di
+    marcia; una gomma motrice che non ha più presa non riceve più spinta di quella che resta dopo
+    la curva. Il freno a mano spegne la parte di stabilità per 0,6 s, così la derapata voluta resta.
+  - **ABS**: in frenata la gomma serve prima la curva e il freno prende il resto (mai meno della
+    metà di quanto avrebbe avuto), e la stessa stabilità del TCS tiene l'auto in linea.
+  - Ogni aiuto dice quanto sta lavorando (0-1): l'HUD (`scripts/aid_panel.gd`) fa lampeggiare il
+    tasto, riempie la barra sotto, conta gli interventi e accende la scritta ambra accanto al cruscotto.
+
+  Banco prova, nuove manovre (`--handling`), 5 auto, 60 tick, aiuti spenti → accesi:
+
+  | Manovra a 180 km/h | Scivolamento massimo | Velocità |
+  |---|---|---|
+  | Slalom a sterzo pieno (0,8 s per lato) | 19-24° → 0,2-0,3° | 165-174 → 199-216 km/h dopo 5 s |
+  | Curva lunga a sterzo pieno per 2 s | 24-26° → 0,2-0,3° | 141-145 → 179-184 km/h |
+  | Frenata a fondo con sterzo pieno da 162 km/h | ~14° (sotto i 40 km/h) in entrambi i casi | arresto 61,6 → 55,8 m |
+
+  Le altre prove (accelerazione, frenata dritta, salti, cordoli, cadute) danno gli stessi numeri con
+  gli aiuti accesi o spenti. A 30 e 120 tick i risultati sono gli stessi (scivolamento 0,4° con gli
+  aiuti). Effetto da sapere: a sterzo pieno sopra i 130 km/h l'auto gira meno stretta (raggio
+  79 m invece di 40 m a 137 km/h), perché prima la curva più stretta era fatta scivolando.
 
 **Verifica con numeri, non a sensazione.** Il banco prova guida un'auto di riferimento su un
 terreno di test, misura e stampa tutto in JSON. Va lanciato a 30, 60 e 120 tick al secondo per
@@ -183,18 +209,25 @@ un telefono lento e uno veloce:
   Dopo un urto perdono aderenza per un attimo (`_knocked`), così uno scontro li scompone davvero.
   Prendono le curve al 92% della velocità consigliata e, se non raggiungono il punto successivo
   del percorso per 8 secondi, vengono rimessi su quel punto.
-- **Traffico** (`traffic.gd`): 24 auto civili (12 sul telefono) che sono **corpi rigidi con il peso di un'auto**.
+  Dalla v0.29: per 6 s dopo il via restano nella corsia di griglia; non si spostano verso un'auto
+  affiancata se resterebbero meno di 3,3 m tra i centri (`_keep_side_gap`) e alzano il piede se sono
+  ruota a ruota; frenano in proporzione a quanto superano la velocità consigliata; controsterzano
+  quando il posteriore scivola oltre 7° (`_catch_slide`); per decidere se c'è spazio per sorpassare
+  contano solo le auto davanti sulla linea di sorpasso, così non si bloccano a vicenda.
+- **Traffico** (`traffic.gd`): 18 auto civili (9 in modalità leggera; erano 24 e 12 fino alla v0.27) che sono **corpi rigidi con il peso di un'auto**.
   Mentre guidano, una spinta limitata le tiene in corsia alla loro velocità: un colpo più forte di
   quella spinta le sposta, uno molto forte le fa girare e sbandare sotto gravità. Qualsiasi urto da
   un'auto in gara le ferma per 3 secondi; poi ripartono da sole, aggirando di lato l'auto che le
   blocca, e tornano in corsia. Se sono ribaltate, fuori dalla vista dei piloti tornano in corsia. Livelli di collisione separati evitano che il traffico
   si comporti come una massa infinita (in Jolt le collisioni sono "a senso unico").
+  Dalla v0.29 ogni auto civile prevede dove passerà ogni auto in gara nei prossimi 2,5 s: se
+  passerà a meno di 3,4 m si sposta di 1,4 m dalla parte opposta e, se arriva contromano, rallenta.
 - **Polizia** (`main.gd`): chiamata dopo 20 secondi di gara; gli incidenti alzano un livello di
   allerta e più è alto, più volanti compaiono. Ogni volante insegue la prima auto in gara che
   incontra e passa al giocatore quando lui le passa entro 35 m. Arresto se il giocatore resta sotto
   i 5 km/h accanto a una volante per 5 secondi; seminata se resta oltre 110 m per 10 secondi.
-- **Pausa** (`main.gd`, `hud.gd`): pulsante MENU, tasto Indietro di Android e gioco in secondo
-  piano fermano l'albero della scena (`get_tree().paused`); solo l'interfaccia resta attiva.
+- **Pausa** (`main.gd`, `hud.gd`): pulsante MENU e finestra del gioco che perde il fuoco
+  fermano l'albero della scena (`get_tree().paused`); solo l'interfaccia resta attiva.
 - **Tempo a scalare**: per ogni tratto tra due checkpoint il gioco calcola il tempo ideale sulla
   traiettoria ideale e concede `tempo ideale × 1,55 + 4 s`. Un tratto pieno di tornanti dà più
   tempo di un rettilineo, e il tempo avanzato si somma al tratto dopo.
@@ -250,6 +283,52 @@ flowchart LR
 - **Controllo della mappa**: `tools/map_preview.gd` disegna la mappa in PNG e misura la distanza
   minima tra tratti di strada diversi (sotto ~33 m si sovrapporrebbero), così un errore si vede
   prima di avviare il gioco.
+
+### Mondi generati (v0.23)
+
+`scripts/baked_world.gd` è un circuito che non costruisce nulla: apre un file già pronto
+(`assets/worlds/isola_gara.scn`) con terreno, strade, villaggi, oggetti e collisioni. Il file
+contiene anche i dati `terrain_data`, tra cui il percorso e le altezze delle strade: la prima è la
+gara. Il gioco non usa il codice degli strumenti che lo hanno creato.
+
+Dal percorso della strada il circuito ricava partenza, checkpoint, percorso dei rivali, traffico,
+polizia e rientro in pista, come fanno gli altri `Track`. Si avvia con `--level=isola`
+(isola piccola), `--level=x5` (isola grande) o `--level=x5costa` (Costa sull'isola grande); nel
+gioco normale non era in campagna, solo nell'APK di prova (dalla v0.30 l'Isola X5 e l'isola piccola sono nella campagna). Con il profilo telefono mostra a schermo FPS (attuale e minimo), memoria, memoria
+video, triangoli e chiamate di disegno, letti dai monitor `Performance` di Godot.
+
+Dalla v0.24 un mondo troppo grande per stare tutto in memoria arriva a tessere
+(`scripts/tiled_world.gd`): ogni tessera da 320 m ha una mesh dettagliata, una leggera oltre 480 m
+e la sua collisione. Le tessere attorno alla telecamera si leggono in sottofondo, al massimo tre per
+volta, e se ne aggiunge una per fotogramma. Sul telefono sono 5×5, sul PC 7×7.
+Dalla v0.25 le tessere usano `shaders/terrain.gdshader` come i circuiti fatti a mano: il colore
+rosso dei vertici dice quanto il terreno è vicino alla strada (ghiaia). Gli oggetti del mondo hanno
+versioni leggere preparate dagli strumenti (LOD), scelte dal motore in base alla distanza.
+Dalla v0.26 una strada del mondo può essere un anello chiuso: la gara allora è un giro, con il
+traguardo sulla partenza, e il cronometro stima i tempi dalle curve (`BakedWorld.drive_time`).
+
+**Isola tropicale (v0.30)** · `scripts/tropical_island.gd` · `tools/import_isola_tropicale.gd`.
+L'isola del periodo Unreal (8×8 km, vulcano di circa 600 m, 79 strade per 114 km, 250.000 piante e
+rocce) era già generata dal nostro generatore: lo strumento la porta nello stesso formato a tessere
+dell'Isola X5. 256 tessere da 512 m, ognuna con il terreno dettagliato (maglia di 4 m) fino a 760 m e
+uno leggero (16 m) oltre, la collisione a mappa di altezze, i pezzi di strada che cadono nella tessera
+con la loro collisione, e piante e rocce in quadrati da 128 m: un MultiMesh per tipo e quadrato, con
+versioni leggere (LOD) scelte dal motore. Le piante sono salvate in ordine casuale, così il gioco ne
+disegna una parte (`visible_instance_count`) senza rifare i file. Sul PC si leggono 5×5 tessere attorno
+alla telecamera. La gara sono i primi 6,5 km della Strada Costiera (2:07-2:23 col pilota automatico).
+Lo strumento va lanciato **con** una finestra: senza renderer le posizioni dei MultiMesh non vengono salvate.
+
+Misure sul PC di Stefano (i5-8365U, Intel UHD 620, 1920×1080, gara automatica completa):
+
+| Isola tropicale | FPS medi (min-max) | Triangoli medi |
+|---|---|---|
+| Senza piante | 26,9 (23-30) | 526 mila |
+| Tutte le 250.000 piante | 14,3 (11-17) | 692 mila |
+| Quota scelta (palme e pini 35%, alberi 20%, erba 25%, rocce 35%) con ombre | 20,3 (17-26) | 678 mila |
+| **Quota scelta senza ombre delle piante (in gioco)** | **21,6 (19-25)** | 615 mila |
+| Per confronto: Isola X5 | 21,6 (19-24) | 578 mila |
+
+Caricamento della gara: circa 4,5 s. File: 80 MB di tessere nel repository.
 
 ## 6. Grafica: lo stile a fumetto 2.5D (spento dalla v0.13)
 
@@ -318,12 +397,13 @@ Dopo aver provato uno stile realistico, uno anime e uno a fumetto, Stefano ha sc
   nel progetto i modelli passano da `gltf-transform` (semplificazione con meshoptimizer, texture
   ridotte e in JPEG). Il palo della luce viene diviso in palo e cavi, e i cavi sono tesi da un palo
   al successivo. `tools/piece_grid.gd` mostra i pezzi di un pacchetto numerati, per sceglierli.
-- **Libreria separata**: i modelli scaricati ma non usati restano fuori dall'APK grazie ai filtri
+- **Libreria separata**: i modelli scaricati ma non usati restano fuori dal gioco esportato grazie ai filtri
   di esportazione (`export_presets.cfg`), e la libreria completa vive fuori dal repository.
 
 ## 9. Prestazioni su telefono
 
-Il bersaglio è un telefono Android di fascia media, e alcune scelte vengono da problemi veri
+Fino al 22/11/2026 il bersaglio era un telefono Android di fascia media (ora il gioco è solo per PC,
+ma queste scelte restano e lo tengono leggero anche su un PC modesto). Alcune vengono da problemi veri
 segnalati da Stefano:
 
 - **Blocco al 69% del caricamento (v0.10)**: risolto costruendo solo il circuito scelto invece di
@@ -346,13 +426,15 @@ segnalati da Stefano:
   sempre dettagliata. Tetti da vicino: 45 mila triangoli in garage, 30 mila polizia, 18 mila traffico.
 - **Terreno a blocchi** (32×32 celle) e alberi disegnati con MultiMesh; guardrail raggruppati in
   pochi corpi fisici, così la rottura di un tratto ricostruisce solo un pezzo piccolo.
-- **Profilo telefono (v0.22, `scripts/perf.gd`)**: la v0.21 sul Galaxy A51 scattava molto. Sul
-  telefono, o sul PC con `-- --mobile`, il 3D è calcolato al 62% della risoluzione, senza MSAA e
+- **Profilo telefono (v0.22, `scripts/perf.gd`)**: la v0.21 sul Galaxy A51 scattava molto. Dal
+  22/11/2026 il profilo si attiva solo a mano, sul PC con `-- --mobile` (utile per PC deboli): il 3D è calcolato al 62% della risoluzione, senza MSAA e
   senza glow. L'ombra del sole è una sola mappa fino a 45 m. La vista arriva a metà distanza con
   nebbia lineare. Decorazioni, alberi ed erba sono la metà e spariscono al 60% della distanza. Il
   traffico è di 12 auto, il faro del giocatore è acceso solo di notte e i lampioni accesi in
   città sono 3 invece di 8 (nel renderer Compatibility ogni luce ridisegna ciò che illumina).
   Nelle stesse inquadrature i triangoli calano del 25-39% e le chiamate di disegno del 21-32%.
+- **Isola generata (v0.23)**: con il profilo telefono il PC disegna circa un milione di triangoli,
+  quasi il doppio della Costa, e il file del mondo pesa 45 MB. Non ancora provata sul telefono.
 - **Misure**: lo strumento di screenshot stampa triangoli e chiamate di disegno per inquadratura,
   per controllare il costo di ogni ambientazione prima della prova sul telefono.
 
@@ -362,6 +444,7 @@ segnalati da Stefano:
 |---|---|
 | `tests/physics_bench.gd` | Banco prova della fisica (tabella sopra), risultati in JSON |
 | `--autotest` | L'auto del giocatore corre da sola l'intera gara con seme fisso e stampa un registro; con `--shots=` salva screenshot |
+| `--autotest` (v0.29) | Conta i contatti tra auto in gara (al via, in gara, contro il giocatore, con la polizia, col traffico) nella riga `CONTACTS`; `--seed=N` cambia il seme, `--testtime=N` la durata. Al via il pilota automatico tiene la sua corsia per 8 s |
 | `tools/map_preview.gd` | Disegna le mappe e controlla le distanze minime |
 | `tools/shot.gd` | Screenshot di un circuito da punti scelti, con statistiche di rendering |
 | `tools/pack_sheet.gd`, `inspect_glb.gd` | Mostrano i pezzi dentro un pacchetto di modelli |
@@ -372,10 +455,16 @@ da Stefano sul telefono: le sue impressioni sono la base della versione successi
 
 ## 11. Build e distribuzione delle versioni di prova
 
-- **APK Android** costruiti in un container cloud senza Android SDK ufficiale: Godot esporta
-  l'APK con i template ufficiali e la firma viene fatta da un piccolo firmatario Java basato su
-  `apksig`. Solo arm64, per tenere l'APK sotto i ~310 MB nonostante i modelli dettagliati.
+- **Solo PC dal 22/11/2026**: la versione Android è stata tolta (niente più APK, preset di
+  esportazione Android, workflow `apk-prova` e `tools/build_android.sh`). L'unico preset di
+  esportazione è "Windows Desktop" (`build/NitroUnderground.exe`, x86_64). Fino alla v0.26 gli APK
+  erano costruiti in un container cloud con i template ufficiali e firmati con `apksig`.
 - **Prova su PC senza installare niente**: `tools/windows/Gioca-Nitro.bat` scarica Godot e
   l'ultima build dal ramo `prova-pc`, la importa e la avvia; riscarica solo quando il ramo cambia.
   È nato perché spostare ogni volta un APK di 300 MB sul telefono era la parte più scomoda delle prove.
+- **APK di prova nel cloud (v0.23-v0.26, tolto il 22/11/2026 con la versione Android)**: a ogni aggiornamento di
+  `prova-pc` GitHub Actions scarica Godot 4.7.2 e i template Android, crea una chiave di firma usa e
+  getta e costruisce l'APK (circa 2 minuti e mezzo). L'app si chiama "Nitro Prova", si installa
+  accanto al gioco vero e ha l'isola come prima gara: queste modifiche valgono solo per questa build.
+  Visto che la chiave cambia ogni volta, per aggiornarla va prima disinstallata.
 - **Pull request per ogni versione**, con descrizione in italiano di cosa cambia e come è stato verificato.

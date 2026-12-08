@@ -1,10 +1,10 @@
 class_name Perf
-## Lighter settings for the phone (v0.22, Stefano: "alleggerire veramente tanto").
-## The PC keeps everything as it is. Start the game with "-- --mobile" on the PC to try the phone
-## profile there (used by the measurements in docs/TECNICO.md).
+## Light profile (born in v0.22 for the phone, Stefano: "alleggerire veramente tanto").
+## The game is PC-only since 2026-11-22: the normal PC settings stay as they are, and this profile
+## is only an option for weak PCs, started with "-- --mobile" (used by the measurements in docs/TECNICO.md).
 
-## True on Android/iOS, or when the game is started with --mobile.
-static var mobile: bool = OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--mobile")
+## True only when the game is started with --mobile.
+static var mobile: bool = OS.get_cmdline_user_args().has("--mobile")
 
 ## 3D picture drawn at this fraction of the screen resolution, then stretched (HUD stays sharp).
 const RENDER_SCALE := 0.62
@@ -15,8 +15,8 @@ const SHADOW_DISTANCE := 45.0
 ## Share of the roadside models, trees and grass kept on the phone, and of their visibility range.
 const DENSITY := 0.5
 const VISIBILITY := 0.6
-## City traffic cars on the phone (24 on PC): each one is a physics body with four wheel probes.
-const TRAFFIC := 12
+## Traffic cars in the --mobile mode (18 on PC, v0.29: both 25% fewer).
+const TRAFFIC := 9
 ## Set by apply(): the race is at night (the player's headlight is only lit then on the phone).
 static var night_level := false
 

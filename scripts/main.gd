@@ -15,9 +15,12 @@ const TRACKS := [
 	["night", "CITTÀ DI NOTTE", "Downtown: gomiti tra i palazzi"],
 	["desert", "DESERTO", "Route 66: canyon e motel"],
 ]
-## The races of the campaign, in order (v0.19, Stefano: the coast first, then the city): [circuit id,
-## name on the garage button]. Finishing a race moves on to the next; after the last it starts again.
-const CAMPAIGN := [["coast", "COSTA"], ["night", "CITTÀ"], ["desert", "DESERTO"], ["mountain", "MONTAGNA"]]
+## The races of the campaign, in order: [circuit id, name on the garage button]. Finishing a race
+## moves on to the next; after the last it starts again. v0.30 (Stefano 22/11/2026): the tropical
+## island first, then the Isola X5, then every other circuit made so far (the four hand-made ones in
+## the v0.19 order, the Costa ring on the big island and the first small island).
+const CAMPAIGN := [["tropicale", "ISOLA TROPICALE"], ["x5", "ISOLA X5"], ["coast", "COSTA"], ["night", "CITTÀ"],
+	["desert", "DESERTO"], ["mountain", "MONTAGNA"], ["x5costa", "COSTA X5"], ["isola", "ISOLA PICCOLA"]]
 ## Map file of each circuit (tracks/<name>.txt), drawn on its button in the menu.
 const TRACK_MAPS := {"mountain": "montagna", "coast": "costa", "night": "citta_notte", "desert": "deserto"}
 ## The level object for a circuit id (not built yet).
@@ -31,6 +34,14 @@ static func make_level(id: String) -> Track:
 			return NightCity.new()
 		"desert":
 			return Desert.new()
+		"isola":
+			return BakedWorld.new()
+		"x5":
+			return TiledWorld.new()
+		"x5costa":
+			return TiledWorld.new(1)
+		"tropicale":
+			return TropicalIsland.new()
 	return Mountain.new()
 
 
@@ -47,6 +58,9 @@ const CLOCK_SLACK := 1.55
 ## Rivals' top speed and engine pull compared to v0.11 (Stefano: +20%).
 const RIVAL_BOOST := 1.2
 const RIVAL_COLORS := [Color(0.1, 0.85, 0.3), Color(1, 0.55, 0.05), Color(0.1, 0.55, 1)]
+## Each rival's own line on the road (m right of the racing line); the grid puts rivals 0 and 2 on
+## the left, rival 1 and the player on the right.
+const RIVAL_LANES := [-1.8, 1.6, -0.9]
 const CHECKPOINT_RADIUS := 16.0
 const AI_ADVANCE_RADIUS := 12.0
 ## How many race-path points ahead the player's progress looks for (a skipped stretch).
@@ -89,6 +103,10 @@ var camera: Camera3D
 var player: Car
 var racers: Array[Car] = []
 var police: Array[Car] = []
+## Police cars made during the loading and kept aside: making one in the middle of the race took
+## a good part of a second on the phone (v0.24, Stefano: "LAG importante dopo uno scontro").
+var _police_pool: Array[Car] = []
+const POLICE_POOL := 3
 var checkpoints: Array[Vector3] = []
 var race_path: Array[Vector3] = []
 var cp_marker: Node3D
@@ -135,15 +153,40 @@ const CAM_MIN_DIST := 4.0
 const CAM_LOOK_AHEAD := 8.0
 ## Always the same distance and the same field of view: only nitro widens the view a little.
 ## Civilian cars on the road (they are real rigid bodies, so they can be shoved and wrecked).
-const TRAFFIC_CARS := 24
+## v0.29 (Stefano): 25% less traffic, 24 -> 18 cars.
+const TRAFFIC_CARS := 18
 const CAM_FOV := 70.0
 const CAM_FOV_NITRO := 76.0
+## Camera views (v0.27, Stefano 22/11/2026): the usual chase camera, a closer chase camera, on the
+## bonnet and (v0.31) low on the ground just in front of the bumper. The V key goes round them.
+## v0.31 (Stefano 22/11/2026): the driver's seat view is gone (it needed every car's interior
+## redone by hand) and so are the arrow keys, sideways look included.
+enum CamView { CHASE, CLOSE, HOOD, BUMPER }
+const CAM_VIEW_NAMES := ["CAMERA BASE", "CAMERA RAVVICINATA", "CAMERA COFANO", "CAMERA PARAURTI"]
+const CAM_CLOSE_DIST := 5.4
+const CAM_CLOSE_HEIGHT := 2.2
+## Field of view from the bonnet and the bumper: a little wider, to feel the speed.
+const CAM_FOV_INSIDE := 75.0
+## Bumper view: this high above the bottom of the car model (the ground under the wheels) and this
+## far ahead of its front, so the bumper itself stays out of the picture.
+const CAM_BUMPER_HEIGHT := 0.3
+const CAM_BUMPER_AHEAD := 0.15
+var cam_view: int = CamView.CHASE
+## The player's car body, in its own space (from the model's meshes): where the bonnet and the
+## driver's seat are for that car.
+var _car_box := AABB(Vector3(-0.95, 0.4, -2.1), Vector3(1.9, 1.15, 4.2))
 
 var autotest := false
 var screenshot_dir := ""
 var _test_t := 0.0
 var _shots_taken := 0
+var _aidshot_t := 0.0
 var _auto_wp := 1
+## Autotest contact count (v0.29): pairs touching now, and the totals at the start and in the race.
+var _touching := {}
+var _contacts := {"start_car": 0, "race_car": 0, "player_car": 0, "traffic": 0, "police": 0}
+var _hold_lat := INF
+var _max_push := 0.0
 
 
 func _ready() -> void:
@@ -162,6 +205,9 @@ func _ready() -> void:
 			level = a.substr(8)
 		if a.begins_with("--car="):
 			Car.player_body = a.substr(6)
+		if a.begins_with("--camview="):
+			# Test aid: start the race with this camera view (0 base ... 3 bumper).
+			cam_view = clampi(int(a.substr(10)), CamView.CHASE, CamView.BUMPER)
 
 	SaveGame.load_game()
 	_setup_input()
@@ -173,6 +219,7 @@ func _ready() -> void:
 	hud.menu_pressed.connect(_to_menu)
 	hud.pause_pressed.connect(pause_race)
 	hud.resume_pressed.connect(resume_race)
+	hud.exit_pressed.connect(_quit_game)
 	camera = Camera3D.new()
 	camera.fov = CAM_FOV
 	camera.near = 0.1
@@ -235,8 +282,13 @@ func _ready() -> void:
 	# shaders, lights and shadows here instead of stuttering at the start of the race.
 	await _loading("Luci e ombre", (steps.size() + 5) / total)
 	get_viewport().disable_3d = false
+	var warm := _warm_effects()
 	for i in 4:
 		await get_tree().process_frame
+	for node in warm:
+		node.queue_free()
+	for p in _police_pool:
+		_park_police(p)
 	await _loading("Pronto", 1.0)
 	hud.hide_loading()
 	hud.show_race_hud()
@@ -298,8 +350,7 @@ func _plan_clock() -> void:
 
 
 ## Freezes the race (countdown included) behind the "GARA IN PAUSA" panel. Called by the MENU
-## button, the Android back button and when the game goes to the background (a call, the home
-## button), so the clock never runs while the player can't drive.
+## button and when the game window loses focus, so the clock never runs while the player can't drive.
 func pause_race() -> void:
 	if state != "countdown" and state != "race":
 		return
@@ -317,18 +368,8 @@ func resume_race() -> void:
 
 
 func _notification(what: int) -> void:
-	match what:
-		NOTIFICATION_WM_GO_BACK_REQUEST:
-			# Android back button (the game no longer quits on it, see project settings).
-			if get_tree().paused:
-				resume_race()
-			elif state == "end":
-				_to_menu()
-			else:
-				pause_race()
-		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
-			if not autotest:
-				pause_race()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not autotest:
+		pause_race()
 
 
 ## Same race again: the scene is built anew (with the loading page).
@@ -339,6 +380,12 @@ func _restart() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().reload_current_scene()
+
+
+## EXIT on the pause panel: keeps what was earned so far (like going back to the garage) and closes the game.
+func _quit_game() -> void:
+	SaveGame.save_game()
+	get_tree().quit()
 
 
 ## Back to the garage. The race scene and its models are freed.
@@ -354,14 +401,20 @@ func _to_menu() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
+## PC keyboard (v0.27, Stefano 22/11/2026): WASD drives, Space is the handbrake, left Shift the
+## nitro; V changes the camera view (v0.31, see _update_camera). Physical keys, so WASD stays in
+## the same place on any keyboard layout.
 func _setup_input() -> void:
 	var keys := {
-		"steer_left": [KEY_LEFT, KEY_A],
-		"steer_right": [KEY_RIGHT, KEY_D],
-		"throttle": [KEY_UP, KEY_W],
-		"brake": [KEY_DOWN, KEY_S],
+		"steer_left": [KEY_A],
+		"steer_right": [KEY_D],
+		"throttle": [KEY_W],
+		"brake": [KEY_S],
 		"handbrake": [KEY_SPACE],
-		"nitro": [KEY_SHIFT, KEY_N],
+		"nitro": [KEY_SHIFT],
+		"cam_next": [KEY_V],
+		"aid_abs": [KEY_R],
+		"aid_tcs": [KEY_T],
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -369,7 +422,33 @@ func _setup_input() -> void:
 			for k in keys[action]:
 				var ev := InputEventKey.new()
 				ev.physical_keycode = k
+				if k == KEY_SHIFT:
+					ev.location = KEY_LOCATION_LEFT  # only the left Shift
 				InputMap.action_add_event(action, ev)
+
+
+## V: the next camera view, and after the last one back to the first.
+func _unhandled_input(event: InputEvent) -> void:
+	if player == null or event.is_echo():
+		return
+	# R and T switch the ABS and the TCS on and off (v0.28); the choice is kept for the next races.
+	if event.is_action_pressed("aid_abs") or event.is_action_pressed("aid_tcs"):
+		var is_abs := event.is_action_pressed("aid_abs")
+		if is_abs:
+			SaveGame.abs_on = not SaveGame.abs_on
+		else:
+			SaveGame.tcs_on = not SaveGame.tcs_on
+		_apply_aids()
+		var on: bool = SaveGame.abs_on if is_abs else SaveGame.tcs_on
+		hud.flash("%s %s" % ["ABS" if is_abs else "TCS", "INSERITO" if on else "DISINSERITO"], 1.2)
+		SaveGame.save_game()
+		get_viewport().set_input_as_handled()
+		return
+	if not event.is_action_pressed("cam_next"):
+		return
+	cam_view = (cam_view + 1) % CAM_VIEW_NAMES.size()
+	hud.flash(CAM_VIEW_NAMES[cam_view], 1.2)
+	get_viewport().set_input_as_handled()
 
 
 func _build_markers() -> void:
@@ -428,13 +507,15 @@ func _start() -> void:
 		r.place(grid[i][0], grid[i][1])
 		r.waypoints = race_path
 		r.wp_index = 1
-		# Close to the racing line, each a little to one side so they don't all queue on it.
-		r.lane_offset = (i - 1) * 1.6 + rng.randf_range(-0.4, 0.4)
+		# Close to the racing line, each a little to one side so they don't all queue on it, on the
+		# same side it starts on (v0.29: the rival beside the player used to aim across its lane).
+		r.lane_offset = RIVAL_LANES[i] + rng.randf_range(-0.4, 0.4)
 		r.max_speed = (57.0 + i * 1.5) * RIVAL_BOOST
 		r.engine_force *= RIVAL_BOOST
 		racers.append(r)
 	player = _make_car(Car.Driver.PLAYER, Color(0.95, 0.1, 0.5))
 	player.place(grid[3][0], grid[3][1])
+	_apply_aids()
 	cp_marker.visible = true
 	cp_marker.position = checkpoints[1]
 	time_left = _clock_times[1]
@@ -444,9 +525,36 @@ func _start() -> void:
 		cp_beam.visible = false
 	else:
 		arrow.visible = true
+	_car_box = _measure_car(player)
 	cam_yaw = player.heading()
 	_snap_camera()
 	hud.set_heat(heat)
+	_prepare_police_pool()
+
+
+## The player's driving aids as saved (--abs=0/1, --tcs=0/1 override them for tests).
+func _apply_aids() -> void:
+	player.abs_on = SaveGame.abs_on
+	player.tcs_on = SaveGame.tcs_on
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--abs="):
+			player.abs_on = a.substr(6) == "1"
+		if a.begins_with("--tcs="):
+			player.tcs_on = a.substr(6) == "1"
+
+
+## The car's size from its meshes, in the car's own space (the bonnet and seat views use it).
+func _measure_car(car: Car) -> AABB:
+	var inv := car.global_transform.affine_inverse()
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		var bb: AABB = inv * mi.global_transform * mi.get_aabb()
+		box = bb if first else box.merge(bb)
+		first = false
+	return _car_box if first else box
 
 
 func _process(delta: float) -> void:
@@ -703,7 +811,8 @@ func _police_logic(delta: float) -> void:
 			escape_t = 0.0
 			heat = 0.0
 			for p in police:
-				p.queue_free()
+				_park_police(p)
+				_police_pool.append(p)
 			police.clear()
 			hud.set_heat(heat)
 			hud.flash("Polizia seminata!", 2.5)
@@ -727,8 +836,53 @@ func _first_met(p: Car) -> Car:
 	return best
 
 
+## The police cars are made while the loading page is still up, and stand in front of the camera
+## for the first frames, so their models, lights and materials are ready before the race.
+func _prepare_police_pool() -> void:
+	var fwd := -player.global_transform.basis.z
+	var side := player.global_transform.basis.x
+	for i in POLICE_POOL:
+		var p := _make_car(Car.Driver.POLICE, Color.WHITE)
+		p.place(player.global_position + fwd * 45.0 + side * (i - 1) * 6.0, fwd)
+		_police_pool.append(p)
+
+
+## Copies of the effects that first appear during the race (tyre smoke, nitro flame, checkpoint
+## ring), shown in front of the camera under the loading page: the phone prepares their drawing
+## here instead of stopping for a second or two in the first race (v0.25).
+func _warm_effects() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	var ahead := camera.global_position - camera.global_transform.basis.z * 8.0
+	for source: Node in [player.get("_smoke"), player.get("_flame")]:
+		if source is CPUParticles3D:
+			var copy := (source as CPUParticles3D).duplicate() as CPUParticles3D
+			add_child(copy)
+			copy.global_position = ahead
+			copy.emitting = true
+			out.append(copy)
+	var ring := cp_marker.duplicate() as Node3D
+	add_child(ring)
+	ring.global_position = ahead + Vector3.DOWN * 2.0
+	ring.visible = true
+	out.append(ring)
+	return out
+
+
+func _park_police(p: Car) -> void:
+	p.frozen = true
+	p.visible = false
+	p.process_mode = Node.PROCESS_MODE_DISABLED
+	p.global_position = Vector3(0, -2000, 0)
+
+
 func _spawn_police(behind: bool) -> void:
-	var p := _make_car(Car.Driver.POLICE, Color.WHITE)
+	var p: Car
+	if _police_pool.is_empty():
+		p = _make_car(Car.Driver.POLICE, Color.WHITE)
+	else:
+		p = _police_pool.pop_back()
+		p.process_mode = Node.PROCESS_MODE_INHERIT
+		p.visible = true
 	if behind:
 		_respawn_police(p, true, 35.0, 90.0)
 	else:
@@ -811,6 +965,12 @@ func _snap_camera() -> void:
 
 
 func _update_camera(delta: float) -> void:
+	if cam_view == CamView.HOOD or cam_view == CamView.BUMPER:
+		_update_inside_camera(delta)
+		return
+	camera.near = 0.1
+	var dist := CAM_DIST if cam_view == CamView.CHASE else CAM_CLOSE_DIST
+	var height := CAM_HEIGHT if cam_view == CamView.CHASE else CAM_CLOSE_HEIGHT
 	var car_pos := player.global_position
 	var flat_v := Vector3(player.velocity.x, 0, player.velocity.z)
 	# Follow the nose, leaning towards the direction of travel in a drift; hold still when the car
@@ -824,7 +984,7 @@ func _update_camera(delta: float) -> void:
 	# Only the height is smoothed, so bumps in the road don't shake the picture.
 	_cam_y = car_pos.y if delta >= 1.0 else lerpf(_cam_y, car_pos.y, clampf(10.0 * delta, 0.0, 1.0))
 	var pivot := Vector3(car_pos.x, _cam_y + 1.2, car_pos.z)
-	var desired := pivot + back * CAM_DIST + Vector3(0, CAM_HEIGHT - 1.2, 0)
+	var desired := pivot + back * dist + Vector3(0, height - 1.2, 0)
 	# Keep the camera out of buildings: stop it short of anything between it and the car.
 	_cam_ray.from = pivot
 	_cam_ray.to = desired
@@ -846,10 +1006,31 @@ func _update_camera(delta: float) -> void:
 	camera.fov = lerpf(camera.fov, fov, clampf(3.0 * delta, 0.0, 1.0))
 
 
+## Bonnet and bumper views: fixed to the car (they tilt and roll with it), placed from the size of
+## the car model, so a pickup and a sports car both put the eye in a sensible spot.
+func _update_inside_camera(delta: float) -> void:
+	var b := _car_box
+	var eye: Vector3
+	if cam_view == CamView.HOOD:
+		# Over the middle of the bonnet, a little above it, so the road starts right past the nose.
+		eye = Vector3(b.get_center().x, b.position.y + b.size.y * 0.74, b.position.z + b.size.z * 0.2)
+	else:
+		# Low on the ground, in the middle, just in front of the bumper.
+		eye = Vector3(b.get_center().x, b.position.y + CAM_BUMPER_HEIGHT, b.position.z - CAM_BUMPER_AHEAD)
+	camera.near = 0.05
+	camera.global_transform = player.global_transform * Transform3D(Basis(), eye)
+	var fov := CAM_FOV_INSIDE + (CAM_FOV_NITRO - CAM_FOV if player.using_nitro else 0.0)
+	camera.fov = lerpf(camera.fov, fov, 1.0 if delta >= 1.0 else clampf(3.0 * delta, 0.0, 1.0))
+	# The chase camera starts from here if the player goes back to it.
+	cam_yaw = player.heading()
+	_cam_y = player.global_position.y
+
+
 func _update_hud() -> void:
 	var fast := clampf((absf(player.speed) - 24.0) / 18.0, 0.0, 1.0)
 	hud.speed_lines.material.set_shader_parameter("amount", 1.0 if player.using_nitro else fast * 0.8)
 	hud.dashboard.set_values(absf(player.speed) * 3.6, player.rpm, Car.REDLINE_RPM + 200.0, player.gear, player.nitro, player.using_nitro)
+	hud.aids.set_values(player.abs_on, player.tcs_on, player.abs_active, player.tcs_active, get_process_delta_time())
 	var lines := PackedStringArray()
 	lines.append("POSIZIONE %d/%d" % [_player_position(), racers.size() + 1])
 	lines.append("CHECKPOINT %d/%d" % [mini(player_cp - 1, checkpoints.size() - 1), checkpoints.size() - 1])
@@ -896,7 +1077,65 @@ func _autopilot() -> void:
 		if player.global_position.distance_to(race_path[_auto_wp]) < AI_ADVANCE_RADIUS and _auto_wp + 1 < race_path.size():
 			_auto_wp += 1
 		var after := race_path[_auto_wp + 1] if _auto_wp + 1 < race_path.size() else Vector3.INF
-		player._steer_towards(race_path[_auto_wp], dt, after)
+		var aim := race_path[_auto_wp]
+		var prev := race_path[_auto_wp - 1]
+		var dir := (aim - prev).normalized()
+		var side := Vector3(-dir.z, 0, dir.x)
+		if _hold_lat == INF:
+			_hold_lat = (player.global_position - prev).dot(side)
+		# Like a person at the start: keep the grid lane for the first 8 s (that is when the rivals
+		# used to push the player aside), then follow the racing line. The push is how far the
+		# player ends up from that lane meanwhile.
+		if race_time < 8.0:
+			aim += side * _hold_lat
+			_max_push = maxf(_max_push, absf((player.global_position - prev).dot(side) - _hold_lat))
+		player._steer_towards(aim, dt, after)
+	_count_contacts()
+
+
+## Counts every new touch between two racing cars (in the first 10 s of the race and over the
+## whole race, and those against the player) and between a racing car and a driving traffic car.
+func _count_contacts() -> void:
+	if state != "race":
+		return
+	var now := {}
+	for c: Car in [player] + racers + police:
+		for o in c.get_colliding_bodies():
+			if not (o is Car or o is TrafficCar):
+				continue
+			if o is TrafficCar and (o as TrafficCar).crashed and not _touching.has([c, o]):
+				continue  # a wreck lying on the road is not traffic driving into the race
+			var key := [c, o] if o is TrafficCar or c.get_instance_id() < o.get_instance_id() else [o, c]
+			if now.has(key):
+				continue  # the same touch seen from the other car
+			now[key] = true
+			if _touching.has(key):
+				continue
+			if o is TrafficCar:
+				_contacts["traffic"] += 1
+			elif c.driver == Car.Driver.POLICE or (o as Car).driver == Car.Driver.POLICE:
+				_contacts["police"] += 1  # the police shove on purpose
+			else:
+				_contacts["race_car"] += 1
+				if race_time < 10.0:
+					_contacts["start_car"] += 1
+				if c == player or o == player:
+					_contacts["player_car"] += 1
+				var rel: Vector3 = c.global_transform.basis.inverse() * (o.global_position - c.global_position)
+				print("[autotest] CONTACT car-car at %.1f s: %s / %s  rel(x=%.1f z=%.1f) v=%.1f/%.1f steer=%.2f/%.2f brake=%.1f/%.1f" % [race_time, _car_name(c), _car_name(o), rel.x, rel.z, c.speed, o.speed, c.in_steer, o.in_steer, c.in_brake, o.in_brake])
+	_touching = now
+
+
+## Seconds the autotest runs (--testtime=N, 150 by default).
+func _test_limit() -> float:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--testtime="):
+			return float(a.substr(11))
+	return 220.0  # v0.30: the race on the tropical island lasts up to 2:25
+
+
+func _car_name(c: Car) -> String:
+	return "giocatore" if c == player else ("rivale %d" % racers.find(c) if c.driver == Car.Driver.RACER else "polizia")
 
 
 ## Test of the crash physics (--ram): throws the player sideways into the nearest driving
@@ -925,6 +1164,15 @@ func _autotest_tick(delta: float) -> void:
 		_shots_taken += 1
 	if int(_test_t * 2.0) != int((_test_t - delta) * 2.0):
 		print("[autotest] t=%.1f state=%s speed=%.1f cp=%d clock=%.1f heat=%.1f police=%d pos=%s wheels=%d up=%.2f in=(%.1f,%.1f,%.1f,%s)" % [_test_t, state, player.speed, player_cp, time_left, heat, police.size(), player.global_position.round(), player.wheels_on_ground, player.global_transform.basis.y.y, player.in_throttle, player.in_brake, player.in_steer, player.in_handbrake])
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--aidshot=") and screenshot_dir != "" and state == "race" and _shots_taken < 99:
+			# Test aid: a picture of the ABS/TCS keys and tag while an aid is correcting the car.
+			# --aidshot=<name>@<n>: after the n-th intervention, once it has been on screen a moment.
+			var working := maxf(hud.aids.abs_level, hud.aids.tcs_level) > 0.4 and hud.aids.abs_count + hud.aids.tcs_count >= int(a.get_slice("@", 1))
+			_aidshot_t = _aidshot_t + delta if working else 0.0
+			if _aidshot_t > 0.12:
+				get_viewport().get_texture().get_image().save_png("%s/aid_%s.png" % [screenshot_dir, a.substr(10).get_slice("@", 0)])
+				_shots_taken = 99
 	if OS.get_cmdline_user_args().has("--ram") and int(_test_t / 4.0) != int((_test_t - delta) / 4.0):
 		_ram_traffic()
 	if int(_test_t / 5.0) != int((_test_t - delta) / 5.0):
@@ -935,8 +1183,10 @@ func _autotest_tick(delta: float) -> void:
 		print("[autotest]   traffic %d cars, %d wrecked" % [get_tree().get_nodes_in_group("traffic").size(), wrecks])
 		for r in racers:
 			print("[autotest]   racer wp=%d speed=%.1f pos=%s up=%.2f" % [r.wp_index, r.speed, r.global_position.round(), r.global_transform.basis.y.y])
-	if state == "end" or _test_t > 150.0:
+	if state == "end" or _test_t > _test_limit():
 		print("[autotest] END state=%s title=%s text=%s" % [state, hud.end_title.text, hud.end_text.text.replace("\n", " | ")])
+		print("[autotest] aids abs=%s tcs=%s interventions abs=%d tcs=%d" % [player.abs_on, player.tcs_on, hud.aids.abs_count, hud.aids.tcs_count])
+		print("[autotest] CONTACTS start(10s) car-car=%d, race car-car=%d (player %d), police=%d, racer-traffic=%d, player pushed %.1f m off its lane in the first 8 s" % [_contacts["start_car"], _contacts["race_car"], _contacts["player_car"], _contacts["police"], _contacts["traffic"], _max_push])
 		for r in racers:
 			print("[autotest] racer wp=%d finished=%s pos=%s" % [r.wp_index, r.finished, r.global_position.round()])
 		get_tree().quit()

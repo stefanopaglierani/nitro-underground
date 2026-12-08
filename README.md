@@ -1,14 +1,14 @@
 # Nitro Underground
 
-**Gioco di corse clandestine in 3D per Android, con grafica realistica.**
+**Gioco di corse clandestine in 3D per PC (Windows), con grafica realistica.**
 Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come mappe di testo.
 
 ![Nitro Underground: gara sul passo di montagna](docs/immagini/gara-montagna.jpg)
 
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
-![GDScript](https://img.shields.io/badge/GDScript-~10.600_righe-355570)
-![Android](https://img.shields.io/badge/Android-arm64-3DDC84?logo=android&logoColor=white)
-![Versione](https://img.shields.io/badge/versione-0.22.2-ff3d8b)
+![GDScript](https://img.shields.io/badge/GDScript-~13.300_righe-355570)
+![PC](https://img.shields.io/badge/PC-Windows-0078D6?logo=windows&logoColor=white)
+![Versione](https://img.shields.io/badge/versione-0.31-ff3d8b)
 ![Stato](https://img.shields.io/badge/stato-prototipo_giocabile-f5a623)
 
 📖 [Storia dello sviluppo](docs/STORIA.md) · 🛠️ [Come è costruito](docs/TECNICO.md) · 🎨 [Crediti e licenze](CREDITI.md) · 🇬🇧 [English](#english)
@@ -17,22 +17,26 @@ Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come
 
 ## In 30 secondi
 
-- **Cos'è:** un racing arcade per telefono nello spirito delle gare su strada: sorpassi nel
+- **Cos'è:** un racing arcade per PC (fino al 22/11/2026 anche per telefono Android) nello spirito delle gare su strada: sorpassi nel
   traffico, nitro, derapate, salti e la polizia che arriva se fai troppi danni. Nome, mondo e
   circuiti sono originali.
 - **Chi l'ha fatto:** **Stefano Paglierani** ha ideato e diretto il gioco: concept, stile,
-  circuiti, auto, comandi e ogni scelta di prodotto, provando ogni build sul suo telefono Android.
+  circuiti, auto, comandi e ogni scelta di prodotto, provando ogni build sul suo telefono e poi sul PC.
   Il codice è stato scritto da **Claude** (l'assistente AI di Anthropic) sulle sue indicazioni.
-- **In quanto tempo:** 13 giorni, dal 27 ottobre all'8 novembre 2026: **29 versioni** dal primo prototipo
-  alla v0.22.2, ognuna provata su telefono o PC e migliorata in base alle prove.
+- **In quanto tempo:** 27 giorni, dal 27 ottobre al 22 novembre 2026: **38 versioni** dal primo prototipo
+  alla v0.31, ognuna provata su telefono o PC e migliorata in base alle prove.
 - **Cosa dimostra:** direzione di prodotto e game design su un progetto reale, ciclo rapido
   prova → feedback → nuova versione, uso dell'intelligenza artificiale come squadra di sviluppo,
-  attenzione alle licenze degli asset e alle prestazioni su telefono.
+  attenzione alle licenze degli asset e alle prestazioni su hardware modesto.
 
-## Screenshot (v0.17-v0.22, grafica realistica)
+## Screenshot (v0.17-v0.31, grafica realistica)
 
 | | |
 |---|---|
+| ![L'isola tropicale, prima gara della campagna](docs/immagini/v0.30-isola-tropicale.jpg) | ![La nuova vista a terra davanti al paraurti](docs/immagini/v0.31-paraurti.jpg) |
+| *Isola tropicale: 8×8 km a tessere, prima gara della campagna (v0.30)* | *Telecamera a terra davanti al paraurti, col tasto V (v0.31)* |
+| ![ABS e TCS al lavoro](docs/immagini/v0.28-abs-tcs.jpg) | ![La vista dall'abitacolo](docs/immagini/v0.27-abitacolo.jpg) |
+| *ABS e TCS con la spia di intervento (v0.28)* | *Vista dall'abitacolo della v0.27, tolta nella v0.31* |
 | ![Dealer con l'auto sul piatto girevole](docs/immagini/v0.20.4-dealer.jpg) | ![Scheda del tuning sopra l'auto](docs/immagini/v0.20.3-tuning.jpg) |
 | *Dealer: l'auto sul piatto dello showroom, colori e acquisti* | *Tuning: sei elaborazioni a cinque livelli* |
 | ![Garage con le icone del gioco](docs/immagini/v0.22.2-icone.jpg) | ![Gara sulla costa con i nuovi ambienti](docs/immagini/v0.21-costa.jpg) |
@@ -41,6 +45,10 @@ Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come
 | *Pagina d'attesa: l'immagine scelta da Stefano e il pulsante START* | *Garage: 3 auto, scelta definitiva, denaro e reputazione* |
 | ![Caricamento con la serranda del garage](docs/immagini/v0.17-caricamento.jpg) | ![Gara sulla costa con la minimappa](docs/immagini/v0.17-minimappa.jpg) |
 | *Caricamento: la serranda del garage si alza con la percentuale* | *Gara sulla costa: minimappa con le frecce delle auto* |
+| ![Costa sull'isola grande](docs/immagini/v0.26-costa-x5.jpg) | ![L'isola x5 con alberi e asfalto](docs/immagini/v0.25-isola-x5.jpg) |
+| *Costa sull'isola grande, a giro chiuso (v0.26)* | *Isola x5 con texture, villaggi e alberi (v0.25)* |
+| ![L'isola x5 a tessere](docs/immagini/v0.24-isola-x5.jpg) | ![Gara sull'isola generata](docs/immagini/v0.23-isola.jpg) |
+| *Isola cinque volte più grande, caricata a tessere (v0.24)* | *Isola: la prima gara su un mondo generato dagli strumenti (v0.23)* |
 
 ### Com'era nella v0.11.1 (stile a fumetto 2.5D, abbandonato nella v0.13)
 
@@ -59,17 +67,18 @@ Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come
 
 | | |
 |---|---|
-| 🏠 **Garage** | Dopo la pagina START: scelta definitiva fra 3 auto, denaro (5.000 a gara) e reputazione (vittorie, derapate in combo, polizia seminata); le gare si susseguono: Costa, Città, Deserto, Montagna |
-| 🏪 **Dealer** | 14 auto in vendita su un piatto girevole, colore RGB, elaborazioni di motore, centralina, scarico, nitro, freni e sospensioni |
-| 🏁 **4 circuiti** | Montagna (passo alpino con tornanti), Costa (riviera), Città di notte (downtown), Deserto (Route 66) |
-| 🚗 **14 auto** | Tutte con licenza commerciale (CC BY), con nomi inventati: le guidano anche i rivali; 4 volanti e 13 mezzi nel traffico, autobus compreso |
+| 🏠 **Garage** | Dopo la pagina START: scelta definitiva fra 3 auto, denaro (5.000 a gara) e reputazione (vittorie, derapate in combo, polizia seminata); le gare si susseguono: Isola tropicale, Isola X5, Costa, Città, Deserto, Montagna, Costa X5, Isola piccola |
+| 🏪 **Dealer** | Tutte le 51 auto del progetto in vendita su un piatto girevole (v0.28, per la cernita di Stefano), colore RGB, elaborazioni di motore, centralina, scarico, nitro, freni e sospensioni |
+| 🏁 **8 gare in campagna** | Isola tropicale, Isola X5, Costa, Città di notte, Deserto (Route 66), Montagna (passo alpino), Costa X5, Isola piccola |
+| 🚗 **14 auto nel garage** | Tutte con licenza commerciale (CC BY), con nomi inventati: le guidano anche i rivali; 4 volanti e 13 mezzi nel traffico, autobus compreso |
 | ⏱️ **Gara sprint** | 3 avversari guidati dal computer, checkpoint con tempo a scalare |
 | 🚓 **Polizia** | Gli incidenti alzano il livello di allerta e arrivano le volanti |
 | 💥 **Fisica vera** | Corpo rigido su 4 ruote con sospensioni, salti, derapate, traffico che si urta |
 | 🔊 **Audio** | Motore V8 sintetizzato che segue i giri, cambiate, turbo, gomme, urti, sirena |
 | 🎨 **Grafica realistica** | Modelli 3D realistici con le impostazioni grafiche di base (lo stile a fumetto 2.5D è stato abbandonato nella v0.13) |
+| 🏝️ **Isole generate** | Mondi interi creati con strumenti esterni e caricati a tessere: l'isola tropicale di 8×8 km (250.000 piante) apre la campagna dalla v0.30 |
 | 🗺️ **Circuiti in testo** | Ogni pista è un file che si legge come un navigatore: chiunque può disegnarne una |
-| 📱 **Comandi touch** | Pulsanti a esagono con icone, cruscotto digitale, minimappa con le frecce delle auto, traiettoria ideale colorata a terra |
+| 🎮 **Comandi** | Tastiera (WASD, Spazio, Shift sinistro), ABS e TCS inseribili con R e T con spia di intervento, quattro viste della telecamera col tasto V (base, ravvicinata, cofano, a terra davanti al paraurti), cruscotto digitale, minimappa con le frecce delle auto, traiettoria ideale colorata a terra |
 
 ## Come è costruito, in breve
 
@@ -85,12 +94,27 @@ Il dettaglio completo, con diagrammi e numeri, è in **[docs/TECNICO.md](docs/TE
   traiettoria ideale, velocità in curva per l'IA e tempo dei checkpoint.
 - **Grafica realistica** con le impostazioni di base di Godot. Lo stile a fumetto fatto con shader
   (v0.9-v0.12) è spento dalla v0.13: sul telefono era troppo pesante e Stefano è tornato al realistico.
-- **Progressi salvati sul telefono** (`scripts/save_game.gd`): auto possedute, colore ed
+- **Progressi salvati** (`scripts/save_game.gd`): auto possedute, colore ed
   elaborazioni di ognuna, denaro, reputazione e prossima gara della campagna in un piccolo file di configurazione; la reputazione cresce con vittorie, polizia
   seminata e derapate in combinazione che raddoppiano il valore.
+- **Mondi già pronti** (v0.23, `scripts/baked_world.gd`): l'isola arriva da un solo file con
+  terreno, strade, villaggi e collisioni; dal percorso della strada il gioco ricava partenza,
+  checkpoint, rivali, traffico e polizia.
+- **Mondo grande a tessere** (v0.24-v0.26, `scripts/tiled_world.gd`): l'isola cinque volte più
+  grande è divisa in 80 tessere da 320 m lette in sottofondo attorno all'auto (5×5 sul telefono),
+  con versioni leggere per la distanza; sul Galaxy A51 ha misurato 37-42 FPS. Ospita la gara sull'anello
+  principale e Costa a giro chiuso.
+- **Isola tropicale a tessere** (v0.30, `scripts/tropical_island.gd`, `tools/import_isola_tropicale.gd`):
+  un'isola di 8×8 km con 250.000 piante, tagliata in 256 tessere da 512 m lette attorno all'auto;
+  quante piante mostrare è stato deciso misurando gli FPS sul PC di Stefano.
+- **ABS e TCS** (v0.28, `scripts/car.gd`): prima misurati al banco prova (a 180 km/h un colpo di
+  sterzo faceva scivolare il retrotreno di 20-26°), poi due aiuti inseribili con R e T, con una spia
+  che mostra quando intervengono.
+- **Avversari più educati** (v0.29): niente spinte al via, spazio a chi è affiancato, traffico che
+  prevede dove passeranno le auto in gara e si sposta; l'autotest conta i contatti tra auto.
 - **Costruito dal codice**: le scene sono quasi vuote, strade, terreno, auto, interfaccia e
   materiali nascono dagli script. Tutto è testo leggibile e versionato.
-- **Pensato per il telefono**: caricamento a passi con modelli letti in thread paralleli, modelli
+- **Leggero** (nato per il telefono): caricamento a passi con modelli letti in thread paralleli, modelli
   3D fusi per ridurre le chiamate di disegno (la Porsche da 8.270 a 148), texture compresse con
   mipmap (in gara da 418 a 104 MB).
 - **Licenze tracciate**: oltre 120 asset gratuiti registrati con autore, link e licenza.
@@ -130,6 +154,16 @@ cosa è stato chiesto e come è stato costruito.
 | v0.22 | Telefono molto più leggero (profilo grafico apposta), freno vero, freno a mano controllabile, nitro forte, auto più pesanti, rientro in pista nel senso giusto |
 | v0.22.1 | Garage e dealer con il set di icone disegnato per il gioco (Nitro UI Icon Pack) |
 | v0.22.2 | Le icone giuste: ritagliate dal foglio di icone racing di Stefano |
+| v0.23 | Prima gara su un mondo generato dagli strumenti: isola con strada, villaggi, alberi e collisioni in un solo file |
+| v0.24 | Isola cinque volte più grande caricata a tessere mentre si guida; niente più scatti quando arriva la polizia |
+| v0.25 | Isola x5 vestita: erba, sabbia, mare e asfalto dei circuiti, due villaggi e 6.100 tra alberi, rocce e arredi |
+| v0.26 | Il circuito Costa sull'isola grande: un giro chiuso sul mare, collegato al resto del mondo |
+| 22/11/2026 | Solo PC: tolta la versione Android (APK, preset di esportazione, script di build), aggiunta l'esportazione per Windows |
+| v0.27 | Comandi da PC: via i pulsanti touch, guida con WASD, telecamera con le frecce (4 viste e sguardo laterale), schermo intero |
+| v0.28 | ABS e TCS (tasti R e T) con spia di intervento, pulsante EXIT, partita azzerata, tutte le 51 auto al Dealer |
+| v0.29 | Avversari più bravi: partenza senza spinte al giocatore, spazio a chi è affiancato, frenate dosate; traffico che si sposta e 25% di auto in meno |
+| v0.30 | L'isola tropicale (8×8 km, 250.000 piante) a tessere come prima gara; campagna con tutti i circuiti |
+| v0.31 | Telecamera: via la vista dall'abitacolo e le frecce; un solo tasto V scorre 4 viste, la nuova è a terra davanti al paraurti |
 
 ## Provarlo
 
@@ -140,13 +174,17 @@ e [`gioca-nitro.ps1`](tools/windows/gioca-nitro.ps1) nella stessa cartella e fai
 
 | Tastiera | Azione |
 |---|---|
-| ← → oppure A D | Sterzo |
-| ↑ oppure W / ↓ oppure S | Gas / Freno e retromarcia |
+| A / D | Sterzo |
+| W / S | Gas / Freno e retromarcia |
 | Spazio | Freno a mano (derapata) |
-| Shift oppure N | Nitro |
+| Shift sinistro | Nitro |
+| V | Cambia telecamera, a giro: base, ravvicinata, cofano, a terra davanti al paraurti |
 
-**Android:** gli APK (circa 300 MB) non sono nel repository. Si possono creare con
-`GODOT=/percorso/godot tools/build_android.sh` (servono i template Android di Godot 4.7).
+Il gioco parte a schermo intero; per uscire si usa Alt+F4.
+
+**Eseguibile Windows:** dall'editor, Progetto → Esporta → "Windows Desktop" (servono i template
+di esportazione di Godot 4.7.2). Le build non sono nel repository. Dal 22/11/2026 il gioco è solo per PC:
+la versione Android non esiste più.
 
 **Editor:** apri la cartella con **Godot 4.7** e premi Play.
 
@@ -159,7 +197,7 @@ e [`gioca-nitro.ps1`](tools/windows/gioca-nitro.ps1) nella stessa cartella e fai
 | `tracks/` | Le mappe dei circuiti in testo e la guida [`COME_FARE.md`](tracks/COME_FARE.md) |
 | `assets/` | Modelli, texture e suoni, con il registro [`LICENSES.md`](assets/LICENSES.md) |
 | `tests/` | Banco prova della fisica |
-| `tools/` | Build Android, preparazione delle auto (`bake_cars.gd`), anteprima mappe, screenshot automatici, launcher Windows, sintesi audio |
+| `tools/` | Preparazione delle auto (`bake_cars.gd`), import dell'isola tropicale, anteprima mappe, screenshot automatici, launcher Windows, sintesi audio |
 | `docs/` | Storia, documentazione tecnica, immagini |
 
 ## Licenze
@@ -173,7 +211,7 @@ diritti sono riservati all'autore.
 ## Roadmap
 
 1. ~~Documento di concept~~ ✔
-2. **Prototipo giocabile su telefono** ← siamo qui (v0.1 → v0.22.2, fase di stabilizzazione)
+2. **Prototipo giocabile su PC** ← siamo qui (v0.1 → v0.31, fase di stabilizzazione)
 3. Vertical slice: un circuito e un'auto rifiniti al livello del gioco finale
 4. Produzione e pubblicazione, con sostituzione degli asset non commerciali
 
@@ -181,14 +219,14 @@ diritti sono riservati all'autore.
 
 ## English
 
-**Nitro Underground** is a 3D arcade street-racing game for Android with realistic graphics (the 2.5D comic look was dropped in v0.13),
-built with **Godot 4.7** (GDScript, Compatibility/OpenGL renderer on Android, Jolt physics). Current version:
-**v0.22.2**, a playable prototype (stabilisation phase).
+**Nitro Underground** is a 3D arcade street-racing game for Windows PC with realistic graphics (the 2.5D comic look was dropped in v0.13;
+the Android version was dropped on 22 November 2026), built with **Godot 4.7** (GDScript, Mobile/Vulkan renderer, Jolt physics). Current version:
+**v0.31**, a playable prototype (stabilisation phase).
 
 **Who made it.** **Stefano Paglierani** conceived and directed the game: concept, art direction,
-circuits, cars, controls and every product decision, testing each build on his Android phone.
-The code was written by **Claude** (Anthropic's AI assistant) from his direction. 29 versions were
-designed, built and play-tested in 13 days (27 October - 8 November 2026).
+circuits, cars, controls and every product decision, testing each build on his phone and later on PC.
+The code was written by **Claude** (Anthropic's AI assistant) from his direction. 38 versions were
+designed, built and play-tested in 27 days (27 October - 22 November 2026).
 
 **Highlights**
 - **Custom vehicle physics** on a `RigidBody3D`: shape-cast wheels that climb kerbs,
@@ -207,8 +245,19 @@ designed, built and play-tested in 13 days (27 October - 8 November 2026).
   and upgrade six parts over five stages, and a campaign of four races in a row.
 - **A phone performance profile** (v0.22, `scripts/perf.gd`): on the test phone the game lowers
   the 3D resolution and the heaviest effects by itself.
+- **Pre-built worlds** (v0.23, `scripts/baked_world.gd`): a whole island (terrain, roads, villages,
+  props, collisions) made by external tools loads from one scene file, and the race start,
+  checkpoints, AI path, traffic and police are derived from its road data.
+- **A streamed tiled world** (v0.24-v0.26, `scripts/tiled_world.gd`): an island five times larger,
+  cut into 80 tiles of 320 m streamed in the background around the car, with distance LODs;
+  37-42 FPS measured on the Galaxy A51. The Coast circuit now runs on it as a closed loop.
+- **PC-only since 22 November 2026** (v0.27-v0.31): keyboard driving (WASD), full screen, four
+  camera views on one key (V), switchable **ABS and TCS** with an intervention light, designed after
+  measuring a 20-26° rear slide at 180 km/h on the physics bench; smarter rivals and traffic that
+  predicts where race cars will pass; and an 8×8 km tropical island with 250,000 plants, streamed
+  in 256 tiles, as the first race of the campaign.
 - **Synthesized V8 engine audio**, crossfaded and pitched to RPM in real time.
-- **Mobile-minded**: staged, threaded loading; models merged into one mesh per material
+- **Lightweight** (born on the phone): staged, threaded loading; models merged into one mesh per material
   (a 123-part model went from 1,000+ draw calls to a handful); GPU-compressed textures.
 - **Rigorous asset licensing**: 120+ free assets logged with author, link and licence; the
   non-commercial exceptions are declared openly in [CREDITI.md](CREDITI.md).

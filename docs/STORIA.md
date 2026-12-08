@@ -1,6 +1,6 @@
 # Storia dello sviluppo
 
-Il diario di bordo di Nitro Underground, dalla prima idea alla v0.22.2, in 13 giorni e 29 versioni.
+Il diario di bordo di Nitro Underground, dalla prima idea alla v0.23, in 14 giorni e 30 versioni.
 
 Ogni versione segue lo stesso ciclo: **Stefano prova la build** sul telefono Android o sul PC,
 scrive cosa non va e cosa vuole, **Claude la costruisce** e la verifica con le prove automatiche,
@@ -44,7 +44,17 @@ Per l'architettura completa vedi [TECNICO.md](TECNICO.md). Le voci più recenti 
 | v0.20-v0.20.4 | 08/11/2026 | Dealer rifatto: auto grande sul piatto girevole, sezioni, vendita, 15 colori, tuning a schede, pulsanti a icone; showroom con pavimento 3D, ombre e riflesso | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
 | v0.21 | 08/11/2026 | Ambienti più ricchi: 51 modelli nuovi (boschi, rocce, case americane, arredo urbano, pali della luce, cartelli americani), neon della città ridotti a un terzo | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
 | v0.22 | 08/11/2026 | Profilo grafico leggero per il telefono; freno, freno a mano e nitro sistemati, auto più pesanti, rientro in pista nel verso giusto | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
-| v0.22.1-v0.22.2 | 08/11/2026 | Garage e dealer con le icone del foglio di icone racing scelto da Stefano | ramo `prova-pc` |
+| v0.22.1-v0.22.2 | 08/11/2026 | Garage e dealer con le icone del foglio di icone racing scelto da Stefano | [#20](https://github.com/stefanopaglierani/nitro-underground/pull/20) |
+| v0.23 | 09/11/2026 | Prima gara su un mondo generato dagli strumenti: isola con strada, villaggi e collisioni in un solo file; APK di prova costruito nel cloud con i numeri delle prestazioni a schermo | [#22](https://github.com/stefanopaglierani/nitro-underground/pull/22), [#23](https://github.com/stefanopaglierani/nitro-underground/pull/23) |
+| v0.24 | 10/11/2026 | Isola x5 caricata a tessere; auto della polizia preparate durante il caricamento | [#25](https://github.com/stefanopaglierani/nitro-underground/pull/25) |
+| v0.25 | 11/11/2026 | Isola x5 con texture, mare, due villaggi, alberi e modelli leggeri da lontano | [#26](https://github.com/stefanopaglierani/nitro-underground/pull/26) |
+| v0.26 | 11/11/2026 | Circuito Costa nel mondo unico, a giro chiuso, con villaggio e strada di collegamento | [#27](https://github.com/stefanopaglierani/nitro-underground/pull/27) |
+| — | 22/11/2026 | Solo PC: tolta la versione Android (APK, preset di esportazione, script di build), aggiunta l'esportazione per Windows | [#29](https://github.com/stefanopaglierani/nitro-underground/pull/29) |
+| v0.27 | 22/11/2026 | Comandi da PC: WASD, telecamera con le frecce in 4 viste, schermo intero, primo eseguibile Windows | [#30](https://github.com/stefanopaglierani/nitro-underground/pull/30) |
+| v0.28 | 22/11/2026 | ABS e TCS (tasti R e T) con spia di intervento, pulsante EXIT, partita azzerata, tutte le 51 auto al Dealer | [#31](https://github.com/stefanopaglierani/nitro-underground/pull/31) |
+| v0.29 | 22/11/2026 | Avversari più bravi: niente più spinta al giocatore in partenza, spazio a chi è affiancato, frenate dosate, traffico che si sposta, 25% di traffico in meno | [#32](https://github.com/stefanopaglierani/nitro-underground/pull/32) |
+| v0.30 | 22/11/2026 | L'isola tropicale del periodo Unreal a tessere, prima gara della campagna; poi Isola X5 e tutti gli altri circuiti | [#33](https://github.com/stefanopaglierani/nitro-underground/pull/33) |
+| v0.31 | 22/11/2026 | Telecamera col solo tasto V: via abitacolo e frecce, nuova vista a terra davanti al paraurti | [#34](https://github.com/stefanopaglierani/nitro-underground/pull/34) |
 
 ## Le svolte principali
 
@@ -70,6 +80,11 @@ di Stefano sul telefono:
    elaborano; le gare diventano una campagna (Costa, Città, Deserto, Montagna).
 10. **Un profilo apposta per il telefono** (v0.22): la v0.21, con ambienti molto più ricchi,
    sull'A51 scattava; il gioco ora riconosce il telefono e alleggerisce la grafica da solo.
+11. **Dal mondo a circuiti a un'isola a tessere** (v0.23-v0.26, v0.30): prima un'isola generata
+   dagli strumenti, poi un mondo cinque volte più grande caricato a pezzi attorno all'auto, infine
+   l'isola tropicale come prima gara della campagna.
+12. **Dal telefono al PC** (22 novembre): dopo una prova con Unreal Engine, Stefano è rimasto su
+   Godot e ha scelto di fare il gioco solo per PC; comandi da tastiera, ABS e TCS (v0.27-v0.31).
 
 ---
 
@@ -923,11 +938,298 @@ e dealer.
 
 **Verifica ed esito:** screenshot di garage, dealer e tuning. Da provare su PC e telefono.
 
+## v0.23 — La prima gara su un mondo generato (9 novembre)
+
+![La gara sull'isola generata](immagini/v0.23-isola.jpg)
+
+**Richiesta:** provare il mondo 3D fatto con gli strumenti in "una gara vera di Nitro". Stefano l'ha
+provata sul PC e si è detto soddisfatto, e ha chiesto di pubblicare tutto.
+
+**Come è stato costruito:** terreno, strada, due villaggi con le loro vie, alberi, rocce, arredi e
+collisioni arrivano da un unico file, `assets/worlds/isola_gara.scn`, creato fuori dal gioco con
+gli strumenti privati UPTG e UPRG: dentro il gioco non c'è il loro codice. `scripts/baked_world.gd`
+è un circuito come gli altri (`Track`): apre il file, legge il percorso della strada e da lì ricava
+partenza, checkpoint, percorso dei rivali, traffico, polizia e rientro in pista. Il mondo non è
+ancora nella campagna: si avvia con `--level=isola`.
+
+Subito dopo (PR #23) è arrivato un **APK di prova costruito nel cloud**, gratis, senza installare
+niente sul PC: `.github/workflows/apk-prova.yml` è un flusso di GitHub Actions che a ogni
+aggiornamento di `prova-pc` scarica Godot 4.7.2 e i template Android, crea una chiave di firma usa
+e getta e costruisce l'APK. In questa build l'app si chiama "Nitro Prova" e si installa accanto al
+gioco vero, e l'isola diventa la prima gara della campagna (solo qui). Con il profilo telefono
+`scripts/baked_world.gd` mostra a schermo FPS (anche il minimo), memoria, triangoli e chiamate di
+disegno, per misurare l'isola direttamente sul Galaxy A51.
+
+**Verifica ed esito:** gare complete con il pilota automatico, rivali, traffico e polizia, in
+headless, in Vulkan e in OpenGL con il profilo del telefono. Stefano l'ha guidata sul PC e ne è
+soddisfatto. Il telefono vero non è stato provato: con il profilo telefono il PC disegna circa un
+milione di triangoli, quasi il doppio di Costa, e il file aggiunge 45 MB. I modelli sono elencati
+in [`assets/LICENSES.md`](../assets/LICENSES.md).
+
+Per l'APK di prova: build riuscita su GitHub in circa due minuti e mezzo (APK da 480 MB con l'app
+"prova" e l'isola dentro) e gara completa sul PC con il profilo telefono e i numeri a schermo.
+L'installazione e la gara su un telefono vero non sono ancora state provate; la chiave di firma
+cambia a ogni build, quindi per aggiornare va prima disinstallata "Nitro Prova".
+
+## v0.24 — Un mondo cinque volte più grande, a tessere (10 novembre)
+
+![L'isola x5](immagini/v0.24-isola-x5.jpg)
+
+**Richiesta:** il progetto è un unico grande mondo con quattro zone, e l'isola deve essere almeno
+cinque volte più grande. Prima di costruire i contenuti, Stefano ha voluto sapere se il telefono regge.
+
+**Come è stato costruito:** gli strumenti tagliano il terreno in 80 tessere da 320 m, ognuna con
+una versione dettagliata, una leggera per la distanza e la sua collisione
+(`assets/worlds/isola_x5/`). `scripts/tiled_world.gd` le legge in sottofondo attorno alla
+telecamera: 25 sul telefono, 49 sul PC. La strada di gara è di 5,4 km e, su richiesta di Stefano
+dopo la prima prova, sale e scende meno: pendenza massima 5%. Le tre auto della polizia ora si
+preparano durante il caricamento (`scripts/main.gd`): crearne una in piena gara costava 50 ms sul PC,
+e sul telefono diventava un lag di qualche istante dopo uno scontro o un salto, cioè quando sale
+l'allerta.
+
+**Verifica ed esito:** sul Galaxy A51 Stefano ha misurato 37-42 FPS, minimo 26-33 e 200-230 mila
+triangoli, contro i 910 mila dell'isola piccola. Ha giudicato la prova superata a pieni voti, a
+parte il lag dopo scontri e salti, ora corretto ma non ancora riprovato sul telefono. Sul PC, con
+il profilo telefono, non restano frame lenti quando arriva la polizia.
+
+## v0.25 — L'isola grande prende colore (11 novembre)
+
+![L'isola x5 con alberi e asfalto](immagini/v0.25-isola-x5.jpg)
+
+**Richiesta:** dopo la prova della v0.24 sull'A51, "superata magnificamente", Stefano ha dato il
+via alla tappa 2: texture, case, alberi e oggetti nel mondo grande.
+
+**Come è stato costruito:** il terreno delle tessere usa lo stesso shader dei circuiti fatti a mano
+(`shaders/terrain.gdshader`): erba, roccia sui pendii, sabbia sulle spiagge e ghiaia a bordo
+strada, che gli strumenti segnano nel colore rosso dei vertici. Il mare è quello di Costa e la strada
+ha l'asfalto di Città. Due villaggi con le loro vie e circa 6.100 tra alberi, cespugli, rocce e
+arredi arrivano dagli strumenti, che ora preparano anche fino a sei versioni leggere di ogni modello:
+il gioco usa da sola quella giusta per la distanza. Durante il caricamento compaiono per un attimo
+fumo, fiamma del nitro e anello del checkpoint, per preparare la loro grafica prima della gara.
+
+**Verifica ed esito:** gara completa sul PC con il profilo telefono, 240-470 mila triangoli e
+300-490 chiamate di disegno, sotto i picchi di Costa. Il telefono non è ancora stato provato.
+
+## v0.26 — Costa entra nel mondo unico (11 novembre)
+
+![Costa sull'isola grande](immagini/v0.26-costa-x5.jpg)
+
+**Richiesta:** tappa 3 del mondo unico, la prima zona completa. Stefano ha scelto di partire da Costa.
+
+**Come è stato costruito:** il percorso è quello del circuito Costa, letto dalla sua mappa di testo
+(`tracks/costa.txt`) e portato sulla costa ovest dell'isola grande, con il mare dal lato giusto.
+Gli strumenti ora sanno fare strade ad anello chiuso: la gara è un giro, e il traguardo è la
+partenza. Una strada con due incroci collega Costa all'anello principale, e accanto c'è un villaggio
+con le sue vie. Nel gioco, `scripts/tiled_world.gd` sceglie quale strada del mondo è la gara (la
+gara si chiama COSTA X5), e il cronometro calcola i tempi dalle curve, con 5 secondi in più per la
+partenza da fermi.
+
+**Verifica ed esito:** tre gare complete con il pilota automatico (1:07-1:26) e due sull'anello
+principale. Con il profilo telefono il PC disegna 200-490 mila triangoli. Il telefono non è ancora
+stato provato.
+
+---
+
+## Solo PC — addio alla versione Android (22 novembre)
+
+**Richiesta:** dopo alcuni giorni di prove con Unreal Engine (troppo pesante per il suo PC),
+Stefano ha deciso di restare su Godot e di fare il gioco **solo per PC**: il telefono era troppo
+limitante per il progetto. La versione Android va tolta del tutto.
+
+**Cosa è cambiato:** via il preset di esportazione Android (al suo posto "Windows Desktop", che crea
+`build/NitroUnderground.exe`), il workflow che pubblicava l'APK di prova e lo script
+`tools/build_android.sh`. Dalle impostazioni del progetto sono uscite le voci solo per il telefono
+(renderer OpenGL per Android, compressione texture ETC2/ASTC, orientamento dello schermo, tasto
+Indietro). Il gioco non gestisce più il tasto Indietro di Android; la gara va in pausa quando la
+finestra perde il fuoco. Il profilo leggero nato per il telefono resta, ma si accende solo a mano
+sul PC con `-- --mobile`. I comandi a schermo restano usabili col mouse, insieme alla tastiera.
+
+**Verifica ed esito:** il progetto è stato aperto con Godot 4.7.2 e la gara è partita in prova
+automatica (dettagli nella pull request). L'eseguibile Windows non è ancora stato esportato: servono i
+template di esportazione di Godot.
+
+---
+
+## v0.27 — Comandi da PC e quattro telecamere (22 novembre)
+
+![La vista dall'abitacolo](immagini/v0.27-abitacolo.jpg)
+
+**Richiesta:** ora che il gioco è solo per PC, Stefano ha chiesto di togliere subito i pulsanti
+touch, di guidare con **WASD** (Spazio freno a mano, **Shift sinistro** nitro) e di usare le
+**quattro frecce per la telecamera**: destra e sinistra per guardare di lato, con la camera che torna
+dietro al rilascio; su e giù per avvicinarla all'auto in più passi, fino al cofano e, se possibile,
+al posto di guida. Il gioco deve partire **a schermo intero**.
+
+**Come è stato costruito:**
+- Via i sei pulsanti a esagono disegnati in SVG (`scripts/hud.gd`): durante la gara resta il
+  cruscotto. Il pulsante MENU resta, cliccabile col mouse.
+- I tasti sono letti per posizione fisica (`scripts/main.gd`, `_setup_input`), così WASD resta al
+  suo posto anche con tastiere non italiane. Shift vale solo quello di sinistra.
+- **Quattro viste** con ↑ e ↓, annunciate a schermo: base (quella di sempre), ravvicinata, cofano e
+  abitacolo. Cofano e abitacolo sono agganciate all'auto e si piazzano misurando il modello
+  dell'auto del giocatore, quindi l'occhio cade nel punto giusto su ogni modello. Dal posto di guida
+  si spegne la luce colorata sotto l'auto, che altrimenti illuminava di rosa l'interno.
+- ← e → tenute premute girano la vista di circa 80° verso quel lato, con un movimento morbido; al
+  rilascio torna dietro.
+- Schermo intero di default (`project.godot`, `window/size/mode`).
+
+**Verifica ed esito:** gara completa col pilota automatico in Godot 4.7.2 a schermo intero
+(1920×1080): 1° posto in 1:58.6, nessun errore. Foto di tutte e quattro le viste e dello sguardo
+laterale. Primo eseguibile Windows esportato (template ufficiali di Godot 4.7.2) e provato con una
+gara automatica completa. Stefano non l'ha ancora provato con la tastiera.
+
+Stefano l'ha provata: "le prove hanno dato buoni risultati", mancava un pulsante per uscire.
+
+## v0.28 — ABS e TCS, EXIT, partita nuova e tutte le auto al Dealer (22 novembre)
+
+![ABS e TCS al lavoro](immagini/v0.28-abs-tcs.jpg)
+
+**Richiesta:** un pulsante **EXIT**; sistemare la tenuta di strada con **ABS e TCS** "per aiutare il
+giocatore a mantenere l'auto in strada e a non sbandare, cosa che succede abbastanza spesso ad alte
+velocità", con un piccolo menù in basso a destra ("R - ABS", "T - TCS": rosso se inseriti, nero
+trasparente se no) e, per le prime prove, le correzioni dei due sistemi ben visibili **mentre**
+intervengono. Poi azzerare tutti i risultati e ripartire da capo, e trovare al Dealer **tutte** le
+auto del progetto, per fare una cernita.
+
+**Come è stato costruito:**
+- **EXIT** sulla pagina iniziale, nel garage (accanto alla mappa) e nel pannello di pausa della
+  gara, che prima salva quanto guadagnato.
+- **Prima la misura**: nuove manovre nel banco prova (`tests/physics_bench.gd --handling`): a 180 km/h
+  un colpo di sterzo da tastiera faceva scivolare il retrotreno di 20-26° su tutte e cinque le auto
+  provate. La causa: l'aiuto alla rotazione chiedeva all'auto di girare molto più in fretta di quanto
+  le gomme permettano a quella velocità.
+- **TCS e ABS** (`scripts/car.gd`): il TCS limita la rotazione a quella che l'aderenza può dare,
+  toglie gas e raddrizza il muso se l'auto scivola, e non dà alle ruote motrici più spinta di quella
+  che resta dopo la curva; l'ABS fa lo stesso in frenata e lascia alla gomma la presa per sterzare.
+  Il freno a mano spegne la stabilità per un attimo: la derapata voluta (e la sua reputazione) resta.
+  Con gli aiuti spenti l'auto guida esattamente come nella v0.27. Dettagli e numeri in
+  [TECNICO.md](TECNICO.md#3-fisica-dellauto).
+- **Spia di intervento** (`scripts/aid_panel.gd`): i due tasti in basso a destra; quando un aiuto
+  corregge, il suo tasto lampeggia in ambra come una spia del cruscotto, la barra sotto mostra quanto
+  sta lavorando, un contatore conta gli interventi della gara e accanto al cruscotto si accende una
+  scritta ambra "ABS" / "TCS". La scelta R/T resta salvata.
+- **Partita nuova** (`scripts/save_game.gd`): al primo avvio della v0.28 il vecchio salvataggio viene
+  copiato a parte (`partita-prima-del-riavvio-1.cfg`, niente viene cancellato) e si riparte dal garage
+  con 2.000 $ e reputazione 0.
+- **Dealer con 51 auto** (`scripts/car_catalog.gd`, `scripts/dealer.gd`): le 14 del garage, 20 nuove
+  dalla cartella delle auto scaricate da Stefano, 13 del traffico e 4 della polizia. Le 20 nuove sono
+  preparate da `tools/bake_cars.gd` (girate, riscalate, comprese quelle salvate in centimetri, e
+  alleggerite) e nel repository c'è solo la versione leggera; al Dealer si caricano una alla volta,
+  quando sono in vetrina. Tutte CC BY 4.0; quelle di marchi reali hanno un nome inventato (elenco in
+  `assets/LICENSES.md`).
+
+**Verifica ed esito:** banco prova a 30, 60 e 120 tick con aiuti spenti e accesi (5 auto per le
+manovre nuove); quattro gare complete col pilota automatico in Godot 4.7.2 (Costa, Montagna, Città,
+Deserto, tutte al 1° posto, nessun errore, da 44 a 57 interventi degli aiuti nelle gare in cui li
+ho contati) e una gara
+completa con l'eseguibile Windows esportato; prova dei tre pulsanti EXIT; prova dell'azzeramento su
+una copia del salvataggio; foto al Dealer di tutte le 20 auto nuove. Stefano non l'ha ancora provata.
+
+## v0.29 — Avversari più bravi e traffico più educato (22 novembre)
+
+**Richiesta:** «il pilota della auto che parte in quarta posizione ogni singola gara alla partenza
+si butta contro l'auto del giocatore e la spinge verso destra [...] anche durante tutta la gara le
+auto dei concorrenti non sembrano dei gran piloti, diamogli più intelligenza, e anche al traffico,
+che cercherà per quanto possibile anche di evitare scontri con le auto in gara. E va diminuita la
+densità di traffico almeno del 20% o anche 25%.»
+
+**Come è stato costruito:**
+- **La causa dell'urto in partenza** (`scripts/main.gd`, `scripts/car.gd`): in griglia il rivale
+  dietro a sinistra, accanto al giocatore, aveva come "sua" linea di corsa un punto 1,6 m a destra
+  della traiettoria ideale. Al verde puntava subito lì, cioè attraverso la corsia del giocatore, e
+  i rivali guardavano solo le auto davanti, non quelle affiancate. Ora ogni rivale ha la linea dal
+  lato in cui parte e per i primi 6 secondi resta nella sua corsia di griglia, poi scivola piano
+  sulla sua linea.
+- **Spazio a chi è affiancato** (`_keep_side_gap`): un rivale non si sposta mai verso un'auto che gli
+  corre accanto se resterebbero meno di 3,3 m tra i centri; se è già troppo vicino si allontana di
+  un metro e, se non è davanti, alza il piede invece di appoggiarsi all'altra auto.
+- **Frenata dosata e sbandate** (`_steer_towards`, `_catch_slide`): prima delle curve i rivali
+  alzano il piede appena sotto la velocità consigliata e frenano tanto quanto sono sopra, invece di
+  inchiodare; quando il posteriore scappa controsterzano e danno gas con dolcezza.
+- **Niente più ingorghi** (`_avoid_traffic`): dietro un'auto ferma i tre rivali si toglievano a
+  vicenda lo spazio per sorpassare (bastava un'auto entro 12 m) e restavano lì fermi finché il gioco
+  non li spostava. Ora conta solo un'auto davanti sulla linea di sorpasso.
+- **Traffico che si sposta** (`scripts/traffic.gd`, `_update_yield`): ogni auto civile calcola se
+  un'auto in gara le passerà a meno di 3,4 m nei prossimi 2,5 secondi; se sì si sposta di 1,4 m dal
+  lato opposto (verso il bordo strada se arriva dritta) e, se arriva contromano, rallenta.
+- **Traffico −25%**: da 24 a 18 auto (`TRAFFIC_CARS`), da 12 a 9 nella modalità leggera.
+- Il costo per frame è piccolo: ogni auto guarda solo le 4-8 auto in gara, e ci sono 6 corpi
+  fisici del traffico in meno da simulare.
+
+**Verifica ed esito:** la gara automatica ora conta i contatti (`--autotest`, riga `CONTACTS`), e
+per la partenza il pilota automatico tiene la sua corsia per 8 secondi come farebbe una persona.
+16 gare da 90 secondi (Costa, Città, Deserto e Montagna, due semi ciascuno), prima e dopo:
+
+| | Prima | Dopo |
+|---|---|---|
+| Rivale accanto che urta il giocatore al via (entro 3 s) | 17 contatti, in 8 gare su 8 | **0** |
+| Contatti tra auto in gara nei primi 6 s | 23 | **0** |
+| Contatti tra auto in gara (polizia esclusa), tutta la gara | 100 | **50** |
+| Rivali sotto i 5 m/s (campioni ogni 5 s) | 21% | **11%** |
+| Rivali rimessi in pista perché bloccati | 17 | **10** |
+| Urti tra auto in gara e traffico | 23 | **12** (con il 25% di auto in meno) |
+
+Molti contatti rimasti sono del pilota automatico di prova, che non sa evitare le auto e tampona i
+rivali in frenata. Gli FPS sul PC di Stefano non sono stati misurati (prove in cloud senza
+grafica). Stefano non l'ha ancora provata.
+
+## v0.30 — L'isola tropicale apre la campagna (22 novembre)
+
+![L'isola tropicale](immagini/v0.30-isola-tropicale.jpg)
+
+**Richiesta:** dopo il ritorno a Godot, Stefano ha chiesto di mettere come **prime gare** l'isola
+importata dal periodo Unreal, poi l'Isola X5 e tutte le altre mappe fatte finora.
+
+**Come è stato costruito:** l'isola (8×8 km, vulcano, 79 strade, 250.000 piante e rocce) era generata
+da un nostro programma, quindi i dati si portano in Godot senza perdite e senza licenze di terzi.
+`tools/import_isola_tropicale.gd` la taglia in 256 tessere da 512 m nello stesso formato dell'Isola X5:
+terreno dettagliato e leggero, collisione, pezzi di strada e piante a quadrati con versioni leggere.
+`scripts/tropical_island.gd` le legge in sottofondo attorno all'auto e ne disegna solo una parte delle
+piante. La gara sono i primi 6,5 km della Strada Costiera, tra mare e colline. La campagna ora è:
+Isola tropicale, Isola X5, Costa, Città, Deserto, Montagna, Costa X5, Isola piccola.
+
+**Verifica ed esito:** prima di scegliere quante piante mostrare, gare automatiche complete sul PC di
+Stefano con quantità diverse: senza piante 27 FPS, con tutte 14 FPS; la quota scelta, senza ombre delle
+piante, fa 21,6 FPS come l'Isola X5 (tabella in [TECNICO.md](TECNICO.md#mondi-generati-v023)).
+Gare complete anche su Costa X5 e Isola piccola, e con l'eseguibile Windows. Problemi noti dei dati
+dell'isola: alcune strade di collina sono scavi profondi e qualche pendio è una parete a picco.
+Stefano non l'ha ancora provata.
+
+---
+
+## v0.31 — Un solo tasto per la telecamera, vista dal paraurti (22 novembre)
+
+![La vista a terra davanti al paraurti](immagini/v0.31-paraurti.jpg)
+
+**Richiesta:** Stefano ha trovato la vista dall'abitacolo sempre troppo buia. Una prima prova con
+una luce di cortesia dentro l'auto la schiariva, ma lui ha deciso di cambiare strada: per farla bene
+bisognerebbe rifare a mano gli interni di ogni auto (volante che gira, luci, braccia del pilota).
+Quindi **via la vista dall'abitacolo**, al suo posto una **camera a terra davanti al paraurti**, e
+niente più frecce: **un solo tasto, V**, scorre tra le viste.
+
+**Come è stato costruito:**
+- `scripts/main.gd`: le viste ora sono base, ravvicinata, cofano e paraurti; V passa alla
+  successiva e dopo l'ultima torna alla prima, con il nome della vista a schermo.
+- La vista dal paraurti è agganciata all'auto come quella dal cofano e si piazza misurando il
+  modello: 30 cm sopra il fondo del modello (il terreno sotto le ruote), 15 cm davanti al muso, in
+  mezzo, così il paraurti resta fuori dall'inquadratura su ogni auto.
+- Tolti i tasti freccia, compreso lo sguardo di lato, e l'aiuto di prova `--camlook` che lo usava.
+
+**Verifica ed esito:** gare automatiche complete sull'isola tropicale in Godot 4.7.2 sul PC di
+Stefano, nessun errore: con la vista dal paraurti (`--camview=3`) 1° posto in 2:16.5, con la vista
+base 1° posto in 2:02.9. Stessi FPS medi con le due viste (11,7: il portatile andava a batteria,
+quindi più lento del solito), cioè la nuova vista non costa niente in più. Stefano non l'ha ancora
+provata.
+
 ---
 
 ## Prossimi passi
 
-- Prova sul telefono della v0.22: se scatta ancora, il passo dopo è ridurre ancora la risoluzione 3D o togliere le ombre del tutto.
+- Provare a mano ABS e TCS, e fare la cernita delle auto al Dealer.
+- Provare in gara gli avversari della v0.29: partenza pulita, sorpassi e traffico che si sposta.
+- Provare l'isola tropicale; sistemare le strade scavate in collina e le pareti a picco dei suoi dati; edifici e villaggi.
+- Costa più fedele all'originale: palme, faro e lungomare.
+- Tappa 4 del mondo unico: Città, Deserto e Montagna.
 - Pezzi di strada (incrocio, strada con parcheggio) dentro i circuiti, se approvato; ponte ad arco con la mappa 3D completa.
 - Gli altri pulsanti (garage, menù) nello stesso stile neon; gare che pagano in modo diverso, cosa mostra la mappa.
 - Togliere i loghi dipinti nelle texture delle auto di marchi reali; aggiungere i mezzi della seconda ricerca (fuoristrada, pick-up, buggy, traffico di città).
