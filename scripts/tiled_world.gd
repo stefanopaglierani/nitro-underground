@@ -64,10 +64,10 @@ func _load_start_tiles() -> void:
 func _ground_material() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/terrain.gdshader")
-	mat.set_shader_parameter("grass_albedo", _tex("aerial_grass_rock"))
-	mat.set_shader_parameter("rock_albedo", _tex("rock_face"))
-	mat.set_shader_parameter("gravel_albedo", _tex("rocky_terrain_02"))
-	mat.set_shader_parameter("sand_albedo", _tex("aerial_beach_01"))
+	mat.set_shader_parameter("grass_albedo", load("res://arte/texture_dipinte/sparse_grass_alb_ht.png"))
+	mat.set_shader_parameter("rock_albedo", load("res://arte/texture_dipinte/rock_face_03_alb_ht.png"))
+	mat.set_shader_parameter("gravel_albedo", load("res://arte/texture_dipinte/rocky_terrain_02_alb_ht.png"))
+	mat.set_shader_parameter("sand_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))
 	mat.set_shader_parameter("sand_top", sea_level + 2.2)
 	mat.set_shader_parameter("sea_level", sea_level)
 	mat.set_shader_parameter("grass_tint", Vector3(0.8, 0.92, 0.55))
@@ -137,7 +137,7 @@ func _process(delta: float) -> void:
 	if OS.get_cmdline_user_args().has("--autotest"):
 		if delta > 0.05 and get_parent() is Main:
 			var main := get_parent() as Main
-			print("[slow] %d ms at race %.1f s, state %s, police %d, tiles %d, pending %d" % [delta * 1000.0, main.race_time, main.state, main.police.size(), _tiles.size(), _pending.size()])
+			print("[slow] %d ms at race %.1f s, state %s, tiles %d, pending %d" % [delta * 1000.0, main.race_time, main.state, _tiles.size(), _pending.size()])
 		_print_wait -= delta
 		if _print_wait <= 0.0:
 			_print_wait = 5.0

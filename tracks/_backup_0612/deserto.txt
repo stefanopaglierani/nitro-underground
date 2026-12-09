@@ -1,0 +1,21 @@
+# ROUTE 66 - mappa del circuito "Deserto"
+# 4/12/2026: stesse curve di prima ma tutte larghe, pendenze dolci
+PARTENZA
+DRITTO 520
+DESTRA 60 300
+DRITTO 160
+SALITA 2
+ESSE SINISTRA 45 140
+DRITTO 90
+DESTRA 70 120
+DISCESA 2
+DRITTO 140
+DESTRA 180 65         # era un tornante
+PIANO
+DRITTO 260
+SINISTRA 90 90        # era un gomito
+DRITTO 90
+DESTRA 90 90          # era un gomito
+DRITTO 220
+DESTRA 50 160
+DRITTO 160

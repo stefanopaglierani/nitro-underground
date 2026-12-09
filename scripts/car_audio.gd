@@ -2,7 +2,7 @@ class_name CarAudio
 extends Node3D
 ## Sounds of one car, driven by what the car is doing: engine revs and throttle, gear changes,
 ## turbo blow-off and exhaust pops on lift-off, tyres squealing under braking, drifts and the
-## handbrake, nitro, wind, crashes, landings and the police siren.
+## handbrake, nitro, wind, crashes, landings.
 ## The engine is a set of seamless loops recorded at ENGINE_RPM, each in two versions: on load
 ## (throttle open) and off load (throttle closed). Every frame the two loops nearest to the revs
 ## are crossfaded and pitched to the exact revs, and the on/off versions are blended with the
@@ -24,7 +24,6 @@ var _off: Array[Node] = []
 var _wind: Node
 var _tyres: Node
 var _nitro: Node
-var _siren: Node
 var _rpm := Car.IDLE_RPM
 var _load := 0.0
 var _gear := 0
@@ -54,10 +53,6 @@ func setup(the_car: Car) -> void:
 		# Starter motor, then the engine catches and flares the revs (see _engine_rpm).
 		_start_t = 0.0
 		_shot("starter.wav", -6.0)
-	if car.driver == Car.Driver.POLICE:
-		_siren = _make_loop("siren.wav", true)
-		_siren.volume_db = -9.0
-		_siren.play()
 	car.crashed.connect(_on_crash)
 	car.landed.connect(_on_landed)
 

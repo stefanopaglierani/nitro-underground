@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/larice_mesh.res" id="1_3ardw"]
+
+[node name="Larice" type="MeshInstance3D" unique_id=2128775543]
+mesh = ExtResource("1_3ardw")

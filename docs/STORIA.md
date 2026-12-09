@@ -1207,3 +1207,313 @@ provata.
 - Passo 3 del piano: **vertical slice**, cioè un circuito e un'auto rifiniti al livello del gioco finale.
 - Prima di qualsiasi pubblicazione: sostituire i modelli non commerciali e di marchi reali
   (vedi [CREDITI.md](../CREDITI.md)) e aggiungere i titoli di coda con i crediti CC BY.
+
+---
+
+## 4 dicembre 2026, sera: 8 circuiti
+
+Stefano ha chiesto nomi nuovi per i 4 circuiti e 4 circuiti nuovi. I vecchi ora si chiamano
+**Puerto Rico** (costa), **Chicago Night** (città di notte), **Road 66** (deserto) e **Alpine Circuit**
+(montagna). I nuovi:
+
+- **Interstate 80**: autostrada americana di 9 km, poche curve larghissime e 5 checkpoint lontani.
+  Doppia carreggiata: due strade del Road Generator a 4 corsie, doppio guardrail in mezzo, traffico in
+  senso opposto sull'altra carreggiata e più veloce (70-100 km/h).
+- **Italian Lakes**: giro di 3 km attorno a un lago, con due paesi delle nostre case sulla riva.
+- **New Delhi**: si parte in una città fitta di case strette in due file, con più traffico (16 auto),
+  si sale sulle colline al 4% e si torna giù in città.
+- **Rally Finland**: 2,3 km pieni di curve, tutto innevato, bosco fitto di conifere e poche case di legno
+  (ha preso il posto di un circuito quadrato di prova).
+
+FPS misurati in gara (autopilota, 45-60 s): media 43-46, minimo 37-40 su tutti e quattro.
+La fila delle carte nel menu ora scorre di lato (rotella, barra o frecce).
+
+Ultime modifiche della sera: tolti il pulsante MAP (EXIT al suo posto) e la reputazione (niente punti
+per le derapate, si vedono solo i soldi). I primi 3 circuiti sono aperti; il 4° si apre vincendo tutti e 3,
+poi ognuno si apre vincendo quello prima (vittorie salvate in `partita.cfg`, chiave `wins`). Premi:
+7.000 al primo, 5.000 al secondo, 3.000 al terzo, niente dal quarto. Gare a 6 auto (5 avversari).
+
+Le carte del menu non mostrano più la minimappa dall'alto ma un'immagine del circuito scattata in gioco ad
+altezza uomo (`tools/foto_carta.tscn` → `assets/carte_circuiti/`); su Road 66 c'è il cartello ROUTE 66.
+I circuiti bloccati hanno un velo scuro con LOCKED.
+
+Pulizia delle auto (stessa sera). Stefano ha mandato l'elenco delle auto che non si caricavano né al Dealer
+né in gara. Tolte "senza pietà": Muscle Concept, Rotore FD, Bokaroo '67, El Alamo '78, Rancher '50 Custom,
+Lightbody Lifted '85, Land Explorer, Militare M10 '86, Steppa 4x4 e Trail 4x4. Ambulanza, carro attrezzi, LCT 3000
+e autobus restano solo nel traffico e non sono più in vendita (`CarCatalog.SERVICE`).
+Il guasto delle altre era uno solo: le versioni preparate di 10 auto leggono le texture estratte dai modelli
+originali (`assets/cars_new/*.png`), che non erano mai state messe nel repository. Ora ci sono (compresse, 1024 px)
+e tutte e 13 le auto dell'elenco si vedono al Dealer e corrono in gara.
+
+**Nuovo nome.** Stefano: "da ora in avanti, il gioco e il progetto prenderanno il nome di Nitro-Races". Cambiati il nome
+del progetto Godot (titolo della finestra), il logo della schermata iniziale (NITRO RACES al posto di NITRO UNDERGROUND),
+la scritta della schermata di caricamento e il nome dell'eseguibile. La cartella dei salvataggi resta `TropicalRace`, così la partita
+di Stefano non si perde.
+
+Seconda passata sulle auto: Stefano ha fatto togliere anche Pickup Hilo, Rancher '80 Lifted, Sakura 4x4, Stella G,
+Off-Road Racer, Buggy Dune, Jump Buggy e Ranger 90. Delle auto aggiunte al Dealer nella v0.28 restano Corsaro ZL '12,
+Stella 190 Evo, Stella C '00 e Pickup C10 '63.
+
+**Verniciatura e ultime auto.** La verniciatura del Dealer non cambiava più colore: lo stile B2 trasforma i materiali
+delle auto in materiali shader, e la vernice cercava ancora quelli vecchi. Ora `CarModel.paint_model` risale al materiale
+originale (`b2_src`) e `CarModel.set_paint` cambia il colore anche nello stile B2. Si possono verniciare anche Corsaro ZL '12,
+Stella 190 Evo, Stella C '00, Pickup C10 '63 e cinque auto del traffico in vendita (chiave `paint` nel catalogo).
+Stella C '00 era girata al contrario e si guidava all'indietro: nuova chiave `flip` nel catalogo e auto preparata di nuovo.
+Kraft Berlina '98 aveva tutta la carrozzeria in un unico materiale trasparente, che lo stile B2 lascia com'è: con la nuova
+chiave `opaque` diventa solida e prende lo stile del gioco (contorno nero).
+
+**Verniciatura con maschera.** Kraft Berlina '98 e Cruiser '67 hanno la carrozzeria dipinta nella stessa texture del resto
+dell'auto. Ora hanno una maschera (`assets/cars_traffic/bmw_e46_vernice.png`, `impala_1967_vernice.png`, fatte in Python
+dalle loro texture: bianco = carrozzeria, ruote e vetri esclusi) e lo shader toon (`arte/shader/toon.gdshader`) colora solo
+il bianco della maschera, tenendo le ombre della texture. Chiavi nel catalogo: `paint_mask`, `paint_base`.
+
+**Primo kit ambientale: Rally Finland.** Stefano ha approvato il piano "case, piante e texture per gli 8 circuiti": ogni
+circuito avra' un suo kit fatto da noi al posto di quello tropicale, partendo dalla Finlandia (che aveva bungalow e pini
+verdi nella neve). La macchina delle case ha tre tipi nuovi, `casa_finlandese` (legno rosso o giallo, bordi bianchi, uno o
+due piani), `sauna` e `capanno`, tutti col tetto innevato; i muri usano assi verticali disegnate da noi, una texture per
+colore. Le piante nuove sono l'abete innevato (palchi a cono con neve sopra e punte sotto), la betulla d'inverno (tronco
+bianco a strisce nere, rametti spogli con la neve) e la catasta di legna. In gara: `Roadside.FINLAND` usa le case e gli
+oggetti nuovi con la loro altezza vera, e `Mountain.scenery_trees` permette alla Finlandia di riempire i boschi con abeti
+e betulle innevati. FPS a 720p uguali a prima (media 42,9 e 43,8 contro 43,5, minimo 39).
+
+**Kit New Delhi e Chicago Night.** Stefano ha approvato la Finlandia ("si mi convince, andiamo avanti"). New Delhi ha ora
+case di cemento intonacato e scolorito (zafferano, rosa, turchese...) a due-quattro piani con balconi, file di botteghe
+con le saracinesche, tempietti di quartiere, i serbatoi neri dell'acqua sui tetti (messi da `NewDelhi._serbatoi`, che
+trova il tetto di ogni casa) e neem e banyan nei boschi. Chicago Night ha palazzine e magazzini in mattoni (con le
+finestre accese di notte) e due diner al posto delle case tropicali; restano torri, banca, casino' e supermercato.
+Texture nuove disegnate da noi: intonaco (3 m), saracinesca e mattoni. Le scelte casuali della macchina delle case
+restano quelle di prima per i tipi vecchi (`MURO_TROPICALE`, `LEGNO_TROPICALE`). FPS a 720p: New Delhi 40,4 e 40,9
+(prima 39,9-44,2), Chicago Night 40,4 e 40,1 (prima 41,8 e 40,3), minimo di Chicago 31-33 (prima 35-36).
+
+**New Delhi sporca, Interstate con 30 curve, auto a 250-270 km/h, kit Alpine e Italian Lakes.** Dopo la prova a mano di
+tutti i circuiti Stefano ha approvato Chicago e chiesto New Delhi "molto sporca e polverosa": intonaco ridisegnato con
+colature di smog sotto i cornicioni, polvere color terra che sale dal basso, toppe di cemento e mattoni e crepe;
+saracinesche arrugginite, colori della palette spenti, aria piu' polverosa (nebbia 0,0019, saturazione 0,82).
+L'Interstate 80 ha ora 30 curve invece di 10, tutte larghe (raggio 500-650 m), 11,8 km invece di 9, sei checkpoint;
+strada ricotta e minimappa rifotografata (mappa di prima in `tracks/_backup_0412`). Tutte le auto del garage, di serie,
+vanno ora da 250 a 270 km/h nello stesso ordine di prima (erano 175-265): misurate con `tools/velocita_test.gd`
+(251-268 km/h); i rivali salgono in proporzione (+9%) per non restare indietro. Kit Alpine Circuit: chalet col piano terra
+in pietra e i piani alti in larice con i balconi, fienili, chiesetta e campanile, tutti coi tetti di lose (chiave nuova
+`muro_terra` nella macchina delle case), abeti rossi e larici, prato fiorito, fontane, cataste e staccionate (via lo
+chalet scaricato). Kit Italian Lakes: ville e case di paese ocra, gialle, rosa e pesca coi tetti di coppi e le persiane
+verdi, campanile lombardo, cipressi, ulivi, oleandri, limoni in vaso, lampioni di ghisa sul lungolago e a ogni paese un
+pontile con le barche a remi (`ItalianLakes._porticciolo`). FPS a 720p: Alpine 43,2 (prima 41,3-43,2), Italian Lakes 41,2
+(prima 44,8-46,1), Interstate 39,6 (prima 41,2-44,7), New Delhi 41,1.
+
+## 5 dicembre 2026: freno a mano, New Delhi arida, luci tarate
+
+**Richiesta:** Stefano ha approvato Alpine, Italian Lakes e New Delhi e chiesto tre cose: togliere il ritardo di 0,6 s
+degli aiuti dopo il freno a mano; New Delhi con un terreno "più desertico" e "ancora un po' il traffico nella parte
+cittadina"; e verificare la luce, perché "la luminosità è davvero troppa".
+
+**Come è stato costruito:** in `scripts/car.gd` gli aiuti alla guida (TCS e stabilità) restano spenti solo finché il
+freno a mano è tirato, non più per altri 0,6 s. New Delhi (`scripts/delhi.gd`) ha la terra color ocra al posto del
+prato, i bordi della strada di terra battuta, la roccia color arenaria, i ciuffi d'erba secchi e dimezzati
+(`Mountain.grass_color` e `grass_amount`) e 22 auto di traffico invece di 16. Per la luce le foto in gara di tutti gli
+8 circuiti davano una luminosità media di 0,55-0,70 e fino al 24% di pixel bianchi bruciati: il sole era a 1,1-1,45 e
+la luce del cielo a 0,8-1,0, quindi l'ombra riceveva quasi tre quarti della luce del sole (nella realtà un quarto), e la
+luce "a fasce" dello stile B2 illumina in pieno ogni faccia rivolta al sole. Il nuovo `scripts/luce.gd`, chiamato da
+`main.gd` dopo la luce del circuito, porta il sole al 75%, il cielo al 40% e l'esposizione all'85% (a Chicago di notte
+80%, 70% e 80%), tenendo le differenze fra i circuiti; il garage (`ui_kit.gd`) ha luci più basse. Si prova un'altra
+taratura senza toccare il codice con `-- --luce=sole,cielo,esposizione`, e `tools/foto_luce.tscn` fotografa la stessa
+inquadratura con più tarature. Trovato strada facendo: le pareti di roccia scansionate (`rock_face_01`) prendevano il
+contorno nero dello stile B2 e diventavano macchie nere; ora ne sono escluse (`stile_b2.gd`).
+
+**Verifica ed esito:** freno a mano provato con `tools/freno_mano_test.gd` a 60-180 km/h con TCS acceso e spento: col TCS
+acceso la scivolata dopo il rilascio scende (a 140 km/h da 86 a 49 gradi, a 180 km/h da 180 gradi, cioè testacoda, a 93), senza
+TCS non cambia nulla. Dopo la taratura la luminosità media è 0,45-0,60 e i pixel bruciati sono 3-6% (la Finlandia resta
+più chiara per la neve). Autotest in gara di tutti gli 8 circuiti senza errori, FPS medi a 720p 35-40, nessun calo (le misure di prima, fatte nelle stesse condizioni, davano 27-38).
+
+## 5 dicembre 2026, mattina: meteo, parte 1 (dado, cieli e luce)
+
+**Richiesta:** Stefano vuole il meteo in gara, deciso "come un dado a 100 facce": New Delhi 60% di pioggia, Rally Finland
+60% di neve, Italian Lakes e Chicago 30% di pioggia, Alpine 40% di neve, Interstate 40% di pioggia, Route 66 e Puerto
+Rico mai; a ogni gara la percentuale si sposta a caso al massimo di 10 punti. I cieli devono essere "indiscutibili"
+(azzurro con poche nuvole bianche, grigio scuro con nuvole nere per la pioggia, grigio con nuvole grigie per la neve) e
+cambiare la luce. Per il limite di utilizzo della settimana si è fatta solo la parte che si vede: aderenza, pioggia e neve
+che cadono e asfalto bagnato vengono dopo.
+
+**Come è stato costruito:** `scripts/meteo.gd` (chiamato da `main.gd` dopo la taratura delle luci) tira lo spostamento
+(-10..+10), poi il dado 1-100: se esce la soglia o meno, c'è brutto tempo. Il cielo è `shaders/cielo_meteo.gdshader`, il
+cielo a fumetti con la forza del sole e nuvole che possono coprire tutto; i colori dei tre cieli sono in `Meteo.CIELI`. Col
+cielo coperto il sole scende al 30% (neve 45%), le ombre si fanno leggere, arriva una foschia grigia e i colori si
+spengono. Anche col sereno tutti i circuiti di giorno hanno ora il cielo azzurro nuovo; Chicago col sereno tiene il suo
+cielo stellato. Prova senza dado: `-- --meteo=pioggia`.
+
+**Verifica ed esito:** `tools/meteo_test.gd` su 10.000 gare per circuito dà il brutto tempo nel 60,4% delle gare a
+New Delhi, 60,0% in Finlandia, 30,9% ai Laghi, 29,9% a Chicago, 40,5% ad Alpine, 40,2% sull'Interstate, mai a Route 66 e
+Puerto Rico. Gara di prova a New Delhi con la pioggia senza errori, 37,1 FPS a 720p come il giorno prima.
+
+**Via le luci colorate sotto le auto.** Stefano: "quelle maledette luci colorate sotto e a volte dentro le auto". Erano
+due luci vere: l'alone del colore della carrozzeria sotto l'auto del giocatore (`car.gd`, solo sul PC) e la luce blu
+del nitro (`fiamma_nitro.gd`), che illuminava anche l'abitacolo. Tolte tutte e due; la fiamma del nitro resta.
+
+### Nuovo HUD di gara
+
+Via lo specchietto retrovisore (costava troppi FPS). Nella minimappa la freccia del giocatore diventa blu e compaiono le frecce rosse degli avversari. In alto a sinistra, senza riquadri, quattro righe: giro 1, giro 2, giro 3 e tempo totale (nelle gare a tappe al posto dei giri la percentuale di percorso). Il cruscotto perde l'arco: il contagiri diventa un rettangolo di tacche che si accendono una alla volta (verdi basse, gialle alte il doppio, rosse alte come gialle piu' verdi) e sotto, in fila, spie ABS e TCS, velocita' e marcia.
+
+## 6 dicembre 2026: niente piu' checkpoint, circuiti a tre giri e percorsi veri
+
+Stefano ha deciso di dividere le gare in due tipi. Alpine, Italian Lakes, New Delhi, Puerto Rico e Chicago sono circuiti e si corrono su tre giri; Rally Finland, Route 66 e Interstate diventano percorsi, da un punto a un altro. Con questo spariscono i checkpoint e il cronometro alla rovescia con i secondi in piu': vince semplicemente chi taglia per primo il traguardo.
+
+Per i giri e' bastato poco: il percorso della gara ora contiene tre giri uno dopo l'altro, cosi' avversari, posizione e arrivo funzionano come prima. In alto a sinistra i tempi dei tre giri si riempiono uno alla volta, al passaggio compaiono "LAP 2/3" e "FINAL LAP", e la classifica a lato (piu' stretta, col nome in una casella senza fondo) mostra sotto ogni pilota il tempo del giro che sta facendo.
+
+I percorsi hanno chiesto di piu': fino a oggi ogni strada del gioco si chiudeva da sola ad anello. Ora una mappa puo' dire APERTO (la strada non si chiude) e ARRIVO (dove sta il traguardo); ai due capi della strada c'e' una barriera bianca e rossa, e le auto del traffico che arrivano in fondo ripartono dall'inizio. Le tre mappe nuove le ha disegnate un piccolo generatore che sceglie rettilinei e curve a caso e scarta tutto quello che passerebbe a meno di 136-238 metri da un altro pezzo di strada: Rally Finland 13 km con 80 curve, Route 66 13 km con 37 curve larghe, Interstate 15 km a doppia carreggiata con 29 curvoni. Per non appesantire il gioco il terreno di questi percorsi e' a quadretti da 8 metri invece che da 4.
+
+## 6 dicembre 2026, pomeriggio e sera: sette ambientazioni nuove dal mondo
+
+![Dubai: il viale verso il mare con la torre a gradoni](immagini/circuito-dubai.jpg)
+
+**Richiesta:** Stefano ha chiesto sette ambientazioni nuove, "ognuna deve avere le sue particolarita', le sue texture, e
+rispecchiare il piu' fedelmente possibile l'ambientazione reale": due percorsi (Autobahn Black Forest e French Riviera) e
+cinque circuiti a tre giri (Isle of Man, Grecia, Tokyo, Sydney e canyon, Dubai e deserto). Strada facendo: "togliamo
+quella montagna da sotto il Partenone", "i templi di Tokio avvicinali di parecchio" e "Tokio la farei partire dalla citta'
+moderna, e ci farei passare il 70% del giro".
+
+**Come è stato costruito:** ogni ambientazione ha la sua mappa in testo (`tracks/`), il suo script (`scripts/riviera.gd`,
+`greece.gd`, `japan_tokyo.gd`, `sydney.gd`, `dubai.gd`...) che disegna il terreno, la luce e i colori, e il suo kit in
+`Roadside` (piante, case e arredi tutti nostri, elencati in `assets/LICENSES.md`). Le case vengono dalla nostra macchina
+delle case (tipi nuovi in `regole_edifici.json`: case a graticcio, ville della Riviera, mas provenzali, case di pietra
+dell'Isola di Man, case cicladiche, taverne greche, machiya, palazzine e grattacieli di Tokyo); le piante e i monumenti da
+`arte/piante_nostre/costruisci_piante.gd`. I monumenti sono disegnati da noi, ispirati a quelli veri senza copiarli: un
+tempio a colonne per la Grecia (su uno spiazzo alla quota della strada, con il corridoio libero dal via), torii e pagoda
+per Tokyo, un teatro a vele curve per Sydney, una torre a gradoni a tre ali alta 300 m per Dubai. Hook nuovi per i kit:
+`_kit_ok` (dove un oggetto puo' stare) e `_zona_ok` (quale oggetto in quale parte del giro: a Tokyo i palazzi solo in
+citta', a Dubai i grattacieli in citta' e gli arbusti nel deserto), piu' `_rail_skip` per togliere il guardrail di
+campagna in citta'. Tokyo ha marciapiedi con cordolo e le insegne RAMEN, KARAOKE e SUSHI (scritte 3D col font del
+gioco). Sydney ha l'altopiano di arenaria rossa tagliato dalla strada come un canyon (`Mountain.slope_run` e
+`blend_min` per pareti piu' ripide) e gli eucalipti; Dubai ha la citta' piana vicino al mare e dune di sabbia arancio
+che crescono verso l'interno, con i bordi della strada di sabbia.
+
+**Verifica ed esito:** gare di prova automatiche senza errori. Grecia su tre giri completi: 2° posto in 6:02. Un giro
+di prova a Tokyo, Sydney e Dubai: arrivo regolare (Dubai 4° in 1:52,7). Gli FPS misurati oggi (16-26 a 720p) non sono
+confrontabili con quelli dei giorni prima, perche' il PC era occupato da altri programmi: vanno rimisurati a PC libero.
+Stefano ha visto e corretto Grecia e Tokyo; Sydney e Dubai aspettano il suo giudizio sulle foto.
+
+## 6 dicembre 2026, sera: meteo, parte 2 (aderenza, pioggia e neve che cadono, strada bagnata)
+
+![New Delhi sotto la pioggia: asfalto bagnato e pioggia che cade](immagini/meteo-pioggia.jpg)
+
+**Richiesta:** finire il meteo della parte 1 (che cambiava solo cielo e luce): aderenza sul bagnato e sulla neve, pioggia
+e neve che cadono, asfalto bagnato o innevato.
+
+**Come è stato costruito:** `scripts/meteo.gd` ha ora l'aderenza del tempo della gara (`Meteo.ADERENZA`: asciutto 1,
+pioggia 0,8, neve 0,65). `Car._grip_boost` la moltiplica per tutte le auto in gara, giocatore e avversari, freno a mano
+compreso; gli avversari affrontano le curve a una velocità più bassa in proporzione (radice dell'aderenza) per non
+finire fuori. La pioggia e la neve sono particelle sulla CPU in un blocco d'aria che segue la telecamera (2.600 gocce
+sottili e veloci, oppure fiocchi che scendono piano). Lo shader dell'asfalto (`arte/shader/asfalto_manga.gdshader`) ha
+due valori nuovi: `bagnato` (asfalto più scuro e lucido, pozzanghere più lisce nelle zone già usate per l'usura, e un
+riflesso radente del cielo grigio finto, perché il renderer Compatibility non ha riflessi veri) e `neve` (strato bianco a
+chiazze, righe coperte in parte). Con la neve anche il terreno diventa bianco. Prova senza dado:
+`-- --meteo=pioggia`, aderenza a mano `-- --aderenza=0.7`.
+
+**Verifica ed esito:** un giro di prova automatico a New Delhi: col sereno 1:35,5, sotto la pioggia 1:45,8, senza errori;
+Alpine con la neve 2:26,3, senza errori. Le particelle costano circa 1,5 FPS (21,9 contro 23,4, misure col PC
+occupato). Da provare a mano da Stefano: quanto si scivola davvero sul bagnato e sulla neve.
+
+## 6 dicembre notte: ritocchi dopo le prove di Stefano
+
+- **Riviera rossa** (Esterel, fra Cannes e Saint-Tropez): terra e roccia rosse, pareti verso l'interno, mare all'esterno, marciapiede lastricato con parapetto di pietra al posto dei guardrail (`Mountain._marciapiedi`).
+- **Terreno sopra l'asfalto** (Stefano: "i piedi delle montagne che non vadano sopra l'asfalto"): con celle da 10 m e pareti ripide i triangoli del terreno arrivavano sulla strada. Strumento nuovo `tools/controlla_terreno.tscn -- --level=X` (headless) che conta i punti dove il terreno sta sopra o sotto la strada: Riviera 848 punti su 4001 (fino a 1,84 m), dopo la correzione 1 punto (1 cm). Correzione: `Mountain.senza_dossi` (i vertici entro `rail_offset + senza_dossi_extra + cella*1,42` non superano il letto della strada; sotto possono stare, cosi' i vuoti "a ponticello" restano). Erba e alberi: con `cella > 6` `_road_dist_at` usa la distanza vera dai punti del tracciato (`_dist_strada_vera`).
+- Lo stesso strumento segnala la **Finlandia**: 95 punti col terreno sopra la strada, fino a 3,44 m (non corretto, `senza_dossi` li' non cambia nulla: da capire). Isola di Man 24 punti di 4 cm. Gli altri 11 circuiti: zero.
+- **Isola di Man**: prima meta' del giro dentro il paese (case a filo strada, viuzze, marciapiede di sassi, niente guardrail). Il pave' sulla carreggiata non e' ancora fatto.
+- **Grecia**: colline basse, tre villaggi con stradine, muretti di sassi veri, via la roccia piatta `rock_face_01`, Partenone con disegno scuro e tre templi minori. Un tempio era finito a 36 m dalla strada (Stefano: "un Partenone in mezzo alla strada"): `Greece._posto_libero` ora misura la distanza da ogni tratto e, se dritto non c'e' posto, gira intorno; nel log scrive "[greece] tempio a N m dalla strada".
+- **Avversari**: stessa tenuta in curva del giocatore, margine 0.96, piu' velocita' e spinta. Con l'autopilota di prova: Delhi 4o, Grecia 3o, Isola di Man 6o, Riviera 6o (prima sempre 1o). I rivali urtano ancora molto (19-26 urti a gara).
+- **Tasto B**: rimette l'auto in strada a mano (R e' l'ABS). Niente piu' rimessa automatica per il giocatore.
+- **Cemento sotto le case** (Stefano: "le case appoggiano sopra al prato invece che su del cemento", su tutti i tracciati): `Roadside._piazzola` mette una lastra di cemento sotto ogni edificio del kit (flag solid+flat+face), su tutti i circuiti. In citta' il terreno stesso e' pavimentato: `Mountain._cemento(k, d, x, z)` (ridefinito da Tokyo e Dubai) scrive il canale verde del colore dei vertici e `shaders/terrain.gdshader` ci disegna lastre con i giunti (`cemento_tint`). `Mountain._road_k` = punto di strada piu' vicino a ogni vertice.
+- **Tokyo, insegne** (Stefano: "ramen e sushi sono decisamente troppe, teniamone solo 4/5... ideogrammi giapponesi... luci al neon e schermi che proiettano immagini"): restano in inglese 2 RAMEN, 2 SUSHI e 1 KARAOKE; le altre sono parole giapponesi vere (`Roadside.PAROLE`), scritte con il font giapponese del sistema (`SystemFont`: Yu Gothic / Meiryo; nessun file di font aggiunto al gioco). E' l'unica eccezione voluta da Stefano alla regola "testo in inglese". Neon (`arte/shader/neon.gdshader`, un solo MultiMesh), insegne verticali, schermi giganti sui palazzi alti (`arte/shader/schermo.gdshader`, immagini in `assets/schermi/`, ridotte dalle nostre carte dei circuiti). Gara di prova a Tokyo: 2o posto, nessun errore.
+- **Ora del giorno** (Stefano: "dopo la scelta del circuito, prima di iniziare la gara, 4 opzioni: giorno, notte, tramonto e alba... per il momento manuale"): `scripts/ora.gd` (`Ora.scelta`, tabella con sole, luce diffusa, foschia e cielo per ogni ora), applicata in `main.gd` dopo `Meteo` e prima dello stile B2. Nel menu, dopo la carta del circuito, la fascia "CHOOSE THE TIME OF DAY" (`Menu._mostra_ore`). Prove senza menu: `-- --ora=day|dawn|sunset|night` (anche in `tools/foto_luce`). Chicago puo' ora correre anche di giorno. E' una PROVA: se piace, Stefano pensa a una percentuale di probabilita' per ora (come il dado del meteo). Limiti noti: di notte fuori citta' non ci sono lampioni (solo i fari del giocatore), i rivali non hanno fari, il tramonto sulla Riviera rossa e' molto carico.
+- **Ruota dell'ora** (Stefano, stessa sera: "invece delle scritte mettiamo delle fotografie... un tasto select, e poi sembrera' tipo la ruota della fortuna che fa il clic clic clic... e random viene fuori l'ora del giorno"; il meteo resta com'e'): le quattro carte hanno le foto dello stesso tratto della Grecia alle quattro ore (`assets/ore/ora_*.png`, fatte con `tools/foto_luce --ora=`); SELECT fa girare la ruota (`Menu._gira_ruota`: quattro giri, sempre piu' piano, suoni nostri `assets/audio/ruota_tick.wav` e `ruota_fine.wav`) e la gara parte con l'ora estratta. `Ora.scelta` vuota = ora propria del circuito (prove senza menu). Tramonto molto rosso e alba con foschia: approvati da Stefano.
+- **Fari dei rivali** (Stefano: "fuori citta' e' molto buio durante la notte, mettiamo i fari alle auto degli avversari"): di notte (`Perf.night_level = Ora.buio(...)`) ogni rivale ha un fascio senza ombre e quattro fanali accesi (`Car._add_headlight(true)`). Gara di notte sulle Alpi: nessun errore, circa 48 FPS.
+
+## 8 dicembre: Puerto Rico, dalla mappa segnata di Stefano
+
+Metodo nuovo: Stefano prova ogni circuito e disegna sulla minimappa, un colore per tipo di modifica. Puerto Rico e' il primo.
+
+- **Paesini** (segni rossi; Stefano: "le casine sparse non mi piacciono... dei paesini con le stradine che hanno accesso al circuito, con le stradine interne tra le case, i giardini fatti bellini... tornera' anche in tutti gli altri circuiti"): `scripts/paesino.gd` (`Paesino`, riusabile da ogni livello). Dato un confine in metri fa la via principale lungo il lato lungo, le traverse, due accessi fino all'asfalto con il varco nel guardrail (`Coast._rail_skip`), marciapiedi, lampioni, case della nostra libreria in fila sui due lati con la facciata sulla via, e per ogni casa vialetto, prato, siepe, palma e fiori. A Puerto Rico 4 paesini (`Coast.PAESI_COSTA`), 142 case; il terreno dentro i confini e' un ripiano alla quota del circuito (`Coast._natural`). Via le 40 case sparse e le case del kit (`Coast._zona_ok`).
+- **Colline** (segni verdi, "dimezzate o lisciate"): le due colline tengono un terzo del rilievo (`COLLINE_COSTA`).
+- **Isolotti** (segni color argilla): quello del faro non e' piu' una gobba tonda ma piu' gobbe fuse col bordo deformato dal rumore; due isolotti nuovi a ovest e a est, con palme e scogli (`LOBI_FARO`, `ISOLOTTI_COSTA`, `_build_isolotti`).
+- **Cruscotto vecchio sopra quello nuovo**: `Hud.show_pause(false)` riaccendeva i comandi e il cruscotto del telefono; con `Hud.interfaccia_nuova` (messo da `main.gd`) restano spenti.
+- Strumento: `tools/foto_luce.tscn -- --libera=x,alto,z,tx,talto,tz;...` per fotografare da dove si vuole.
+
+**Verifica ed esito:** `controlla_terreno` su Puerto Rico: zero punti col terreno sopra la strada. Giro di prova automatico: 3o posto in 1:23,0, nessun errore, 37 FPS di mediana a 720p (minimo 25, massimo 42; PC non libero). Nelle foto della gara si vede solo l'interfaccia nuova. Non provato a mano: il caso esatto di Stefano (prima gara dopo l'avvio dal .bat) e l'entrata in un paesino dall'accesso.
+
+- **Vie che non finiscono nel nulla** (Stefano, 8/12 sera: "le strade dei paesi si chiudono nel nulla... qualcosa che sia realistico"): in `Paesino.piano` un anello unisce i capi di tutte le traverse, la via principale va dalla prima all'ultima traversa (nei paesi larghi meno di 60 m non c'e'), fino a 3 accessi al circuito; un paese stretto e lungo ha una sola via che esce sul circuito dai due capi. Dove una via restasse senza sbocco nasce una piazzetta tonda con aiuola e palma. Tondi d'asfalto raccordano gli incroci. Ora 146 case. Giro di prova: nessun errore, terreno a posto; FPS non confrontabili (PC occupato: 18 di mediana sia con la versione nuova sia rimettendo quella di prima).
+
+## 8 dicembre sera: USA City (ex Chicago Night), dalla mappa segnata di Stefano
+
+- **Nomi nel menu**: Puerto Rico diventa CARIBBEAN, Chicago Night diventa USA CITY (`Main.CAMPAIGN`; gli id interni restano `coast` e `night`).
+- **Palazzi fuori posto** (Stefano: "molti edifici non hanno le collisioni e la macchina si infila dentro, altri hanno qualcosa di invisibile davanti"; "neon fluttuanti nell'aria"): una sola causa. I palazzi della nostra libreria hanno l'origine su uno spigolo della facciata, ma `NightCity` li trattava come centrati: collisione, ingombro e neon stavano spostati di mezzo palazzo rispetto a cio' che si vede. `NightCity._xf_palazzo` mette ogni modello col centro della sua scatola dove deve stare. I neon sono raggruppati a quadrati e spariscono alla distanza dei loro palazzi.
+- **Tagli e strade interne** (segni arancioni; "collegamenti di strade interne... dei piccoli tagli di percorso"): tre strade attraversano gli isolati da un punto del circuito a un altro (`NightCity.TAGLI`); le strade laterali finiscono su un'altra strada, e i capi rimasti ciechi si collegano fra loro senza attraversare il circuito. Palazzi in fila anche lungo le strade interne.
+- **Tagli validi** (Stefano: "il sistema mi dice che il giro non e' valido... se un giocatore vuole tagliare e' libero di farlo"): in `Main._checkpoints_logic` chi lascia il circuito e ci rientra piu' avanti (fino a 6 decimi di giro, nel senso di gara) riprende da li': posizione e giri contano. Vale su tutti i circuiti. Niente piu' avvisi "Back on track!" e niente WRONG WAY quando si e' lontani dal tracciato; "Press B" solo ad auto ferma.
+- **Parchi** (segni verdi; "alberi singoli in mezzo al cemento... zone di parco realistiche"): via gli alberi isolati del kit; quattro parchi con prato, cordolo, cancellata di ferro con cancelli aperti, vialetti in croce, fontana, alberi a filari, lampioni (`NightCity._build_parks`).
+- **Ora del giorno a USA City**: la ruota estrae le quattro ore con la stessa probabilita' (25%) su tutti i circuiti, anche qui: nessuna preferenza per la notte.
+
+**Verifica ed esito:** giro di prova automatico di notte senza errori, 38 FPS di mediana a 720p. Prova del taglio (`--provataglio=40`: l'auto spostata 4 decimi di giro piu' avanti): il gioco riconosce il taglio e la gara finisce regolare. Non provato a mano: guidare davvero lungo i tre tagli e urtare i palazzi uno per uno.
+- **Neon di traverso** (Stefano, sulla foto: "continuo a vedere i neon di traverso appesi nel nulla"): c'era una seconda causa. Le misure del neon erano date con `Basis.scaled()`, che in Godot 4 scala lungo gli assi del mondo: sulle vie est-ovest tornava giusto, sulle vie nord-sud la striscia usciva perpendicolare al muro, lunga quanto il palazzo. Ora le misure sono date lungo gli assi del neon. Verificato rifacendo la stessa foto.
+
+## 8 dicembre notte: Road 66, dalla mappa segnata di Stefano
+
+- **Partenza nuova** (linea nera; Stefano: "visto che il finale esce fuori dalla mappa, fare la stessa cosa anche con la partenza... la accorciamo un pochettino, gli mettiamo magari una curva in piu'"): la strada arriva da nord, da fuori mappa, scende verso sud con una S e si innesta sul vecchio percorso poco prima della vecchia curva del 15%; il vecchio inizio in mezzo al deserto non c'e' piu'. In `tracks/deserto.txt` il comando nuovo `INIZIO x z gradi` (`TrackLayout.inizio_fisso`) fissa da dove parte la strada nel mondo: cosi' tutto il resto del percorso e' rimasto esattamente dov'era. Gara da 13,0 a 11,7 km.
+- **Strada a livello del terreno** ("il nastro d'asfalto sta su una collinetta che segue il percorso... la riporterei a livello 0"): tolte tutte le salite e discese dal file del tracciato; la strada e' piana e le dune ondeggiano attorno alla sua quota. La banchina accanto all'asfalto e' sabbia (prima usciva verde prato). Asfalto ricotto (`assets/strade/desert.scn`) e minimappa rifatta.
+- **Guardrail**: tolti su tutto il percorso.
+- **Rocce 3D** (segno blu; "le rocce, i sassi che sono bidimensionali... dobbiamo creare degli oggetti 3D"): via dal kit del deserto le pareti e le scogliere scansionate (lastre aperte) e il pacchetto di sassi scaricato; al loro posto rocce nostre fatte nel codice (`Desert.roccia`: sfera deformata col rumore, chiusa da tutti i lati, a facce piatte), in 8 forme fra sassi, massi e piccole mesa, sparse nel deserto e a gruppetti lungo la strada.
+- **Paese western** ("altre 2-3 file di case, texture, colori e materiali piu' western... le sue stradine interne, i suoi collegamenti"): `scripts/western_town.gd` (`WesternTown`), tutto nostro. Il paese REDROCK sta sul rettilineo da 450 m: la strada di gara e' la Main Street, con negozi a facciata finta, portico, marciapiede di assi e insegne in inglese (SALOON, HOTEL, BANK, SHERIFF...); dietro, due vie sterrate per parte con capanne di legno, case di adobe, fienili e recinti; cinque traverse attraversano tutto e chiudono le vie ad anello; in fondo alla traversa di mezzo la chiesetta e la torre dell'acqua; un arco col nome del paese ai due ingressi. Una sola mesh per materiale in tutto il paese. Texture nostre in `assets/western/`.
+- Strumento: `tools/fotografa_circuito` non fa piu' uscire la foto dal terreno (niente fasce nere).
+
+**Verifica ed esito:** `controlla_terreno`: zero punti col terreno sopra la strada. Gara di prova automatica di giorno: arrivo in circa 4 minuti, nessun errore di script, 44 FPS di mediana a 720p (minimo 19 a inizio gara, massimo 48); 191 edifici nel paese, 1693 rocce. Non provato a mano: guidare nelle vie interne del paese, urtare case, rocce e pali dell'arco, la gara di notte.
+
+## 8 dicembre notte: rocce 3D in tutti i circuiti
+
+Stefano: "il problema di rocce e sassi che sono piatti, in 2D, lo sto rilevando su tutti i circuiti... li sostituiamo in tutti i circuiti".
+
+- Controllo dei modelli (`tools/controlla_piatti.gd`, nuovo: misura quanto una mesh e' sottile e quanti spigoli ha aperti): le pareti e le scogliere scansionate dei kit (`rock_face`, `rock_scan`, `cliff_rock`) sono lastre aperte dietro; il sasso scaricato `rock_09` e' una lastra sottile.
+- `scripts/rocce.gd` (`Rocce`): le rocce nostre nate per Road 66 diventano comuni a tutti i circuiti. 8 forme chiuse da ogni lato, disegnate a pezzi di mappa con distanza di vista.
+- `Roadside._entry`: ogni roccia, masso, parete o scogliera dei kit di bordo strada (`Rocce.KIT`) diventa una roccia nostra, con la sua collisione. `Mountain._build_rocks`: anche i massi caduti nelle trincee. Colore per circuito in `Mountain.tinta_rocce` (grigio di base; rosso a Road 66, Riviera e Sydney; chiaro in Grecia; sabbia a Dubai e New Delhi).
+
+**Verifica ed esito:** foto sulle Alpi e a New Delhi con le rocce nuove; 75 secondi di gara automatica sulle Alpi senza errori, 38 FPS di mediana. Non provati uno per uno gli altri circuiti (usano lo stesso codice). Restano i modelli scaricati lontani dalla strada (le mesa rosse all'orizzonte di Road 66) e gli scogli degli isolotti di Caribbean, che sono gia' nostri.
+
+## 8 dicembre notte: Road 66, case western su tutto il percorso
+
+Stefano ha provato il paese di Redrock: lo stile delle case nuove gli piace e lo vuole su tutte le case del tracciato; i distributori di benzina isolati invece sono "ridicoli" senza un'area di servizio attorno, quindi per ora si tolgono.
+
+- Tolti dal kit del deserto le pompe e le insegne dei distributori, le case e i capannoni moderni; tolte anche le due soste con supermercato, motel e la sua insegna.
+- `WesternTown.sparse()` mette 44 fattorie isolate lungo tutto il percorso con gli stessi mattoni del paese: capanna di assi o casa di adobe, a volte fienile e recinto, ogni tanto un emporio con insegna (TRADING POST, CAFE, ROADHOUSE...). Solo su terreno piano, lontane dal paese e l'una dall'altra; cactus e rocce le evitano.
+- Minimappa rifatta.
+
+Verifica: terreno sopra la strada in 0 punti; gara automatica finita in 4:01 senza errori di script, 42 FPS di mediana a 720p (minimo 32); urti solo tra auto. Non provato a mano.
+
+## 9 dicembre sera: Alpine con il taglio e le fattorie, ora del giorno a scelta, Autobahn, Italian Lakes
+
+Quattro richieste di Stefano dalla stessa sera, tre dalle sue mappe segnate.
+
+- **Alpine Circuit, taglio e fattorie** (Stefano, sulla minimappa: "ecco il taglio a cui pensavo... renderlo vivo insieme alla mappa... due zone agricole, campi coltivati con recinzioni in legno, casolare vecchio del 1950, trattori con rimorchio, silos"): `scripts/alpine.gd` (`AlpineCircuit`, ora il livello `mountain`). Una stradina di 373 m dall'uscita del quarto tornante al rettilineo in basso, appoggiata sul terreno spianato attorno, con collisione a due facce e il guardrail che si apre con i capi svasati (un'auto che lo tocca scivola via invece di incastrarsi). Ai due lati, dove Stefano ha disegnato i riquadri verdi, due fattorie con casolare, fienile, silos, aia di ghiaia, campi coltivati, recinti di legno, trattori con rimorchio, balle di fieno e animali.
+- **Ora del giorno a scelta** (Stefano: "diamo la possibilita' al giocatore di decidere in quale ora del giorno vuole giocare... mettiamo comunque sempre la ruota della casualita'"): in `scripts/menu.gd` le cinque foto delle ore si cliccano (o si scelgono con le frecce e Invio); il tasto che fa girare la ruota ora si chiama RANDOM. Scritta in inglese: "PICK A PICTURE, OR SPIN THE WHEEL WITH RANDOM".
+- **Autobahn Black Forest** (Stefano: "alberi e piante dentro la corsia di sinistra, soprattutto verso la fine"; "i dissuasori... uno o due attaccati e messi sparsi... 3-4 zone con 10-12 uno di fianco all'altro"; "aumentare decisamente il traffico"):
+  - Alberi ed erba sulla carreggiata di sinistra: le piante si controllavano con celle da 8 m e la distanza vera solo dalla carreggiata di gara. `Interstate._road_dist_at` ora conta anche l'altra carreggiata.
+  - Le barriere antirumore sparse del kit di bordo strada sono state tolte (`scripts/roadside.gd`). Al loro posto ci sono 4 zone fisse (a 20, 43, 64 e 86 centesimi del percorso, sul tratto piu' dritto lì vicino), ciascuna con 11 pannelli in fila per lato, con la collisione (`Interstate._barriere_antirumore`). Abbiamo inteso i "dissuasori sonori" come le barriere antirumore.
+  - Traffico da 9 a 24 auto. Con 36 auto la media a 720p scendeva a 22 FPS.
+- **Italian Lakes** (Stefano: "il segno rosso e' la nuova partenza... il circuito passera' da adesso in avanti sulla linea gialla... passeremo in mezzo al villaggio... la stradina in mezzo sara' l'alternativa per tagliare il circuito... una corsia per senso di marcia"):
+  - `scripts/lakes.gd`. La partenza e' nel paese di sud-ovest, che ha una fila di case anche sul lato del lago, con lo spazio per il pontile.
+  - A nord la pista lascia la riva e passa su una strada nuova (gialla, 579 m) in mezzo al paese, raddoppiato, con case ai due lati, tre stradine verso il lago e qualche giardino.
+  - La vecchia strada del lungolago (503 m) diventa il taglio: stretta, una corsia per senso con la riga tratteggiata, e un muretto di pietra sul lago.
+  - `Mountain._ritocca_tracciato` (nuovo) lascia cambiare il tracciato della mappa prima che si costruisca il resto; `Mountain._paese` accetta un filtro dei posti.
+  - Strada ricotta (`assets/strade/lakes.scn`).
+- `scripts/stradina.gd` (nuovo): le strade secondarie su una linea qualunque, cioe' asfalto con la stessa grana della pista, banchine, righe facoltative, collisione e guardrail con le aperture svasate. Righe e banchine hanno i triangoli nei due versi: lo stile B2 rifa' ogni materiale a una faccia, e prima meta' delle righe non si vedeva.
+- Minimappe rifatte per i tre circuiti.
+
+**Verifica ed esito:**
+- **Alpine:**
+  - Terreno sopra la strada in 0 punti e sopra il taglio in 0 punti.
+  - Un'auto percorre il taglio da un capo all'altro in 19 s.
+  - Gara di 3 giri finita da tutti senza errori, 43 FPS di media a 720p (minimo 35).
+  - Con il salto di un tratto di giro (`--provataglio`) nessun avviso e la gara continua (prova di 45 s, non fino all'arrivo).
+- **Autobahn:**
+  - Foto prima/dopo della fine del percorso: prima c'era erba sull'asfalto e c'erano alberi in carreggiata, dopo no.
+  - FPS medi a 720p nei primi 150 s: 32 prima, 36 dopo con 24 auto (minimo 28).
+  - Gara completa finita in 3:36 senza errori, 36 FPS di media.
+- **Italian Lakes:**
+  - Terreno sopra la strada in 0 punti.
+  - Taglio e stradine: 0 raggi dall'alto che colpiscono altro che l'asfalto; un'auto fa il lungolago in 26 s e rientra sulla pista.
+  - Due gare complete senza errori: con la pioggia 42 FPS di media, col sole 43 (minimo 34). La seconda con il salto di un tratto di giro: il giro vale.
+- Non provato a mano.

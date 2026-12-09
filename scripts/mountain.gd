@@ -13,6 +13,16 @@ const LANE := 3.0  # traffic drives this far right of the centre line
 const CELL := 4.0  # terrain grid
 const CHUNK := 32  # terrain cells per chunk side
 const BLEND := 44.0  # terrain meets the natural ground this far from the road centre
+## 4/12/2026 (Stefano: "eliminare tutti quei crepacci e quei burroni attorno"): the bank between the road and the
+## natural ground is never steeper than about 1 in SLOPE_RUN, so it may reach out to BLEND_FAR from the road centre.
+const SLOPE_RUN := 3.5
+const BLEND_FAR := 130.0
+## 6/12 sera: un livello puo' volere scarpate ripide (Sydney: le pareti del canyon). Di serie restano dolci.
+var slope_run := SLOPE_RUN
+## Circuiti con celle grandi e pareti ripide (Riviera): il terreno non sale mai sopra strada e marciapiede.
+var senza_dossi := false
+var senza_dossi_extra := 0.5
+var blend_min := BLEND
 const MARGIN := 280.0  # terrain beyond the road
 const GRIP := 0.85  # assumed tyre grip for corner speeds (fraction of g)
 const DECEL := 8.0  # braking used to plan corner speeds, m/s^2
@@ -25,6 +35,10 @@ const TREE_DIR := "res://assets/props/trees/"
 ## Realistic conifers from assets/scenery (see Scenery). All of them line the road; the light
 ## first one also fills the far slopes. Used instead of TREES when present.
 const SCENERY_TREES := ["pine", "spruce", "scots_pine", "pine_scan"]
+## Nitro-Races (4/12/2026): un circuito puo' usare altri alberi (Rally Finland: abeti e betulle innevati, kit nostro).
+var scenery_trees: Array = SCENERY_TREES
+## Alpine Circuit (kit nostro, 4/12/2026 sera): abeti rossi (anche lontano) e larici. Lo imposta Main.make_level.
+const ALPINE_TREES := ["nostro_abete_alpino", "nostro_abete_alpino", "nostro_larice", "nostro_abete_alpino"]
 ## Grass clump textures (Yughues grass packs, CC0).
 const GRASS := ["grass_01", "grass_02", "grass_04"]
 const TEX := "res://assets/materials/%s/%s_%s_1k.jpg"
@@ -35,14 +49,40 @@ var limits: PackedFloat32Array  # corner speed at each sample, m/s
 var line_off := PackedFloat32Array()  # racing line: offset to the right of the centre at each sample
 var line_speed := PackedFloat32Array()  # speed along the racing line, braking and accelerating
 var start_i := 0
+## 6/12/2026 (Stefano: "Rally Finland dovra' rimanere una gara lungo le strade tortuose... Route 66 dovra' rispettare
+## la tipologia di strada reale"): larghezza della strada per livello. Di base 12 m (4 corsie); strade_strette() la
+## porta a 2 corsie.
+var road_half := ROAD_HALF
+var rail_offset := RAIL_OFFSET
+var lane := LANE
+var corsie := 4
+## 6/12/2026: usura dell'asfalto (0 nuovo .. 1 molto rovinato) e colore dentro le crepe (neve, sabbia), vedi
+## arte/shader/asfalto_manga.gdshader. Prova senza toccare il codice: -- --usura=0.6
+var usura := 0.3   # di base usura leggera (proposta 6/12, in attesa della scelta di Stefano)
+var tinta_crepe := Color(0.05, 0.05, 0.06)
+
+
+## Strada di campagna a 2 corsie: `mezza` = mezza carreggiata d'asfalto, `banchina` = ghiaia fino al guardrail.
+func strada_stretta(mezza := 3.6, banchina := 1.4) -> void:
+	road_half = mezza
+	rail_offset = mezza + banchina + 0.1
+	lane = mezza * 0.5
+	corsie = 2
+## 6/12/2026 (Stefano): routes. aperta = the road is open (map with APERTO): it does not join its own
+## start, and the race goes from start_i to finish_i. Index helper: _k() wraps on a circuit, stops at
+## the ends on a route.
+var aperta := false
+var finish_i := -1
 var _buckets := {}
 var _lane_curve: Curve3D
+var _lane_curve_b: Curve3D
 var _rng := RandomNumberGenerator.new()
 var _noise := FastNoiseLite.new()
 var _min := Vector2.ZERO  # terrain grid origin (x, z)
 var _gw := 0  # terrain vertices per side
 var _heights := PackedFloat32Array()
 var _road_d := PackedFloat32Array()  # distance from each terrain vertex to the road centre
+var _road_k := PackedInt32Array()   # per ogni vertice del terreno, il punto della strada piu' vicino
 ## Height of the lowest point of the road; -INF keeps the loop where the grade profile puts it.
 var road_floor := -INF
 ## Farthest the road goes from the centre (set with the road line).
@@ -58,12 +98,28 @@ var verge_tint := Color(1.25, 1.22, 1.15)
 ## Map of the circuit (tracks/<layout_id>.txt, see TrackLayout); empty: the old round formula.
 var layout_id := ""
 var layout: TrackLayout
+## 4/12 (circuiti nuovi): quanti checkpoint ha il giro (l'autostrada ne ha meno, molto distanti).
+var checkpoints := CHECKPOINTS
+## Lato delle celle del terreno (CELL); l'autostrada, enorme, le ha piu' grandi.
+var cella := CELL
+## 4/12 (autostrada, Stefano): seconda carreggiata parallela, a questa distanza a destra (+) o a sinistra (-) del
+## centro della strada di gara; 0 = nessuna. Ha il suo asfalto del Road Generator, i suoi guardrail e il traffico
+## in senso opposto; il terreno e' spianato anche sotto di lei.
+var carreggiata_b := 0.0
+## Macchine del traffico (Main.TRAFFIC_CARS di base; New Delhi ne vuole di piu').
+var traffico := -1
+## 8/12/2026: colore delle rocce nostre in 3D (scripts/rocce.gd) di questo circuito.
+var tinta_rocce := Color(0.6, 0.62, 0.66)
 
 
 func _init() -> void:
 	view_distance = 1600.0
 	extent = 1200.0
 	layout_id = "montagna"
+
+
+func _k(k: int) -> int:
+	return clampi(k, 0, pts.size() - 1) if aperta else posmod(k, pts.size())
 
 
 func build() -> void:
@@ -73,16 +129,18 @@ func build() -> void:
 
 func build_steps() -> Array:
 	return [
-		["Tracciato", _make_road_line],
-		["Montagne", _build_terrain],
-		["Asfalto", _build_road],
-		["Alberi", _build_trees],
-		["Erba", _build_grass],
-		["Rocce e cartelli", _build_rocks],
-		["Case, coni e segnali", func(): Scenery.dress_road(self, true)],
+		["Track", _make_road_line],
+		["Mountains", _build_terrain],
+		["Asphalt", _build_road],
+		["Guardrail", _build_rails],  # 4/12 (Stefano): guardrail di nuovo, a pezzi da 4 m che si staccano negli urti forti
+		["Trees", _build_trees],
+		["Grass", _build_grass],
+		["Rocks and signs", _build_rocks],
+		# 4/12 sera (kit Alpine nostro): niente piu' lo chalet scaricato, le case nostre le mette Roadside
+		["Case, coni e segnali", func(): Scenery.dress_road(self, false)],
 		["Ambiente", func(): Roadside.dress(self, "mountain")],
-		["Rampe", _build_ramps],
-		["Traiettoria", _build_racing_line],
+		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
+		["Racing line", _build_racing_line],
 	]
 
 
@@ -103,13 +161,15 @@ func _make_road_line() -> void:
 		for w in layout.warnings:
 			push_warning("Mappa %s: %s" % [layout_id, w])
 		raw.assign(Array(layout.points))
+		raw = _ritocca_tracciato(raw)
 		n = raw.size()
+		aperta = layout.aperto
 	else:
 		for i in n:
 			raw.append(_loop_point(TAU * i / n))
 	# Resample evenly.
 	var total := 0.0
-	for i in n:
+	for i in (n - 1 if aperta else n):
 		total += raw[i].distance_to(raw[(i + 1) % n])
 	var count := int(total / SAMPLE_STEP)
 	var step := total / count
@@ -132,7 +192,7 @@ func _make_road_line() -> void:
 	# Spread the tiny closing error over the lap, then lift the whole loop to the level's base.
 	var lowest := INF
 	for k in count:
-		pts[k].y -= h * k / count
+		if not aperta: pts[k].y -= h * k / count
 		lowest = minf(lowest, pts[k].y)
 	if road_floor > -INF:
 		for k in count:
@@ -141,12 +201,12 @@ func _make_road_line() -> void:
 	for k in count:
 		_reach = maxf(_reach, Vector2(pts[k].x, pts[k].z).length())
 	for k in count:
-		tangents.append((pts[(k + 1) % count] - pts[(k - 1 + count) % count]).normalized())
+		tangents.append((pts[_k(k + 1)] - pts[_k(k - 1)]).normalized())
 	# Corner speed from the curvature over +-10 m.
 	limits.resize(count)
 	for k in count:
-		var t0 := tangents[(k - 5 + count) % count]
-		var t1 := tangents[(k + 5) % count]
+		var t0 := tangents[_k(k - 5)]
+		var t1 := tangents[_k(k + 5)]
 		var ang := absf(Vector2(t0.x, t0.z).angle_to(Vector2(t1.x, t1.z)))
 		var radius := 10.0 * step / maxf(ang, 0.0001)
 		limits[k] = sqrt(GRIP * 9.8 * radius)
@@ -155,6 +215,10 @@ func _make_road_line() -> void:
 		if not _buckets.has(key):
 			_buckets[key] = []
 		_buckets[key].append(k)
+	if aperta:
+		start_i = int(maxf(layout.start_frac, 0.0) * count)
+		finish_i = int(layout.finish_frac * count) if layout.finish_frac > 0.0 else count - 1
+		return
 	if layout and layout.start_frac >= 0.0:
 		start_i = int(layout.start_frac * count) % count
 		return
@@ -167,6 +231,12 @@ func _make_road_line() -> void:
 		if worst > best:
 			best = worst
 			start_i = k
+
+
+## 9/12/2026: un livello puo' cambiare un pezzo del tracciato della mappa (visto dall'alto, prima del ricampionamento),
+## per esempio una deviazione dentro un paese (Italian Lakes). Di base resta com'e'.
+func _ritocca_tracciato(raw: Array[Vector2]) -> Array[Vector2]:
+	return raw
 
 
 ## Point of the loop (seen from above) at angle th: the radius wobbles to make bends.
@@ -232,33 +302,42 @@ func _build_terrain() -> void:
 	for p in pts:
 		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.z))
 		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.z))
-	var cells := ceili(maxf(hi.x - lo.x, hi.y - lo.y) / CELL + 2.0 * MARGIN / CELL)
+	var cells := ceili(maxf(hi.x - lo.x, hi.y - lo.y) / cella + 2.0 * MARGIN / cella)
 	cells = ceili(float(cells) / CHUNK) * CHUNK
 	_gw = cells + 1
-	_min = (lo + hi) / 2.0 - Vector2.ONE * cells * CELL / 2.0
+	_min = (lo + hi) / 2.0 - Vector2.ONE * cells * cella / 2.0
 	_heights.resize(_gw * _gw)
 	_road_d.resize(_gw * _gw)
 	_road_d.fill(INF)
+	_road_k.resize(_gw * _gw)
 	var road_h := PackedFloat32Array()
 	road_h.resize(_gw * _gw)
 	# Distance to the road and road height, splatted around every other sample.
-	var reach := ceili(BLEND / CELL)
-	for k in range(0, pts.size(), 2):
-		var p := pts[k]
-		var cx := roundi((p.x - _min.x) / CELL)
-		var cz := roundi((p.z - _min.y) / CELL)
-		for gz in range(maxi(cz - reach, 0), mini(cz + reach, _gw - 1) + 1):
-			for gx in range(maxi(cx - reach, 0), mini(cx + reach, _gw - 1) + 1):
-				var i := gz * _gw + gx
-				var d := Vector2(_min.x + gx * CELL - p.x, _min.y + gz * CELL - p.z).length()
-				if d < _road_d[i]:
-					_road_d[i] = d
-					road_h[i] = p.y
-	var flat_r := RAIL_OFFSET + 1.5
+	# Near the road every other sample, far from it (the wide gentle banks) every sixth: same result, much faster.
+	var fonti: Array[Vector3] = pts.duplicate()
+	if carreggiata_b != 0.0:
+		for k in pts.size():
+			fonti.append(pts[k] + _right(k) * carreggiata_b)
+	for pass_ in [[2, BLEND], [6, BLEND_FAR]]:
+		var reach := ceili(float(pass_[1]) / cella)
+		for k in range(0, fonti.size(), int(pass_[0])):
+			var p := fonti[k]
+			var cx := roundi((p.x - _min.x) / cella)
+			var cz := roundi((p.z - _min.y) / cella)
+			for gz in range(maxi(cz - reach, 0), mini(cz + reach, _gw - 1) + 1):
+				for gx in range(maxi(cx - reach, 0), mini(cx + reach, _gw - 1) + 1):
+					var i := gz * _gw + gx
+					var d := Vector2(_min.x + gx * cella - p.x, _min.y + gz * cella - p.z).length()
+					if d < _road_d[i]:
+						_road_d[i] = d
+						road_h[i] = p.y
+						_road_k[i] = k % pts.size()
+	# 4/12: flat shoulder wide enough for the guardrail and a car that runs off.
+	var flat_r := rail_offset + 4.0
 	for gz in _gw:
 		for gx in _gw:
 			var i := gz * _gw + gx
-			var nat := _natural(_min.x + gx * CELL, _min.y + gz * CELL)
+			var nat := _natural(_min.x + gx * cella, _min.y + gz * cella)
 			var d := _road_d[i]
 			if d == INF:
 				_heights[i] = nat
@@ -266,7 +345,15 @@ func _build_terrain() -> void:
 				# 10 cm under the road (v0.18, Stefano): level with it (v0.16, 3 cm) the coarse
 				# terrain grid often came up through the asphalt.
 				var bed := road_h[i] - 0.1
-				_heights[i] = lerpf(bed, nat, smoothstep(flat_r, BLEND, d))
+				# 4/12: the bank is as wide as it needs to be to stay gentle (no more cliffs or ravines beside the road).
+				var run := clampf(absf(nat - bed) * slope_run, blend_min - flat_r, BLEND_FAR - flat_r)
+				_heights[i] = lerpf(bed, nat, smoothstep(flat_r, flat_r + run, d))
+				# 6/12 notte (Stefano, Riviera: "i piedi delle montagne che non vadano sopra l'asfalto"): un triangolo
+				# del terreno e' largo fino a cella*1,42; se uno dei suoi vertici sale, la faccia inclinata arriva fin
+				# sopra la strada. Quindi tutti i vertici che possono toccare strada e marciapiede non superano il
+				# letto della strada (possono stare sotto: i vuoti che fanno da ponticello restano).
+				if senza_dossi and d < rail_offset + senza_dossi_extra + cella * 1.42:
+					_heights[i] = minf(_heights[i], bed)
 
 	var mat := _terrain_material()
 	var body := StaticBody3D.new()
@@ -277,6 +364,7 @@ func _build_terrain() -> void:
 			var mesh := _terrain_chunk(cx * CHUNK, cz * CHUNK, mat)
 			var mi := MeshInstance3D.new()
 			mi.mesh = mesh
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # 4/12 (FPS): il terreno riceve le ombre ma non le fa
 			add_child(mi)
 			var col := CollisionShape3D.new()
 			col.shape = mesh.create_trimesh_shape()
@@ -286,11 +374,17 @@ func _build_terrain() -> void:
 func _terrain_material() -> Material:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/terrain.gdshader")
-	mat.set_shader_parameter("grass_albedo", _tex("aerial_grass_rock", "diff"))
-	mat.set_shader_parameter("rock_albedo", _tex("rock_face", "diff"))
-	mat.set_shader_parameter("gravel_albedo", _tex("rocky_terrain_02", "diff"))
+	mat.set_shader_parameter("grass_albedo", load("res://arte/texture_dipinte/sparse_grass_alb_ht.png"))
+	mat.set_shader_parameter("rock_albedo", load("res://arte/texture_dipinte/rock_face_03_alb_ht.png"))
+	mat.set_shader_parameter("gravel_albedo", load("res://arte/texture_dipinte/rocky_terrain_02_alb_ht.png"))
 	mat.set_shader_parameter("snow_line", snow_line)
 	return mat
+
+
+## Quanto e' pavimentato (0-1) il terreno in (x, z): k = punto della strada piu' vicino, d = distanza dalla strada.
+## I livelli con una citta' lo ridefiniscono (Tokyo, Dubai).
+func _cemento(_k: int, _d: float, _x: float, _z: float) -> float:
+	return 0.0
 
 
 func _terrain_chunk(x0: int, z0: int, mat: Material) -> ArrayMesh:
@@ -302,14 +396,16 @@ func _terrain_chunk(x0: int, z0: int, mat: Material) -> ArrayMesh:
 	for gz in range(z0, z0 + side):
 		for gx in range(x0, x0 + side):
 			var i := gz * _gw + gx
-			verts.append(Vector3(_min.x + gx * CELL, _heights[i], _min.y + gz * CELL))
+			verts.append(Vector3(_min.x + gx * cella, _heights[i], _min.y + gz * cella))
 			var hl := _heights[gz * _gw + maxi(gx - 1, 0)]
 			var hr := _heights[gz * _gw + mini(gx + 1, _gw - 1)]
 			var hd := _heights[maxi(gz - 1, 0) * _gw + gx]
 			var hu := _heights[mini(gz + 1, _gw - 1) * _gw + gx]
-			normals.append(Vector3(hl - hr, 2.0 * CELL, hd - hu).normalized())
-			var near := 1.0 - smoothstep(RAIL_OFFSET + 2.0, RAIL_OFFSET + 8.0, _road_d[i])
-			colors.append(Color(near, 0, 0))
+			normals.append(Vector3(hl - hr, 2.0 * cella, hd - hu).normalized())
+			var near := 1.0 - smoothstep(rail_offset + 2.0, rail_offset + 8.0, _road_d[i])
+			# 6/12 notte: il verde dice allo shader dove il terreno e' pavimentato (citta': cemento, non prato)
+			var cem := _cemento(_road_k[i], _road_d[i], _min.x + gx * cella, _min.y + gz * cella) if _road_d[i] < INF else 0.0
+			colors.append(Color(near, cem, 0))
 	for z in CHUNK:
 		for x in CHUNK:
 			var a := z * side + x
@@ -332,8 +428,8 @@ func _terrain_chunk(x0: int, z0: int, mat: Material) -> ArrayMesh:
 
 ## Terrain height at (x, z), bilinear between grid vertices.
 func ground_height(x: float, z: float) -> float:
-	var fx := clampf((x - _min.x) / CELL, 0.0, _gw - 1.001)
-	var fz := clampf((z - _min.y) / CELL, 0.0, _gw - 1.001)
+	var fx := clampf((x - _min.x) / cella, 0.0, _gw - 1.001)
+	var fz := clampf((z - _min.y) / cella, 0.0, _gw - 1.001)
 	var ix := int(fx)
 	var iz := int(fz)
 	var tx := fx - ix
@@ -346,9 +442,33 @@ func ground_height(x: float, z: float) -> float:
 
 
 func _road_dist_at(x: float, z: float) -> float:
-	var gx := clampi(roundi((x - _min.x) / CELL), 0, _gw - 1)
-	var gz := clampi(roundi((z - _min.y) / CELL), 0, _gw - 1)
-	return _road_d[gz * _gw + gx]
+	var gx := clampi(roundi((x - _min.x) / cella), 0, _gw - 1)
+	var gz := clampi(roundi((z - _min.y) / cella), 0, _gw - 1)
+	var d := _road_d[gz * _gw + gx]
+	# 6/12 notte (Riviera, celle da 10 m: "ciuffi d'erba in mezzo all'asfalto"): con le celle grandi la distanza del
+	# vertice piu' vicino sbaglia anche di 7 m. Vicino alla strada si misura quella vera, dai punti del tracciato.
+	if cella > 6.0 and d < 45.0:
+		return _dist_strada_vera(x, z)
+	return d
+
+
+var _griglia_punti := {}   # Vector2i(cella da 16 m) -> indici dei punti della strada li' dentro
+
+func _dist_strada_vera(x: float, z: float) -> float:
+	if _griglia_punti.is_empty():
+		for k in pts.size():
+			var c := Vector2i(floori(pts[k].x / 16.0), floori(pts[k].z / 16.0))
+			if not _griglia_punti.has(c):
+				_griglia_punti[c] = PackedInt32Array()
+			_griglia_punti[c].append(k)
+	var best := INF
+	var c0 := Vector2i(floori(x / 16.0), floori(z / 16.0))
+	for dz in range(-3, 4):
+		for dx in range(-3, 4):
+			var lista: PackedInt32Array = _griglia_punti.get(c0 + Vector2i(dx, dz), PackedInt32Array())
+			for k in lista:
+				best = minf(best, Vector2(x - pts[k].x, z - pts[k].z).length())
+	return best
 
 
 func _tex(folder: String, kind: String) -> Texture2D:
@@ -369,13 +489,41 @@ func _pbr(folder: String) -> BaseMaterial3D:
 # ---------- Road, verges, markings ----------
 
 func _build_road() -> void:
+	if aperta: _chiusure()
+	# Tropical Race (4/12): la strada fatta con Godot Road Generator e cotta da tools/cuoci_strada.tscn, appoggiata sul
+	# tracciato e sul terreno gia' sagomato. Se manca (o mentre la si cuoce) resta il nastro d'asfalto di prima.
+	var cotta := "res://assets/strade/%s.scn" % _id_circuito()
+	if not OS.has_environment("NO_CUCINA_STRADA") and ResourceLoader.exists(cotta):
+		var strada := (load(cotta) as PackedScene).instantiate()
+		# La collisione NON e' quella dei pezzi del Road Generator: fra un pezzo e l'altro ha fessure, e nelle curve
+		# strette i pezzi si sovrappongono a quote diverse (gradini fino a 18 cm, colpi "invisibili"). Si usa il nastro
+		# liscio del tracciato, lo stesso su cui e' sagomato il terreno; il Road Generator resta solo da vedere.
+		var vecchia := strada.get_node_or_null("Collisione")
+		if vecchia: strada.remove_child(vecchia); vecchia.free()
+		_metti_usura(strada)
+		add_child(strada)
+		var corpo := StaticBody3D.new(); corpo.name = "CollisioneStrada"; add_child(corpo)
+		# 6/12/2026 (Stefano: "piccoli dossi, ma cose veramente microscopiche che non devono far sobbalzare l'auto"):
+		# il piano su cui corrono le ruote ondeggia di 1-2,5 cm (di piu' dove l'asfalto e' rovinato), su onde di 4-15 m.
+		var dossi := 0.008 + 0.017 * usura
+		var nastri := [_ribbon([-rail_offset, rail_offset], 0.0, 8.0, dossi)]
+		var bordi := [-rail_offset, rail_offset]
+		if carreggiata_b != 0.0:
+			nastri.append(_ribbon([carreggiata_b - rail_offset, carreggiata_b + rail_offset], 0.0, 8.0, dossi))
+			bordi = [minf(-rail_offset, carreggiata_b - rail_offset), maxf(rail_offset, carreggiata_b + rail_offset)]
+		for m in nastri:
+			var col := CollisionShape3D.new(); col.shape = (m as ArrayMesh).create_trimesh_shape(); corpo.add_child(col)
+		for off: float in bordi:
+			var sk := MeshInstance3D.new(); sk.mesh = _skirt(off)
+			sk.material_override = CarModel.mat(Color(0.45, 0.43, 0.4), Color.BLACK, 0.0, 0.0, 0.9); add_child(sk)
+		return
 	# Ribbons across the road, from the left guardrail to the right one: (lateral offset, u).
-	var asphalt := _ribbon([-ROAD_HALF, ROAD_HALF], 0.0, 8.0)
+	var asphalt := _ribbon([-road_half, road_half], 0.0, 8.0)
 	var asphalt_mat := _pbr("asphalt_02")
 	asphalt_mat.albedo_color = road_tint
 	asphalt.surface_set_material(0, asphalt_mat)
-	var verge_l := _ribbon([-RAIL_OFFSET, -ROAD_HALF], 0.0, 4.0)
-	var verge_r := _ribbon([ROAD_HALF, RAIL_OFFSET], 0.0, 4.0)
+	var verge_l := _ribbon([-rail_offset, -road_half], 0.0, 4.0)
+	var verge_r := _ribbon([road_half, rail_offset], 0.0, 4.0)
 	var gravel := _pbr("clean_asphalt")
 	gravel.albedo_color = verge_tint
 	verge_l.surface_set_material(0, gravel)
@@ -391,7 +539,7 @@ func _build_road() -> void:
 		body.add_child(col)
 	# Skirts under the outer edges, so embankments never show a gap under the road.
 	for side: float in [-1.0, 1.0]:
-		var skirt := _skirt(side * RAIL_OFFSET)
+		var skirt := _skirt(side * rail_offset)
 		var skirt_mat := gravel.duplicate() as BaseMaterial3D
 		skirt_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		skirt.surface_set_material(0, skirt_mat)
@@ -401,24 +549,73 @@ func _build_road() -> void:
 	_markings()
 
 
+func _metti_usura(strada: Node) -> void:
+	var u := usura
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--usura="): u = float(a.substr(8))
+	if u <= 0.0: return
+	var mat: ShaderMaterial = null
+	for mi: MeshInstance3D in strada.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s)
+			if m is ShaderMaterial:
+				if mat == null:
+					mat = (m as ShaderMaterial).duplicate()
+					mat.set_shader_parameter("usura_tex", preload("res://arte/texture_dipinte/asfalto_usura.png"))
+					mat.set_shader_parameter("usura", u)
+					mat.set_shader_parameter("tinta_crepe", tinta_crepe)
+				mi.set_surface_override_material(s, mat)
+
+
+## 6/12/2026 (percorsi): la strada aperta finisce con una barriera bianca e rossa ai due capi.
+func _chiusure() -> void:
+	var largo := 2.0 * rail_offset + 2.0
+	var corpo := StaticBody3D.new(); add_child(corpo)
+	var mats := [CarModel.mat(Color(0.95, 0.95, 0.95), Color.BLACK, 0.0, 0.0, 0.6), CarModel.mat(Color(0.85, 0.05, 0.05), Color.BLACK, 0.0, 0.0, 0.6)]
+	var lati := [[2, carreggiata_b * 0.5]]
+	lati.append([pts.size() - 3, carreggiata_b * 0.5])
+	for e in lati:
+		var k: int = e[0]
+		var t := Vector3(tangents[k].x, 0, tangents[k].z).normalized()
+		var centro: Vector3 = pts[k] + _right(k) * float(e[1])
+		var w := largo + absf(carreggiata_b)
+		var base := Transform3D(Basis.looking_at(t, Vector3.UP), centro)
+		var col := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = Vector3(w, 2.0, 1.2)
+		col.shape = box; col.transform = base.translated_local(Vector3(0, 1.0, 0)); corpo.add_child(col)
+		# fasce bianche e rosse da 2 m
+		var pezzi := int(w / 2.0)
+		for q in pezzi:
+			var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(w / pezzi, 1.1, 1.0)
+			mi.mesh = bm; mi.material_override = mats[q % 2]
+			mi.transform = base.translated_local(Vector3(-w / 2.0 + (q + 0.5) * w / pezzi, 0.55, 0))
+			add_child(mi)
+
+
 ## Strip along the whole loop between two lateral offsets. Texture repeats every `tile` metres.
-func _ribbon(across: Array, dy: float, tile: float) -> ArrayMesh:
+## Onda dei dossi microscopici (-1..1) al campione k, lato 0 = sinistra, 1 = destra (un po' diversi: leggero rollio).
+func _dosso(k: int, lato: float) -> float:
+	var x := float(k)
+	return sin(x * 0.85 + lato * 1.7) * 0.5 + sin(x * 0.31 + 2.1 * lato + 0.4) * 0.35 + sin(x * 1.63 + lato) * 0.15
+
+
+func _ribbon(across: Array, dy: float, tile: float, dossi := 0.0) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := pts.size()
 	var a: float = across[0]
 	var b: float = across[1]
-	for k in n + 1:
+	var segs := n - 1 if aperta else n
+	for k in segs + 1:
 		var i := k % n
 		var r := _right(i)
 		var v := k * SAMPLE_STEP / tile
 		st.set_normal(Vector3.UP)
 		st.set_uv(Vector2(a / tile, v))
-		st.add_vertex(pts[i] + r * a + Vector3(0, dy, 0))
+		st.add_vertex(pts[i] + r * a + Vector3(0, dy + _dosso(k, 0.0) * dossi, 0))
 		st.set_normal(Vector3.UP)
 		st.set_uv(Vector2(b / tile, v))
-		st.add_vertex(pts[i] + r * b + Vector3(0, dy, 0))
-	for k in n:
+		st.add_vertex(pts[i] + r * b + Vector3(0, dy + _dosso(k, 1.0) * dossi, 0))
+	for k in segs:
 		var i0 := k * 2
 		# Left edge, right edge; clockwise seen from above.
 		st.add_index(i0)
@@ -436,14 +633,15 @@ func _skirt(off: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := pts.size()
-	for k in n + 1:
+	var segs := n - 1 if aperta else n
+	for k in segs + 1:
 		var i := k % n
 		var p := pts[i] + _right(i) * off
 		st.set_uv(Vector2(k * SAMPLE_STEP / 4.0, 0))
 		st.add_vertex(p + Vector3(0, -0.03, 0))
 		st.set_uv(Vector2(k * SAMPLE_STEP / 4.0, 0.5))
 		st.add_vertex(p + Vector3(0, -2.0, 0))
-	for k in n:
+	for k in segs:
 		var i0 := k * 2
 		# Drawn with culling off, so one winding shows from both sides.
 		for tri in [[i0, i0 + 2, i0 + 1], [i0 + 1, i0 + 2, i0 + 3]]:
@@ -458,9 +656,9 @@ func _markings() -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := pts.size()
 	var lift := Vector3(0, 0.015, 0)
-	for k in n:
+	for k in (n - 1 if aperta else n):
 		var k2 := (k + 1) % n
-		var lines: Array[float] = [-ROAD_HALF + 0.35, ROAD_HALF - 0.35]
+		var lines: Array[float] = [-road_half + 0.35, road_half - 0.35]
 		if k % 5 < 2:
 			lines.append(0.0)  # dashed centre line: 4 m painted, 6 m gap
 		for off in lines:
@@ -482,6 +680,11 @@ func _markings() -> void:
 
 ## Not used since 2026-11-04: Stefano asked to take the guardrails off every circuit (they got in
 ## the way). Put ["Guardrail", _build_rails] back in a level's build_steps() to bring them back.
+## Levels can leave openings in the guardrail (night city: where a side street joins).
+func _rail_skip(_k: int, _side: float) -> bool:
+	return false
+
+
 func _build_rails() -> void:
 	# Straight 4 m sections on both sides; each one can be torn off by a hard hit (GuardRails).
 	var steel := CarModel.mat(Color(0.72, 0.74, 0.76), Color.BLACK, 0.0, 0.85, 0.35)
@@ -489,8 +692,14 @@ func _build_rails() -> void:
 	var sections := []
 	for side: float in [-1.0, 1.0]:
 		for k in range(0, n, 2):
-			var k2 := (k + 2) % n
-			sections.append([pts[k] + _right(k) * side * RAIL_OFFSET, pts[k2] + _right(k2) * side * RAIL_OFFSET])
+			if _rail_skip(k, side):
+				continue
+			var k2 := _k(k + 2)
+			if k2 == k: continue
+			sections.append([pts[k] + _right(k) * side * rail_offset, pts[k2] + _right(k2) * side * rail_offset])
+			if carreggiata_b != 0.0:   # la seconda carreggiata: i due guardrail in mezzo sono doppi, uno per parte
+				var o := carreggiata_b + side * rail_offset
+				sections.append([pts[k] + _right(k) * o, pts[k2] + _right(k2) * o])
 	var rails := GuardRails.new()
 	add_child(rails)
 	rails.build(sections, steel)
@@ -584,7 +793,7 @@ func _tree_models() -> Dictionary:
 
 
 func _build_trees() -> void:
-	var real := Scenery.exists(SCENERY_TREES[0])
+	var real := Scenery.exists(scenery_trees[0])
 	var models := {} if real else _tree_models()
 	var names: Array = []
 	for tname in models:
@@ -594,15 +803,15 @@ func _build_trees() -> void:
 		models = {"pine": [_pine_mesh(), Transform3D.IDENTITY]}
 		names = ["pine"]
 	# Realistic trees come in two meshes (trunk and leaves): bigger groups keep draw calls down.
-	var chunk_size := CHUNK * CELL * (2.0 if real else 1.0)
+	var chunk_size := CHUNK * cella * (2.0 if real else 1.0)
 	var per_chunk := {}  # Vector3i(chunk x, chunk z, model) -> transforms
 	var trunks: Array[Vector3] = []
-	var size := (_gw - 1) * CELL
+	var size := (_gw - 1) * cella
 	for i in int(tree_tries * Perf.density()):
 		var x := _min.x + _rng.randf() * size
 		var z := _min.y + _rng.randf() * size
 		var d := _road_dist_at(x, z)
-		if d < RAIL_OFFSET + 6.0 or d > 320.0:
+		if d < rail_offset + 6.0 or d > 320.0:
 			continue
 		var h := ground_height(x, z)
 		var slope := absf(ground_height(x + 2.0, z) - h) + absf(ground_height(x, z + 2.0) - h)
@@ -614,7 +823,7 @@ func _build_trees() -> void:
 		var model_i: int
 		var s: float
 		if real:
-			model_i = _rng.randi() % SCENERY_TREES.size() if d < 55.0 else 0
+			model_i = _rng.randi() % scenery_trees.size() if d < 55.0 else 0
 			s = _rng.randf_range(12.0, 22.0)  # Scenery models are 1 m tall
 		else:
 			model_i = names.find(names[_rng.randi() % names.size()])
@@ -631,7 +840,7 @@ func _build_trees() -> void:
 		var list: Array = per_chunk[key]
 		if real:
 			# The detailed trees only show up close; far slopes keep the light one.
-			Scenery.scatter(self, SCENERY_TREES[key.z], 1.0, list, 700.0 if key.z == 0 else 260.0)
+			Scenery.scatter(self, scenery_trees[key.z], 1.0, list, 700.0 if key.z == 0 else 260.0)
 			continue
 		var model: Array = models[names[key.z]]
 		var mm := MultiMesh.new()
@@ -657,6 +866,10 @@ func _build_trees() -> void:
 		body.add_child(col)
 
 
+## Tint and amount of the tall grass clumps (5/12: New Delhi wants them dry and fewer).
+var grass_color := Color(0.95, 1.15, 0.75)
+var grass_amount := 1.0
+
 ## Whether trees and grass may grow at (x, z), ground height h.
 func _plant_ok(_x: float, _z: float, _h: float) -> bool:
 	return true
@@ -676,7 +889,7 @@ func _grass_mesh(tex_name: String) -> ArrayMesh:
 			st.add_vertex(quad[idx][0])
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load("res://assets/props/grass/%s.png" % tex_name)
-	m.albedo_color = Color(0.95, 1.15, 0.75)
+	m.albedo_color = grass_color
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	m.alpha_scissor_threshold = 0.4
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -693,14 +906,14 @@ func _build_grass() -> void:
 			meshes.append(_grass_mesh(g))
 	if meshes.is_empty():
 		return
-	var chunk_size := CHUNK * CELL
+	var chunk_size := CHUNK * cella
 	var per_chunk := {}
-	for i in int(pts.size() * 6 * Perf.density()):
+	for i in int(pts.size() * 6 * Perf.density() * grass_amount):
 		var p := pts[_rng.randi() % pts.size()]
 		var x := p.x + _rng.randf_range(-70.0, 70.0)
 		var z := p.z + _rng.randf_range(-70.0, 70.0)
 		var d := _road_dist_at(x, z)
-		if d < RAIL_OFFSET + 0.8 or d > 70.0:
+		if d < rail_offset + 0.8 or d > 70.0:
 			continue
 		var h := ground_height(x, z)
 		var slope := absf(ground_height(x + 2.0, z) - h) + absf(ground_height(x, z + 2.0) - h)
@@ -748,9 +961,9 @@ func _build_signs() -> void:
 			k += 1
 			continue
 		# Outer side: away from the middle of the chord across the bend.
-		var mid := (pts[(k - 12 + n) % n] + pts[(k + 12) % n]) / 2.0
+		var mid := (pts[_k(k - 12)] + pts[_k(k + 12)]) / 2.0
 		var out_side := -signf((mid - pts[k]).dot(_right(k)))
-		var base := pts[k] + _right(k) * out_side * (ROAD_HALF + 1.4)
+		var base := pts[k] + _right(k) * out_side * (road_half + 1.4)
 		var sign := RigidBody3D.new()
 		sign.mass = 25.0
 		sign.can_sleep = true
@@ -799,38 +1012,27 @@ func _chevron_texture() -> ImageTexture:
 
 func _build_rocks() -> void:
 	_build_signs()
-	var kinds := ["moon_rock_02", "rock_09", "rock_face_01"]
-	var scenes := {}
-	for kname in kinds:
-		var path := "res://assets/props/%s/%s.gltf" % [kname, kname]
-		if ResourceLoader.exists(path):
-			scenes[kname] = load(path)
-	if scenes.is_empty():
-		return
+	# 8/12 (Stefano: "rocce e sassi piatti... li sostituiamo in tutti i circuiti"): i massi caduti nelle trincee
+	# sono le rocce nostre in 3D (scripts/rocce.gd) al posto dei modelli scaricati.
+	var rocce := {}
 	var placed := 0
 	var tries := 0
 	while placed < 45 and tries < 2000:
 		tries += 1
 		var k := _rng.randi_range(0, pts.size() - 1)
 		var side := 1.0 if _rng.randf() < 0.5 else -1.0
-		var off := RAIL_OFFSET + _rng.randf_range(3.0, 14.0)
+		var off := rail_offset + _rng.randf_range(3.0, 14.0)
 		var p := pts[k] + _right(k) * side * off
 		var h := ground_height(p.x, p.z)
 		# Boulders sit where the ground rises above the road (cuttings), so they look like they fell.
 		if h < pts[k].y + 1.0:
 			continue
-		var kname: String = kinds[placed % kinds.size()]
-		if not scenes.has(kname):
+		var s := _rng.randf_range(1.0, 2.2)
+		if off - s * 1.4 < rail_offset + 1.0:
 			continue
-		var inst: Node3D = (scenes[kname] as PackedScene).instantiate()
-		var s := _rng.randf_range(2.0, 4.0) if kname != "rock_face_01" else _rng.randf_range(1.5, 2.5)
-		inst.scale = Vector3.ONE * s
-		inst.rotation.y = _rng.randf() * TAU
-		inst.position = Vector3(p.x, h - 0.3 * s, p.z)
-		add_child(inst)
-		for c in inst.find_children("*", "GeometryInstance3D", true, false):
-			(c as GeometryInstance3D).visibility_range_end = 350.0
+		Rocce.aggiungi(rocce, Rocce.scegli(_rng, false), Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, h - 0.15 * s, p.z)))
 		placed += 1
+	Rocce.semina(self, rocce, tinta_rocce, 230.0)
 
 
 # ---------- Ramps ----------
@@ -846,10 +1048,10 @@ func _build_ramps() -> void:
 		var worst := INF
 		var max_drop := 0.0
 		for j in range(-40, 95):
-			var i := (k + j + n) % n
+			var i := _k(k + j)
 			worst = minf(worst, limits[i])
 		for j in range(0, 75):
-			var i := (k + j) % n
+			var i := _k(k + j)
 			max_drop = maxf(max_drop, absf(tangents[i].y))
 		var from_start := mini(absi(k - start_i), n - absi(k - start_i))
 		if worst > 34.0 and max_drop < 0.09 and from_start > 150:
@@ -878,7 +1080,7 @@ func _build_ramps() -> void:
 ## asphalt as dashes coloured by what to do: green accelerate, yellow lift, red brake.
 func _build_racing_line() -> void:
 	var n := pts.size()
-	var room := ROAD_HALF - 1.6
+	var room := road_half - 1.6
 	line_off.resize(n)
 	line_off.fill(0.0)
 	var flat := PackedVector2Array()
@@ -893,8 +1095,8 @@ func _build_racing_line() -> void:
 	for pass_i in 220:
 		var reach := 6 if pass_i < 150 else 2
 		for k in n:
-			var ka := (k - reach + n) % n
-			var kb := (k + reach) % n
+			var ka := _k(k - reach)
+			var kb := _k(k + reach)
 			var pa := flat[ka] + rights[ka] * line_off[ka]
 			var pb := flat[kb] + rights[kb] * line_off[kb]
 			var pk := flat[k] + rights[k] * line_off[k]
@@ -903,25 +1105,25 @@ func _build_racing_line() -> void:
 	# accelerating (forwards) between them, twice round so the loop closes.
 	line_speed.resize(n)
 	for k in n:
-		var a := flat[(k - 6 + n) % n] + rights[(k - 6 + n) % n] * line_off[(k - 6 + n) % n]
+		var a := flat[_k(k - 6)] + rights[_k(k - 6)] * line_off[_k(k - 6)]
 		var m := flat[k] + rights[k] * line_off[k]
-		var b := flat[(k + 6) % n] + rights[(k + 6) % n] * line_off[(k + 6) % n]
+		var b := flat[_k(k + 6)] + rights[_k(k + 6)] * line_off[_k(k + 6)]
 		var ang := absf((m - a).angle_to(b - m))
 		var radius := m.distance_to(a) / maxf(2.0 * sin(ang / 2.0), 0.0001)
 		line_speed[k] = minf(sqrt(GRIP * 1.3 * 9.8 * radius), 64.0)
 	for _round in 2:
 		for j in n:
 			var k := n - 1 - j
-			line_speed[k] = minf(line_speed[k], sqrt(line_speed[(k + 1) % n] ** 2 + 2.0 * DECEL * SAMPLE_STEP))
+			line_speed[k] = minf(line_speed[k], sqrt(line_speed[_k(k + 1)] ** 2 + 2.0 * DECEL * SAMPLE_STEP))
 		for k in n:
-			line_speed[k] = minf(line_speed[k], sqrt(line_speed[(k - 1 + n) % n] ** 2 + 2.0 * 4.0 * SAMPLE_STEP))
+			line_speed[k] = minf(line_speed[k], sqrt(line_speed[_k(k - 1)] ** 2 + 2.0 * 4.0 * SAMPLE_STEP))
 	# Dashes: 4 m painted every 8 m, 0.6 m wide.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var lift := Vector3(0, 0.03, 0)
 	for k in range(0, n, 4):
-		var k2 := (k + 2) % n
-		var drop := line_speed[k] - line_speed[(k + 4) % n]
+		var k2 := _k(k + 2)
+		var drop := line_speed[k] - line_speed[_k(k + 4)]
 		var col := Color(0.2, 1.0, 0.35)
 		if drop > 0.6:
 			col = Color(1.0, 0.15, 0.1)
@@ -985,7 +1187,7 @@ func setup_environment(parent: Node) -> void:
 	sun.light_energy = 1.25
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 140.0
+	sun.directional_shadow_max_distance = 70.0   # 4/12 (FPS): era 140
 	parent.add_child(sun)
 
 
@@ -998,9 +1200,12 @@ func route_point(pos: Vector3, target: Vector3) -> Vector3:
 	var fwd := posmod(j - i, n)
 	var dir := 1 if fwd <= n - fwd else -1
 	var steps := fwd if dir == 1 else n - fwd
+	if aperta:
+		dir = 1 if j >= i else -1
+		steps = absi(j - i)
 	if steps <= 12:
 		return target
-	return pts[posmod(i + dir * 12, n)]
+	return pts[_k(i + dir * 12)]
 
 
 func advised_speed(pos: Vector3, fwd: Vector3) -> float:
@@ -1009,7 +1214,7 @@ func advised_speed(pos: Vector3, fwd: Vector3) -> float:
 	var dir := 1 if fwd.dot(tangents[i]) >= 0.0 else -1
 	var best := INF
 	for j in range(1, 80):
-		var lim := limits[posmod(i + dir * j, n)]
+		var lim := limits[_k(i + dir * j)]
 		best = minf(best, sqrt(lim * lim + 2.0 * DECEL * j * SAMPLE_STEP))
 	return best
 
@@ -1021,6 +1226,16 @@ func race_path() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	var n := pts.size()
 	var k := 0
+	if aperta:
+		# A route: from the start line to the finish line, once.
+		while start_i + k < finish_i:
+			out.append(_line_point(start_i + k))
+			var tight_r := INF
+			for j in range(0, PATH_STRIDE + 4):
+				tight_r = minf(tight_r, limits[_k(start_i + k + j)])
+			k += 3 if tight_r < 22.0 else (5 if tight_r < 30.0 else PATH_STRIDE)
+		out.append(pts[finish_i])
+		return out
 	while k < n:
 		out.append(_line_point((start_i + k) % n))
 		var tight := INF
@@ -1041,7 +1256,7 @@ func drive_time(a: Vector3, b: Vector3) -> float:
 		steps = n
 	var t := 0.0
 	for j in steps:
-		t += SAMPLE_STEP / maxf(line_speed[(i + j) % n], 5.0)
+		t += SAMPLE_STEP / maxf(line_speed[_k(i + j)], 5.0)
 	return t
 
 
@@ -1051,7 +1266,7 @@ func _line_point(k: int) -> Vector3:
 
 func off_track_distance(pos: Vector3) -> float:
 	var k := nearest(pos)
-	var d := Vector2(pos.x - pts[k].x, pos.z - pts[k].z).length() - RAIL_OFFSET
+	var d := Vector2(pos.x - pts[k].x, pos.z - pts[k].z).length() - rail_offset
 	if pos.y < pts[k].y - 12.0:
 		d = maxf(d, 60.0)  # fell down a slope
 	return d
@@ -1061,7 +1276,7 @@ func recovery_point(pos: Vector3) -> Array:
 	var k := nearest(pos)
 	# Back on the near lane, facing the way the race goes.
 	var side := signf((pos - pts[k]).dot(_right(k)))
-	return [pts[k] + _right(k) * side * LANE * 0.6 + Vector3(0, 0.6, 0), tangents[k]]
+	return [pts[k] + _right(k) * side * lane * 0.6 + Vector3(0, 0.6, 0), tangents[k]]
 
 
 func racing_line() -> Array[Vector3]:
@@ -1074,8 +1289,8 @@ func racing_line() -> Array[Vector3]:
 func race_checkpoints() -> Array[Vector3]:
 	var path := race_path()
 	var out: Array[Vector3] = []
-	for c in CHECKPOINTS:
-		out.append(path[c * (path.size() - 1) / CHECKPOINTS])
+	for c in checkpoints:
+		out.append(path[c * (path.size() - 1) / checkpoints])
 	out.append(path[path.size() - 1])
 	return out
 
@@ -1086,33 +1301,15 @@ func start_grid(count: int) -> Array:
 	var n := pts.size()
 	var rows: Array[int] = [11, 11, 6, 6, 1, 1]
 	for c in count:
-		var k := (start_i + rows[c % rows.size()]) % n
+		var k := _k(start_i + rows[c % rows.size()])
 		var side := -2.8 if c % 2 == 0 else 2.8
 		out.append([pts[k] + _right(k) * side, tangents[k]])
 	return out
 
 
 func escape_start() -> Array:
-	var k := (start_i + 30) % pts.size()
-	return [pts[k] + _right(k) * LANE, tangents[k]]
-
-
-func police_spawn(player_pos: Vector3, player_fwd: Vector3, behind: bool, min_d: float, max_d: float, rng: RandomNumberGenerator) -> Array:
-	var best := -1
-	var best_score := -INF
-	for k in range(0, pts.size(), 5):
-		var to := pts[k] - player_pos
-		var d := to.length()
-		if d < min_d or d > max_d:
-			continue
-		var score := -to.normalized().dot(player_fwd) if behind else rng.randf()
-		if score > best_score:
-			best_score = score
-			best = k
-	if best < 0:
-		best = posmod(nearest(player_pos) - 45, pts.size())
-	var p := pts[best]
-	return [p, route_point(p, player_pos) - p]
+	var k := _k(start_i + 30)
+	return [pts[k] + _right(k) * lane, tangents[k]]
 
 
 func menu_camera(t: float) -> Array:
@@ -1122,6 +1319,8 @@ func menu_camera(t: float) -> Array:
 
 func autopilot_goal(pos: Vector3, _goal: Vector3) -> Vector3:
 	# Keep driving round the loop: a quarter of a lap ahead is always reached the same way.
+	if aperta:
+		return pts[_k(nearest(pos) + 200)]
 	return pts[posmod(nearest(pos) + pts.size() / 4, pts.size())]
 
 
@@ -1131,5 +1330,205 @@ func traffic_lane(rng: RandomNumberGenerator) -> Dictionary:
 		_lane_curve.bake_interval = 1.0
 		for k in range(0, pts.size(), 4):
 			_lane_curve.add_point(pts[k])
-		_lane_curve.add_point(pts[0])
-	return {"curve": _lane_curve, "offset": LANE, "dir": 1.0 if rng.randf() < 0.5 else -1.0, "loop": true}
+		if not aperta: _lane_curve.add_point(pts[0])
+	if carreggiata_b != 0.0:
+		# autostrada: ogni carreggiata a senso unico, 2 corsie per senso (a 1,5 e 4,5 m dal centro della carreggiata)
+		var corsia := 1.5 if rng.randf() < 0.5 else 4.5
+		if rng.randf() < 0.5:
+			return {"curve": _lane_curve, "offset": corsia, "dir": 1.0, "loop": not aperta, "cruise": Vector2(20.0, 28.0)}
+		if _lane_curve_b == null:
+			_lane_curve_b = Curve3D.new()
+			_lane_curve_b.bake_interval = 1.0
+			for k in range(0, pts.size(), 4):
+				_lane_curve_b.add_point(pts[k] + _right(k) * carreggiata_b)
+			if not aperta: _lane_curve_b.add_point(pts[0] + _right(0) * carreggiata_b)
+		return {"curve": _lane_curve_b, "offset": corsia, "dir": -1.0, "loop": not aperta, "cruise": Vector2(20.0, 28.0)}
+	return {"curve": _lane_curve, "offset": lane, "dir": 1.0 if rng.randf() < 0.5 else -1.0, "loop": not aperta}
+
+## nome del circuito come in Main.make_level (coast, mountain, desert, night)
+func _id_circuito() -> String:
+	var f: String = (get_script() as Script).resource_path.get_file().get_basename()
+	return {"night_city": "night"}.get(f, f)
+
+
+## 4/12 (circuiti nuovi): un paese delle NOSTRE case (libreria modulare, EdificiNostri) lungo la strada, fra le frazioni
+## del giro da0 e a0 (dalla partenza), su tutti e due i lati (lati), in `file` file una dietro l'altra. Fra una casa e
+## l'altra uno spazio fra varco.x e varco.y metri; la prima fila sta a `stacco` metri dal guardrail. Sul pendio le case
+## hanno lo zoccolo. Torna quante case ha messo.
+## 6/12 sera (Stefano, Riviera e Isola di Man: "un marciapiede glielo metterei piuttosto dei guardrail"): marciapiede
+## lungo la strada dove `dove.call(k, lato)` dice di si': largo `largo` m, cordolo alto `cordolo` m, lastricato con la
+## texture `tex` (ripetuta ogni `metri` m) tinta `colore`. Ci si sale con l'auto (collisione). Con `parapetto` > 0 il
+## bordo esterno ha un muretto pieno alto cosi' (m) sui lati per cui `dove_muro.call(k, lato)` e' vero: tiene le auto.
+func _marciapiedi(dove: Callable, largo := 2.0, cordolo := 0.14, colore := Color(0.5, 0.5, 0.48), tex := "", metri := 2.5, parapetto := 0.0, dove_muro := Callable()) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := pts.size()
+	var a := rail_offset - 0.15
+	var b := a + largo
+	var su := Vector3(0, cordolo, 0)
+	var muro := SurfaceTool.new()
+	muro.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		for k in n:
+			var k2 := _k(k + 1)
+			if k2 == k or not dove.call(k, side) or not dove.call(k2, side):
+				continue
+			var r1 := _right(k) * side
+			var r2 := _right(k2) * side
+			var p1a := pts[k] + r1 * a; var p1b := pts[k] + r1 * b
+			var p2a := pts[k2] + r2 * a; var p2b := pts[k2] + r2 * b
+			_quad_uv(st, p1a + su, p2a + su, p2b + su, p1b + su, side, metri)
+			_quad_uv(st, p1a - Vector3(0, 0.3, 0), p2a - Vector3(0, 0.3, 0), p2a + su, p1a + su, side, metri)
+			if parapetto > 0.0 and dove_muro.is_valid() and dove_muro.call(k, side):
+				var alto := Vector3(0, cordolo + parapetto, 0)
+				var giu := Vector3(0, 1.5, 0)
+				var p1c := pts[k] + r1 * (b + 0.4); var p2c := pts[k2] + r2 * (b + 0.4)
+				_quad_uv(muro, p1b + su, p2b + su, p2b + alto, p1b + alto, side, metri)      # faccia verso la strada
+				_quad_uv(muro, p1b + alto, p2b + alto, p2c + alto, p1c + alto, side, metri)  # sopra
+				_quad_uv(muro, p1c + alto, p2c + alto, p2c - giu, p1c - giu, side, metri)    # faccia esterna
+	st.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = colore
+	if tex != "":
+		mat.albedo_texture = load("res://arte/texture_dipinte/" + tex)
+	mat.roughness = 0.9
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	if mi.mesh.get_surface_count() == 0:
+		return
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.name = "Marciapiedi"
+	add_child(mi)
+	var body := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	col.shape = mi.mesh.create_trimesh_shape()
+	body.add_child(col)
+	add_child(body)
+	muro.generate_normals()
+	var mm := muro.commit()
+	if mm.get_surface_count() > 0:
+		var mat2 := mat.duplicate() as StandardMaterial3D
+		mat2.albedo_color = Color(colore.r * 0.62, colore.g * 0.6, colore.b * 0.58)   # il muretto piu' scuro del lastricato
+		var mi2 := MeshInstance3D.new()
+		mi2.mesh = mm
+		mi2.material_override = mat2
+		mi2.name = "Parapetto"
+		add_child(mi2)
+		var col2 := CollisionShape3D.new()
+		col2.shape = mm.create_trimesh_shape()
+		body.add_child(col2)
+
+
+## Una viuzza: striscia d'asfalto larga 6 m che attraversa il circuito al punto k, `lungo` m per parte, appoggiata al
+## terreno. Tutte le viuzze di un livello vanno nello stesso SurfaceTool `st` (poi _viuzze_fine).
+func _viuzza(st: SurfaceTool, k: int, lungo := 45.0) -> void:
+	var r := _right(k)
+	var av := tangents[k] * 3.0
+	var passi := int(lungo / 5.0)
+	var prima := Vector3.ZERO
+	for i in range(-passi, passi + 1):
+		var c := pts[k] + r * (i * 5.0)
+		c.y = (pts[k].y if absi(i) <= 1 else ground_height(c.x, c.z)) + 0.05
+		if i > -passi:
+			for v in [prima - av, prima + av, c + av, prima - av, c + av, c - av]:
+				st.set_normal(Vector3.UP); st.add_vertex(v)
+		prima = c
+
+
+func _viuzze_fine(st: SurfaceTool) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.2, 0.2, 0.22)
+	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	if mi.mesh.get_surface_count() == 0:
+		return
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.name = "Viuzze"
+	add_child(mi)
+
+
+## Contorno nero marcato per un monumento grande (lo stile B2 lo da' solo agli oggetti piccoli): guscio rovesciato
+## (arte/shader/contorno_monumento.gdshader) visibile fino a `dist` m, spesso al massimo `spesso` m.
+func _contorno_forte(nodo: Node, spesso := 0.22, dist := 600.0) -> void:
+	var c := ShaderMaterial.new()
+	c.shader = load("res://arte/shader/contorno_monumento.gdshader")
+	c.set_shader_parameter("spessore_max", spesso)
+	c.set_shader_parameter("dist_fine", dist)
+	for mi: MeshInstance3D in nodo.find_children("*", "MeshInstance3D", true, false) + ([nodo] if nodo is MeshInstance3D else []):
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(s)
+			if m:
+				var m2 := m.duplicate() as Material
+				m2.next_pass = c
+				mi.set_surface_override_material(s, m2)
+
+
+func _quad_uv(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, side: float, metri: float) -> void:
+	var vert := absf((b - a).cross(d - a).normalized().y) < 0.5   # faccia verticale: v = quota
+	var ord := [a, b, c, a, c, d] if side > 0.0 else [a, c, b, a, d, c]
+	if vert:
+		ord = [a, b, c, a, c, d, a, c, b, a, d, c]   # le facce verticali da tutti e due i lati (lo stile B2 taglia il retro)
+	for v: Vector3 in ord:
+		st.set_uv(Vector2(v.x + v.z, v.y) / metri if vert else Vector2(v.x, v.z) / metri)
+		st.add_vertex(v)
+
+
+## 9/12/2026: `posto_ok`, se c'e', dice se una casa (centro x,z e mezza diagonale) ci sta (Italian Lakes: non sulle stradine).
+func _paese(da0: float, a0: float, tipi: Array, lati: Array, file: int, stacco: float, varco: Vector2, vista := 320.0, posto_ok := Callable()) -> int:
+	var body := StaticBody3D.new()
+	add_child(body)
+	var zoccolo := CarModel.mat(Color(0.72, 0.68, 0.62), Color.BLACK, 0.0, 0.0, 0.9)
+	var n := pts.size()
+	var messe := 0
+	for side: float in lati:
+		var fondo := stacco
+		for fila in file:
+			var f := da0
+			var piu_fondo := 0.0
+			while f < a0:
+				var k := _k(start_i + int(f * n))
+				var mod := EdificiNostri.scegli(_rng, tipi)
+				if mod.is_empty():
+					return messe
+				var w: float = mod.misure.x
+				var dpt: float = mod.misure.z
+				var hgt: float = mod.misure.y
+				var off := rail_offset + fondo + dpt / 2.0
+				var p := pts[k] + _right(k) * side * off
+				var basis := Basis.looking_at(-_right(k) * side, Vector3.UP)  # facciata verso la strada
+				var ok := _road_dist_at(p.x, p.z) > off - 3.0
+				var lo := INF
+				var hi := -INF
+				for c in [Vector2(-w, -dpt), Vector2(w, -dpt), Vector2(-w, dpt), Vector2(w, dpt)]:
+					var q := p + basis * Vector3(c.x / 2.0, 0, c.y / 2.0)
+					if _road_dist_at(q.x, q.z) < rail_offset + 2.0: ok = false   # un'altra strada li' vicino
+					var g := ground_height(q.x, q.z)
+					lo = minf(lo, g); hi = maxf(hi, g)
+				if ok and posto_ok.is_valid() and not posto_ok.call(p.x, p.z, Vector2(w, dpt).length() / 2.0): ok = false
+				if ok and hi - lo < 4.0:
+					var house := Node3D.new()
+					add_child(house)
+					house.transform = Transform3D(basis, Vector3(p.x, lo, p.z))
+					var base := hi - lo
+					if base > 0.15: CarModel.box(house, Vector3(w, base + 0.3, dpt), Vector3(0, (base + 0.3) / 2.0, 0), zoccolo)
+					var casa: Node3D = mod.nodo; casa.position = Vector3(0, base, 0); house.add_child(casa)
+					var shape := BoxShape3D.new()
+					shape.size = Vector3(w, hgt + base, dpt)
+					var col := CollisionShape3D.new()
+					col.shape = shape
+					col.transform = Transform3D(basis, Vector3(p.x, lo + (hgt + base) / 2.0, p.z))
+					body.add_child(col)
+					for g in house.find_children("*", "GeometryInstance3D", true, false):
+						(g as GeometryInstance3D).visibility_range_end = vista if fila == 0 else vista * 0.55   # la fila dietro si vede solo da vicino (FPS)
+					messe += 1
+					piu_fondo = maxf(piu_fondo, dpt)
+				else:
+					(mod.nodo as Node).free()
+				f += (w + _rng.randf_range(varco.x, varco.y)) / (n * SAMPLE_STEP)
+			fondo += maxf(piu_fondo, 8.0) + _rng.randf_range(2.0, 5.0)
+	return messe

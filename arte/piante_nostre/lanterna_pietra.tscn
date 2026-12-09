@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/lanterna_pietra_mesh.res" id="1_dej8h"]
+
+[node name="Lanterna Pietra" type="MeshInstance3D" unique_id=546282906]
+mesh = ExtResource("1_dej8h")

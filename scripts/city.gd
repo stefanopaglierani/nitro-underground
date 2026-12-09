@@ -272,26 +272,6 @@ func escape_start() -> Array:
 	return [node_pos(Vector2i(3, 3)) + Vector3(0, 0, -20), Vector3(0, 0, -1)]
 
 
-func police_spawn(player_pos: Vector3, player_fwd: Vector3, behind: bool, min_d: float, max_d: float, rng: RandomNumberGenerator) -> Array:
-	var best := Vector2i(-1, -1)
-	var best_score := -INF
-	for i in BLOCKS + 1:
-		for j in BLOCKS + 1:
-			var n := Vector2i(i, j)
-			var to := node_pos(n) - player_pos
-			var d := to.length()
-			if d < min_d or d > max_d:
-				continue
-			var score := -to.normalized().dot(player_fwd) if behind else rng.randf()
-			if score > best_score:
-				best_score = score
-				best = n
-	if best.x < 0:
-		best = snap(player_pos + Vector3(90, 0, 0))
-	var spawn := node_pos(best)
-	return [spawn, player_pos - spawn]
-
-
 func autopilot_goal(_pos: Vector3, goal: Vector3) -> Vector3:
 	return node_pos(Vector2i(6, 6)) if goal.x < 1.0 else node_pos(Vector2i(0, 0))
 

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/cartello_autobahn_mesh.res" id="1_ro2r4"]
+
+[node name="Cartello Autobahn" type="MeshInstance3D" unique_id=1090737471]
+mesh = ExtResource("1_ro2r4")

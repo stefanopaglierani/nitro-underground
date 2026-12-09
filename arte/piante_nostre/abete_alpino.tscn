@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/abete_alpino_mesh.res" id="1_620q4"]
+
+[node name="Abete Alpino" type="MeshInstance3D" unique_id=77288205]
+mesh = ExtResource("1_620q4")

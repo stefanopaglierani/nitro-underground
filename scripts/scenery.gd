@@ -13,12 +13,23 @@ static var _parts := {}
 static var _bounds := {}
 
 
+## Tropical Race (4/12/2026, Stefano: "utilizziamo tutto quello che abbiamo salvato"): le piante dei circuiti
+## diventano le NOSTRE (arte/piante_nostre, fatte da zero, stile B2) al posto dei modelli scaricati.
+const ALIAS := {"coast_coconut_palm": "res://arte/piante_nostre/palma.tscn", "coast_arabic_palm": "res://arte/piante_nostre/palma.tscn",
+	"pine": "res://arte/piante_nostre/pino.tscn", "spruce": "res://arte/piante_nostre/pino.tscn",
+	"scots_pine": "res://arte/piante_nostre/pino.tscn", "pine_scan": "res://arte/piante_nostre/albero.tscn"}
+
 static func exists(name: String) -> bool:
 	return ResourceLoader.exists(_path(name))
 
 
 ## assets/scenery/<name>/scene.gltf (older models) or assets/scenery/<name>.glb.
 static func _path(name: String) -> String:
+	if ALIAS.has(name): return ALIAS[name]
+	var k := name.trim_prefix("env/")
+	if k.begins_with("nostro_"):   # piante nostre o case della libreria modulare (roadside.gd, _nostri)
+		var pianta := "res://arte/piante_nostre/%s.tscn" % k.trim_prefix("nostro_")
+		return pianta if ResourceLoader.exists(pianta) else "res://assets/edifici_nostri/%s.glb" % k.trim_prefix("nostro_")
 	var glb := "res://assets/scenery/%s.glb" % name
 	return glb if ResourceLoader.exists(glb) else DIR % name
 
@@ -140,9 +151,12 @@ static func _load(name: String) -> void:
 	if exists(name):
 		var scene := (load(_path(name)) as PackedScene).instantiate() as Node3D
 		var first := true
-		for mi in scene.find_children("*", "MeshInstance3D", true, false):
+		var mis: Array = scene.find_children("*", "MeshInstance3D", true, false)
+		if scene is MeshInstance3D: mis.push_front(scene)   # le piante nostre: la scena e' la mesh stessa
+		for mi in mis:
 			var xf := (mi as Node3D).transform
-			var n := mi.get_parent() as Node3D
+			var n := (mi.get_parent() as Node3D) if mi != scene else scene
+			if mi == scene: xf = Transform3D.IDENTITY
 			while n != scene:
 				xf = n.transform * xf
 				n = n.get_parent() as Node3D
@@ -167,6 +181,10 @@ static var _pieces := {}
 ## "box": AABB} standing on y = 0, centred on x and z, in metres as in the file. Sorted left to
 ## right as laid out in the file.
 static func pieces(name: String) -> Array:
+	if not _pieces.has(name) and name.trim_prefix("env/").begins_with("nostro_"):
+		# i nostri edifici (libreria modulare): un solo pezzo, il modello intero
+		_load(name)
+		_pieces[name] = [{"box": _bounds[name], "parts": _parts[name]}]
 	if not _pieces.has(name):
 		_pieces[name] = pieces_of((load(_path(name)) as PackedScene).instantiate()) if exists(name) else []
 	return _pieces[name]
@@ -280,7 +298,7 @@ static func dress_road(t: Mountain, houses: bool) -> void:
 			# Only on straights: the bends already have their chevrons.
 			if t.limits[k] > 26.0:
 				var side := 1.0 if rng.randf() < 0.7 else -1.0
-				var base := t.pts[k] + t._right(k) * side * (Mountain.ROAD_HALF + 1.6)
+				var base := t.pts[k] + t._right(k) * side * (t.road_half + 1.6)
 				var face := -t.tangents[k] * side  # towards the oncoming traffic on that side
 				_sign(t, base, face, SIGN_PLATES[rng.randi() % SIGN_PLATES.size()])
 				placed += 170
@@ -293,13 +311,13 @@ static func dress_road(t: Mountain, houses: bool) -> void:
 		for i in range(14, 60, 4):
 			var k := (t.start_i + i + n) % n
 			for side: float in [-1.0, 1.0]:
-				var p := t.pts[k] + t._right(k) * side * (Mountain.ROAD_HALF + 0.8)
+				var p := t.pts[k] + t._right(k) * side * (t.road_half + 0.8)
 				_loose(t, [CONE], 0.75, p, t.tangents[k], 4.0, Vector3(0.45, 0.75, 0.45))
 		# Road works on the right verge halfway round, with cones closing the edge of the lane.
 		var w := (t.start_i + n / 2) % n
 		for j in 5:
 			var k := (w + j * 2) % n
-			var p := t.pts[k] + t._right(k) * (Mountain.ROAD_HALF + 1.3)
+			var p := t.pts[k] + t._right(k) * (t.road_half + 1.3)
 			if j == 0 or j == 4:
 				_loose(t, [SAWHORSE], 1.0, p, t._right(k), 12.0, Vector3(1.2, 1.0, 0.4))
 			elif j == 2:
@@ -308,7 +326,7 @@ static func dress_road(t: Mountain, houses: bool) -> void:
 				_loose(t, [BARRELS[rng.randi() % 2]], 1.05, p, t.tangents[k], 15.0, Vector3(0.6, 1.05, 0.6))
 		for j in range(-6, 12, 2):
 			var k := (w + j + n) % n
-			var p := t.pts[k] + t._right(k) * (Mountain.ROAD_HALF - 0.4)
+			var p := t.pts[k] + t._right(k) * (t.road_half - 0.4)
 			_loose(t, [CONE], 0.75, p, t.tangents[k], 4.0, Vector3(0.45, 0.75, 0.45))
 
 

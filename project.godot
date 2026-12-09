@@ -4,7 +4,9 @@ config_version=5
 
 [application]
 
-config/name="Nitro Underground"
+config/name="Nitro-Races"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="TropicalRace"
 config/description="Prototipo di gioco di corse clandestine"
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
@@ -29,5 +31,7 @@ common/physics_ticks_per_second=60
 
 [rendering]
 
-renderer/rendering_method="mobile"
-anti_aliasing/quality/msaa_3d=1
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=0
+anti_aliasing/quality/screen_space_aa=1

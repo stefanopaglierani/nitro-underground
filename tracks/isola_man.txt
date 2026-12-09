@@ -1,0 +1,56 @@
+# ISLE OF MAN - CIRCUITO (Stefano 6/12/2026: "Isola di Man / Irlanda a circuito"). Circa 3,9 km, ispirato al
+# Mountain Course del Tourist Trophy: strada stretta di campagna tra muretti a secco e siepi, Bray Hill in discesa,
+# curve lente ai ponti, il rettilineo di Sulby, il tornante di Ramsey vicino al mare e la salita della Mountain.
+# I nomi nei commenti sono solo promemoria: le curve sono nostre, non una copia del tracciato vero.
+PARTENZA
+DRITTO 150            # Glencrutchery Road, il rettilineo del via
+DISCESA 7
+DESTRA 70 71          # Bray Hill
+DRITTO 100
+SINISTRA 25 104
+DRITTO 80
+PIANO
+DESTRA 45 19          # Quarter Bridge, curva lenta
+DRITTO 80
+ESSE SINISTRA 30 58   # Braddan Bridge
+DRITTO 160
+SINISTRA 30 143
+DRITTO 140            # Crosby
+DESTRA 30 169
+DRITTO 150
+GOMITO DESTRA 25      # Ballacraine
+DRITTO 90
+ESSE SINISTRA 35 58   # Glen Helen
+DRITTO 110
+SINISTRA 40 78
+DRITTO 80
+DESTRA 40 117
+DRITTO 250            # Sulby Straight
+DESTRA 60 45
+DRITTO 80
+DESTRA 30 65
+DRITTO 100
+SALITA 3              # The Mountain
+TORNANTE SINISTRA 26  # Ramsey Hairpin
+DRITTO 80
+TORNANTE DESTRA 26
+DRITTO 440
+SINISTRA 20 130
+DRITTO 150
+DESTRA 20 130
+DRITTO 150
+PIANO
+DESTRA 70 58
+DRITTO 40
+ESSE DESTRA 30 71
+DRITTO 50
+DESTRA 20 91          # Bungalow
+DRITTO 50
+DISCESA 4
+SINISTRA 30 91
+DRITTO 40
+DESTRA 30 39          # Creg-ny-Baa
+DRITTO 50
+PIANO
+ESSE SINISTRA 40 32   # Governor's Bridge
+DRITTO 50

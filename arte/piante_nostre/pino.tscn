@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/pino_mesh.res" id="1_3dteq"]
+
+[node name="Pino" type="MeshInstance3D" unique_id=610371204]
+mesh = ExtResource("1_3dteq")

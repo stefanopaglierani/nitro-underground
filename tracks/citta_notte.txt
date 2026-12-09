@@ -1,24 +1,24 @@
-# DOWNTOWN DI NOTTE - mappa del circuito "Città di notte"
-# Strade a griglia: curve a gomito tra i palazzi, viali lunghi e una chicane.
+# DOWNTOWN DI NOTTE - mappa del circuito "Citta' notte"
+# 4/12/2026: stesse curve di prima ma tutte larghe (gli incroci a gomito diventano curvoni)
 PARTENZA
-DRITTO 400            # viale principale
-GOMITO DESTRA
+DRITTO 400
+DESTRA 90 50
 DRITTO 180
-GOMITO SINISTRA
+SINISTRA 90 50
 DRITTO 120
-GOMITO DESTRA
+DESTRA 90 50
 DRITTO 200
-DESTRA 90 30
+DESTRA 90 60
 DRITTO 160
-CHICANE DESTRA
+ESSE DESTRA 20 160    # era una chicane
 DRITTO 160
-GOMITO DESTRA
+DESTRA 90 50
 DRITTO 120
-GOMITO SINISTRA
+SINISTRA 90 50
 DRITTO 200
-DESTRA 45 40
+DESTRA 45 90
 DRITTO 80
-DESTRA 45 40
+DESTRA 45 90
 DRITTO 180
-GOMITO DESTRA
+DESTRA 90 50
 DRITTO 40

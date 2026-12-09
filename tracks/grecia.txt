@@ -1,0 +1,38 @@
+# GREECE - CIRCUITO (Stefano 6/12/2026: "Grecia e Partenone a circuito"). Circa 3,6 km intorno a una collina
+# con il Partenone in cima (l'Acropoli e' nel mezzo del giro): un viale in citta', salite fra le case bianche,
+# un tratto lungo il mare, curve lente fra le case neoclassiche. Curve nostre, disegnate a mano.
+PARTENZA
+DRITTO 200            # il viale del via, in citta'
+DESTRA 20 200
+DRITTO 220
+SALITA 4
+DESTRA 90 45          # si sale fra le case bianche
+DRITTO 160
+SINISTRA 40 70
+DRITTO 120
+DESTRA 60 50
+PIANO
+DRITTO 180            # la strada lungo il mare (il mare e' a sud)
+ESSE DESTRA 25 80
+DRITTO 140
+DESTRA 70 40
+DRITTO 220
+SINISTRA 30 90
+DISCESA 4
+DRITTO 160
+DESTRA 60 60
+DRITTO 140
+GOMITO SINISTRA 22
+DRITTO 100
+DESTRA 90 45
+PIANO
+DRITTO 200
+DESTRA 30 120
+DRITTO 100
+DRITTO 90
+DESTRA 50 70           # Plaka
+DRITTO 60
+SINISTRA 20 100
+DRITTO 120
+DESTRA 70 60
+DRITTO 560

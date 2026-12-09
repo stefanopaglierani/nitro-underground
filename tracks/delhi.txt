@@ -1,0 +1,30 @@
+# NEW DELHI (Stefano 4/12/2026: "si parte da una citta' fitta, fatiscente, stretta, piena di traffico,
+# si sale in montagna e poi si ridiscende in citta'")
+PARTENZA
+DRITTO 250            # citta'
+DESTRA 90 50
+DRITTO 200
+SINISTRA 90 50
+DRITTO 200
+DESTRA 90 50
+DRITTO 150
+SALITA 4              # fuori citta', si sale
+DRITTO 200
+SINISTRA 60 90
+DESTRA 120 70
+DRITTO 200
+SINISTRA 45 100
+DESTRA 45 100
+PIANO
+DRITTO 200            # in cima
+DISCESA 4
+DESTRA 90 80
+DRITTO 250
+SINISTRA 60 90
+DESTRA 60 90
+DRITTO 200
+PIANO
+DESTRA 90 50          # di nuovo in citta'
+DRITTO 200
+DESTRA 30 100
+DRITTO 100

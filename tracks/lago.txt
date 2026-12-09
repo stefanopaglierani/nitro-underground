@@ -1,0 +1,25 @@
+# LAGHI DEL NORD ITALIA (Stefano 4/12/2026: "un giro attorno al lago con i paesini tipici del nord Italia")
+# Senso orario: il lago e' dentro il giro, a destra. Due paesi sulla riva, colline attorno.
+PARTENZA
+DRITTO 300            # lungolago del primo paese
+DESTRA 45 150
+DRITTO 200
+ESSE SINISTRA 20 160
+DESTRA 45 120
+DRITTO 250
+DESTRA 90 80
+DRITTO 300
+SALITA 3              # sulla collina sopra il lago
+DESTRA 30 200
+DRITTO 200
+DISCESA 3
+DRITTO 200
+PIANO
+DESTRA 60 100
+DRITTO 300            # lungolago del secondo paese
+ESSE DESTRA 20 160
+DESTRA 90 90
+DRITTO 250
+SINISTRA 30 150
+DESTRA 30 150
+DRITTO 150

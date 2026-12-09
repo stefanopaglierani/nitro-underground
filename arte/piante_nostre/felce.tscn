@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/felce_mesh.res" id="1_7od03"]
+
+[node name="Felce" type="MeshInstance3D" unique_id=410515127]
+mesh = ExtResource("1_7od03")

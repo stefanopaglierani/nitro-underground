@@ -1,0 +1,31 @@
+# TOKYO - CIRCUITO (Stefano 6/12/2026: "Tokyo e Giappone antico a circuito"). Circa 3,2 km: un viale fra le
+# palazzine di Tokyo, curve a gomito fra le machiya, la salita a tornanti verso la collina della pagoda, la strada
+# lungo la baia (il mare e' a sud) e un lungo rettilineo fra i ciliegi in fiore. Curve nostre, disegnate a mano.
+PARTENZA
+DRITTO 260            # il viale del via fra le palazzine
+DESTRA 90 40
+DRITTO 180
+SINISTRA 90 35
+DRITTO 140
+DESTRA 90 40
+SALITA 5
+DRITTO 160            # si sale verso il tempio
+TORNANTE SINISTRA 24
+DRITTO 140
+TORNANTE DESTRA 24
+PIANO
+DRITTO 200
+DESTRA 45 80
+DISCESA 5
+DRITTO 180
+DESTRA 45 80
+PIANO
+DRITTO 300            # la strada lungo la baia
+ESSE SINISTRA 30 70
+DRITTO 160
+DESTRA 90 45
+DISCESA 2
+DRITTO 640           # il lungo rettilineo verso nord, fra i ciliegi
+PIANO
+DESTRA 90 50
+DRITTO 120

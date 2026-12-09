@@ -12,6 +12,28 @@ const BIN := 10.0  # shore line: one point every BIN metres along x
 var _shore := PackedFloat32Array()  # z of the shore for each x bin (sea towards +z)
 var _shore_x0 := 0.0
 var _cape := Vector2.ZERO  # headland with the lighthouse
+var palme := true  # 6/12: l'Isola di Man non ha palme
+
+## 8/12 (Stefano, mappa segnata di Puerto Rico). Tutto in metri del mondo (x, z), letto dai suoi segni:
+## ROSSO = i confini dei 4 paesini dove raccogliere le case; VERDE = due colline esagerate da lisciare;
+## ARGILLA = l'isolotto del faro (forma meno tonda) e due isolotti nuovi.
+const TIPI_CASE := ["casa_pescatori", "bungalow", "casa", "negozio", "ristorante_hotel"]
+const PAESI_COSTA := [
+	[Vector2(-136, -182), Vector2(-15, -151), Vector2(97, -126), Vector2(103, -70), Vector2(78, -46), Vector2(-40, -42), Vector2(-77, -58), Vector2(-121, -133)],
+	[Vector2(371, -8), Vector2(408, -18), Vector2(445, 7), Vector2(445, 135), Vector2(414, 163), Vector2(371, 157), Vector2(366, 42)],
+	[Vector2(-186, 197), Vector2(-164, 163), Vector2(-65, 135), Vector2(69, 135), Vector2(63, 191), Vector2(-77, 198)],
+	[Vector2(-450, -52), Vector2(-431, -75), Vector2(-407, -52), Vector2(-388, 10), Vector2(-366, 85), Vector2(-372, 113), Vector2(-397, 104), Vector2(-425, 35)],
+]
+const COLLINE_COSTA := [[Vector2(-357, -83), Vector2(70, 70)], [Vector2(116, -67), Vector2(93, 47)]]   # centro, semiassi
+## Isolotti a lobi [spostamento dal centro, raggio, altezza]: il primo e' quello del faro (centro = _cape).
+const LOBI_FARO := [[Vector2(0, 0), 42.0, 9.0], [Vector2(40, -10), 30.0, 6.0], [Vector2(-34, 16), 25.0, 5.0], [Vector2(14, 36), 21.0, 4.0], [Vector2(-58, 34), 15.0, 3.0]]
+const ISOLOTTI_COSTA := [
+	[Vector2(-484, 195), 34.0, 7.5], [Vector2(-470, 236), 40.0, 9.0], [Vector2(-500, 264), 27.0, 5.0], [Vector2(-452, 270), 17.0, 3.5],
+	[Vector2(188, 322), 27.0, 5.0], [Vector2(243, 316), 31.0, 8.0], [Vector2(296, 311), 27.0, 6.0], [Vector2(270, 330), 19.0, 4.0], [Vector2(330, 318), 14.0, 3.0],
+]
+var paesini := []    # [confine, scatola allargata, quota, piano delle vie]
+var colline := []
+var lobi := []       # [centro, raggio, altezza]
 
 
 func _init() -> void:
@@ -26,18 +48,19 @@ func _init() -> void:
 
 func build_steps() -> Array:
 	return [
-		["Tracciato", _make_road_line],
-		["Costa e colline", _build_terrain],
-		["Mare", _build_sea],
-		["Asfalto", _build_road],
-		["Palme e pini", _build_trees],
-		["Case e faro", _build_village],
-		["Erba", _build_grass],
-		["Scogli e cartelli", _build_rocks],
+		["Track", _make_road_line],
+		["Coast and hills", _build_terrain],
+		["Sea", _build_sea],
+		["Asphalt", _build_road],
+		["Guardrail", _build_rails],  # 4/12 (Stefano): guardrail di nuovo, a pezzi da 4 m che si staccano negli urti forti
+		["Palms and pines", _build_trees],
+		["Houses and lighthouse", _build_village],
+		["Grass", _build_grass],
+		["Rocks and signs", _build_rocks],
 		["Coni e segnali", func(): Scenery.dress_road(self, false)],
 		["Ambiente", func(): Roadside.dress(self, "coast")],
-		["Rampe", _build_ramps],
-		["Traiettoria", _build_racing_line],
+		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
+		["Racing line", _build_racing_line],
 	]
 
 
@@ -99,6 +122,58 @@ func _make_road_line() -> void:
 		if pts[k].z > pts[best].z:
 			best = k
 	_cape = Vector2(pts[best].x + 40.0, pts[best].z + SHORE_GAP + 70.0)
+	if layout_id == "costa":
+		_prepara_costa()
+
+
+## Solo Puerto Rico: i paesini, le colline da lisciare e gli isolotti della mappa segnata da Stefano.
+func _prepara_costa() -> void:
+	colline = COLLINE_COSTA
+	for l in LOBI_FARO:
+		lobi.append([_cape + (l[0] as Vector2), l[1], l[2]])
+	lobi.append_array(ISOLOTTI_COSTA)
+	for c in PAESI_COSTA:
+		var pol := PackedVector2Array(c)
+		var piano := Paesino.piano(self, pol)
+		# la quota del paese: quella del circuito dove arrivano gli accessi (o del punto piu' vicino)
+		var quota := 0.0
+		if (piano.accessi as Array).is_empty():
+			var bd := INF
+			for k in pts.size():
+				var d := Vector2(pts[k].x, pts[k].z).distance_to(piano.centro)
+				if d < bd: bd = d; quota = pts[k].y
+		else:
+			for a in piano.accessi:
+				quota += pts[int(a[0])].y / (piano.accessi as Array).size()
+		quota = maxf(quota - 0.1, SEA + 4.0)
+		paesini.append([pol, Paesino.scatola(pol).grow(48.0), quota, piano])
+		print("[coast] paesino: quota %.1f, vie %d, accessi %d" % [quota, (piano.strade as Array).size(), (piano.accessi as Array).size()])
+
+
+## Dentro un paesino (o su una sua via, accessi compresi)?
+func _nel_paese(x: float, z: float, largo := 6.0) -> bool:
+	var p := Vector2(x, z)
+	for pa in paesini:
+		if not (pa[1] as Rect2).has_point(p): continue
+		if Paesino.dist_bordo(pa[0], p) > -largo or Paesino.dist_vie(pa[3], p) < largo:
+			return true
+	return false
+
+
+func _rail_skip(k: int, side: float) -> bool:
+	for pa in paesini:
+		if Paesino.varco(pa[3], k, side, pts.size()):
+			return true
+	return super(k, side)
+
+
+## Le case del kit non stanno piu' sparse lungo il giro: a Puerto Rico vivono nei paesini.
+func _zona_ok(model: String, _k: int) -> bool:
+	return paesini.is_empty() or not ("casa" in model or "bungalow" in model or "house" in model)
+
+
+func _kit_ok(x: float, z: float) -> bool:
+	return not _nel_paese(x, z)
 
 
 func _shore_z(x: float) -> float:
@@ -109,17 +184,32 @@ func _shore_z(x: float) -> float:
 
 func _natural(x: float, z: float) -> float:
 	var s := z - _shore_z(x)  # metres past the waterline (negative: inland)
-	var inland := maxf(14.0 + _noise.get_noise_2d(x, z) * 34.0, 5.0) + maxf(0.0, -s - 260.0) * 0.35
+	var p := Vector2(x, z)
+	var rumore := _noise.get_noise_2d(x, z) * 34.0
+	for c in colline:   # 8/12: le colline segnate in verde tengono un terzo del loro rilievo
+		rumore *= lerpf(0.3, 1.0, smoothstep(0.9, 1.8, ((p - (c[0] as Vector2)) / (c[1] as Vector2)).length()))
+	var inland := maxf(14.0 + rumore, 5.0) + maxf(0.0, -s - 260.0) * 0.35
+	for pa in paesini:  # 8/12: i paesini stanno su un ripiano quasi piatto alla quota del circuito
+		if (pa[1] as Rect2).has_point(p):
+			inland = lerpf(inland, float(pa[2]) + _noise.get_noise_2d(x * 3.0, z * 3.0) * 1.2, Paesino.peso(pa[0], p, 42.0))
 	var h := lerpf(inland, SEA - 3.0 - s * 0.06, smoothstep(-45.0, 25.0, s))
-	# The headland: a rocky hump rising out of the water.
-	var dc := Vector2(x, z).distance_to(_cape)
-	h = maxf(h, SEA + 9.0 - dc * dc * 0.0045 + _noise.get_noise_2d(x * 4.0, z * 4.0) * 2.0)
+	if lobi.is_empty():
+		# The headland: a rocky hump rising out of the water.
+		var dc := p.distance_to(_cape)
+		return maxf(h, SEA + 9.0 - dc * dc * 0.0045 + _noise.get_noise_2d(x * 4.0, z * 4.0) * 2.0)
+	# 8/12 (Stefano: "l'isolotto e' solo tondo, diamogli forme piu' astratte"): piu' gobbe fuse insieme, col bordo
+	# deformato dal rumore (insenature e punte), al posto dell'unica gobba tonda.
+	var storto := 1.0 + 0.38 * _noise.get_noise_2d(x * 5.0 + 500.0, z * 5.0)
+	for l in lobi:
+		var q := p.distance_to(l[0]) * storto / float(l[1])
+		if q < 1.6:
+			h = maxf(h, SEA + float(l[2]) * (1.0 - q * q) + _noise.get_noise_2d(x * 4.0, z * 4.0) * 1.5)
 	return h
 
 
 func _terrain_material() -> Material:
 	var mat := super()
-	mat.set_shader_parameter("sand_albedo", _tex("aerial_beach_01", "diff"))
+	mat.set_shader_parameter("sand_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))
 	mat.set_shader_parameter("sand_top", SEA + 2.2)
 	mat.set_shader_parameter("sea_level", SEA)
 	mat.set_shader_parameter("grass_tint", Vector3(0.8, 0.92, 0.55))
@@ -143,12 +233,13 @@ func _build_sea() -> void:
 
 ## Pines and birches only up in the hills; the shore gets palms.
 func _plant_ok(x: float, z: float, h: float) -> bool:
-	return h > SEA + 2.5 and (h > SEA + 10.0 or _rng.randf() < 0.15) and z < _shore_z(x) - 5.0
+	return h > SEA + 2.5 and (h > SEA + 10.0 or _rng.randf() < 0.15) and z < _shore_z(x) - 5.0 and not _nel_paese(x, z)
 
 
 func _build_trees() -> void:
 	super()
-	_build_palms()
+	if palme:
+		_build_palms()
 
 
 ## Palm: a curved trunk and a crown of drooping fronds, all procedural and low-poly.
@@ -237,14 +328,14 @@ func _build_palms() -> void:
 			continue
 		var r := _right(k)
 		var side := 1.0 if r.z > 0.0 else -1.0  # towards the sea
-		var q := p + r * side * (RAIL_OFFSET + _rng.randf_range(2.5, 5.0)) + tangents[k] * _rng.randf_range(-3.0, 3.0)
+		var q := p + r * side * (rail_offset + _rng.randf_range(2.5, 5.0)) + tangents[k] * _rng.randf_range(-3.0, 3.0)
 		var h := ground_height(q.x, q.z)
-		if h < SEA + 0.3:
+		if h < SEA + 0.3 or _nel_paese(q.x, q.z):
 			continue
 		xfs.append(_palm_xf(Vector3(q.x, h - 0.1, q.z)))
 		trunks.append(Vector3(q.x, h, q.z))
 	# Clumps on the beaches and the low ground behind them.
-	var size := (_gw - 1) * CELL
+	var size := (_gw - 1) * cella
 	for i in 5000:
 		var x := _min.x + _rng.randf() * size
 		var z := _min.y + _rng.randf() * size
@@ -252,9 +343,9 @@ func _build_palms() -> void:
 		if h < SEA + 0.6 or h > SEA + 14.0:
 			continue
 		var d := _road_dist_at(x, z)
-		if d < RAIL_OFFSET + 5.0 or d > 260.0:
+		if d < rail_offset + 5.0 or d > 260.0:
 			continue
-		if _noise.get_noise_2d(x * 2.0, z * 2.0 + 300.0) < 0.0:
+		if _noise.get_noise_2d(x * 2.0, z * 2.0 + 300.0) < 0.0 or _nel_paese(x, z):
 			continue
 		xfs.append(_palm_xf(Vector3(x, h - 0.1, z)))
 		if d < 40.0:
@@ -297,6 +388,15 @@ func _palm_xf(at: Vector3) -> Transform3D:
 # ---------- Houses and lighthouse ----------
 
 func _build_village() -> void:
+	if not paesini.is_empty():
+		# 8/12: niente piu' case sparse, le case stanno nei paesini (vie, accessi, giardini: vedi Paesino)
+		var case := 0
+		for pa in paesini:
+			case += Paesino.costruisci(self, pa[3], pa[0], TIPI_CASE, _rng)
+		print("[coast] case nei paesini: ", case)
+		_build_lighthouse()
+		_build_isolotti()
+		return
 	var walls := [
 		CarModel.mat(Color(0.96, 0.94, 0.9), Color.BLACK, 0.0, 0.0, 0.9),
 		CarModel.mat(Color(0.98, 0.86, 0.62), Color.BLACK, 0.0, 0.0, 0.9),
@@ -313,15 +413,21 @@ func _build_village() -> void:
 		tries += 1
 		var k := _rng.randi_range(0, pts.size() - 1)
 		var side := 1.0 if _rng.randf() < 0.5 else -1.0
-		var off := RAIL_OFFSET + _rng.randf_range(12.0, 70.0)
+		var off := rail_offset + _rng.randf_range(12.0, 70.0)
 		var p := pts[k] + _right(k) * side * off
 		var h := ground_height(p.x, p.z)
-		if h < SEA + 3.0 or _road_dist_at(p.x, p.z) < RAIL_OFFSET + 9.0:
+		if h < SEA + 3.0 or _road_dist_at(p.x, p.z) < rail_offset + 9.0:
 			continue
-		var w := _rng.randf_range(7.0, 11.0)
-		var dpt := _rng.randf_range(6.0, 9.0)
-		var floors := _rng.randi_range(1, 3)
-		var hgt := floors * 3.2
+		# Tropical Race (4/12): le case sono le NOSTRE (libreria modulare), non piu' scatole colorate
+		var mod := EdificiNostri.scegli(_rng, ["casa_pescatori", "bungalow", "casa", "negozio", "ristorante_hotel"])
+		if mod.is_empty(): break
+		var w: float = mod.misure.x
+		var dpt: float = mod.misure.z
+		var hgt: float = mod.misure.y
+		# Tropical Race (4/12): tutta la casa (non solo il centro) deve stare lontana dalla strada
+		if _road_dist_at(p.x, p.z) < rail_offset + 4.0 + Vector2(w, dpt).length() / 2.0:
+			(mod.nodo as Node).free()
+			continue
 		var corners := [Vector2(-w, -dpt), Vector2(w, -dpt), Vector2(-w, dpt), Vector2(w, dpt)]
 		var lo := INF
 		var hi := -INF
@@ -337,18 +443,8 @@ func _build_village() -> void:
 		add_child(house)
 		house.transform = Transform3D(basis, Vector3(p.x, lo, p.z))
 		var base := hi - lo
-		CarModel.box(house, Vector3(w, hgt + base, dpt), Vector3(0, (hgt + base) / 2.0, 0), walls[_rng.randi() % walls.size()])
-		var prism := PrismMesh.new()
-		prism.size = Vector3(w + 0.8, 2.2, dpt + 0.8)
-		var rmi := MeshInstance3D.new()
-		rmi.mesh = prism
-		rmi.material_override = roof
-		rmi.position = Vector3(0, hgt + base + 1.1, 0)
-		house.add_child(rmi)
-		# Windows with green shutters on the front.
-		for f in floors:
-			for wx in [-w * 0.28, w * 0.28]:
-				CarModel.box(house, Vector3(1.4, 1.5, 0.12), Vector3(wx, base + f * 3.2 + 1.7, -dpt / 2.0 - 0.05), shutters)
+		if base > 0.15: CarModel.box(house, Vector3(w, base + 0.3, dpt), Vector3(0, (base + 0.3) / 2.0, 0), walls[0])   # zoccolo sul pendio
+		var casa: Node3D = mod.nodo; casa.position = Vector3(0, base, 0); house.add_child(casa)
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(w, hgt + base, dpt)
 		var col := CollisionShape3D.new()
@@ -356,7 +452,7 @@ func _build_village() -> void:
 		col.transform = Transform3D(basis, Vector3(p.x, lo + (hgt + base) / 2.0, p.z))
 		body.add_child(col)
 		for g in house.find_children("*", "GeometryInstance3D", true, false):
-			(g as GeometryInstance3D).visibility_range_end = 700.0
+			(g as GeometryInstance3D).visibility_range_end = 320.0   # 4/12 (FPS): era 700
 		placed += 1
 	_build_lighthouse()
 
@@ -414,10 +510,31 @@ func _build_lighthouse() -> void:
 	lh.add_child(cmi)
 
 
+## Palme e scogli sugli isolotti (quello del faro e i due nuovi).
+func _build_isolotti() -> void:
+	var palme_qui := []
+	var scogli := []
+	for l in lobi:
+		var c: Vector2 = l[0]
+		for i in int(float(l[1]) * 0.5):
+			var q := c + Vector2.from_angle(_rng.randf() * TAU) * float(l[1]) * sqrt(_rng.randf())
+			var h := ground_height(q.x, q.y)
+			if h < SEA + 0.8 or q.distance_to(_cape) < 13.0:
+				continue
+			if _rng.randf() < 0.6:
+				palme_qui.append(_palm_xf(Vector3(q.x, h - 0.1, q.y)))
+			else:
+				var sc := _rng.randf_range(0.7, 1.8)
+				scogli.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * sc), Vector3(q.x, h - 0.2, q.y)))
+	if Scenery.exists("coast_coconut_palm"):
+		Scenery.scatter(self, "coast_coconut_palm", 10.5, palme_qui, 650.0)
+	Paesino._semina(self, "nostro_roccia", 1.6, scogli, 500.0)
+
+
 ## Life on the beaches: rowing boats pulled up on the sand, umbrellas, and a wooden pier out
 ## into the sea near the most seaward stretch of road.
 func _build_beach() -> void:
-	var size := (_gw - 1) * CELL
+	var size := (_gw - 1) * cella
 	var boats := []
 	var umbrellas := []
 	for i in 4000:
@@ -427,7 +544,7 @@ func _build_beach() -> void:
 		if h < SEA + 0.2 or h > SEA + 1.6:
 			continue
 		var d := _road_dist_at(x, z)
-		if d < RAIL_OFFSET + 4.0 or d > 220.0:
+		if d < rail_offset + 4.0 or d > 220.0:
 			continue
 		var xf := Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), Vector3(x, h - 0.05, z))
 		if _rng.randf() < 0.25:

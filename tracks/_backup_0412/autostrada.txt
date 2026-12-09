@@ -1,0 +1,24 @@
+# INTERSTATE - autostrada americana (Stefano 4/12/2026: "tipo New York - Chicago, gara lunghissima,
+# poche curve molto ampie, gara di massima velocita'"). Doppia carreggiata: la seconda corre a sinistra.
+PARTENZA
+DRITTO 1300           # rettilineo dell'Interstate
+ESSE DESTRA 10 900
+DRITTO 300
+DESTRA 60 600
+DRITTO 600
+SALITA 2
+DESTRA 60 650
+DRITTO 300
+PIANO
+DESTRA 60 600
+DRITTO 1100
+ESSE SINISTRA 12 800
+DRITTO 200
+DESTRA 60 600
+DISCESA 2
+DRITTO 500
+DESTRA 60 650
+PIANO
+DRITTO 300
+DESTRA 60 600
+DRITTO 100

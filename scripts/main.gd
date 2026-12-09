@@ -1,28 +1,48 @@
 class_name Main
 extends Node3D
 ## The race scene: builds the circuit chosen on the title screen (scenes/menu.tscn), loads only
-## the cars it needs, then runs the sprint race against 3 rivals (the police join after a while).
-## The clock counts down: every checkpoint adds the seconds needed to reach the next one, and the
-## race is lost when it gets to zero.
+## the cars it needs, then runs the sprint race against 3 rivals (no police since 4/12/2026, Stefano).
+## 6/12/2026 (Stefano): no more checkpoints and countdown clock. Circuits (CIRCUITS) are raced over LAPS
+## laps, the other tracks are routes (one run from start to finish). The first one past the finish wins.
 ## Levels (circuits): "mountain" (daytime mountain pass, default), "coast" (seaside road),
 ## "night" (lit-up night city circuit) and the old grid "city" (tests only), see Track.
 
 static var level := "mountain"
 ## Circuits offered on the title screen: [id, name, short description].
 const TRACKS := [
-	["mountain", "MONTAGNA", "Passo alpino: tornanti e vette"],
-	["coast", "COSTA", "Riviera: lungomare, palme e faro"],
-	["night", "CITTÀ DI NOTTE", "Downtown: gomiti tra i palazzi"],
-	["desert", "DESERTO", "Route 66: canyon e motel"],
+	["mountain", "ALPINE CIRCUIT", "Alpine pass: hairpins and peaks"],
+	["coast", "CARIBBEAN", "Caribbean seafront: palms and lighthouse"],
+	["night", "USA CITY", "Downtown at night between the towers"],
+	["desert", "ROAD 66", "Route 66: canyons and motels"],
 ]
 ## The races of the campaign, in order: [circuit id, name on the garage button]. Finishing a race
 ## moves on to the next; after the last it starts again. v0.30 (Stefano 22/11/2026): the tropical
 ## island first, then the Isola X5, then every other circuit made so far (the four hand-made ones in
 ## the v0.19 order, the Costa ring on the big island and the first small island).
-const CAMPAIGN := [["tropicale", "ISOLA TROPICALE"], ["x5", "ISOLA X5"], ["coast", "COSTA"], ["night", "CITTÀ"],
-	["desert", "DESERTO"], ["mountain", "MONTAGNA"], ["x5costa", "COSTA X5"], ["isola", "ISOLA PICCOLA"]]
+## Tropical Race (4/12, Stefano): solo i 4 circuiti, e la gara la sceglie il giocatore dal menu (START RACE).
+## Nomi nuovi (Stefano 4/12): Puerto Rico, Chicago Night, Road 66, Alpine Circuit.
+## 4 circuiti nuovi (Stefano 4/12): l'autostrada New York - Chicago, i laghi del nord Italia, New Delhi e il Rally di
+## Finlandia (al posto del circuito quadrato di prova).
+const CAMPAIGN := [["coast", "CARIBBEAN"], ["night", "USA CITY"], ["desert", "ROAD 66"], ["mountain", "ALPINE CIRCUIT"],
+	["highway", "AUTOBAHN BLACK FOREST"], ["lakes", "ITALIAN LAKES"], ["delhi", "NEW DELHI"], ["finland", "RALLY FINLAND"],
+	["riviera", "FRENCH RIVIERA"], ["isleofman", "ISLE OF MAN"], ["greece", "GREECE"], ["tokyo", "TOKYO"],
+	["sydney", "SYDNEY"], ["dubai", "DUBAI"]]
 ## Map file of each circuit (tracks/<name>.txt), drawn on its button in the menu.
-const TRACK_MAPS := {"mountain": "montagna", "coast": "costa", "night": "citta_notte", "desert": "deserto"}
+const TRACK_MAPS := {"mountain": "montagna", "coast": "costa", "night": "citta_notte", "desert": "deserto",
+	"highway": "autostrada", "lakes": "lago", "delhi": "delhi", "finland": "finlandia", "riviera": "riviera",
+	"isleofman": "isola_man", "greece": "grecia", "tokyo": "tokyo", "sydney": "sydney", "dubai": "dubai"}
+## 4/12 sera (Stefano): i primi 3 circuiti sono aperti; il 4o si apre vincendo tutti e 3, poi ognuno si apre
+## vincendo quello prima (vittoria = primo posto, SaveGame.wins).
+static func unlocked(i: int) -> bool:
+	if i < 3:
+		return true
+	if i == 3:
+		for k in 3:
+			if not SaveGame.wins.has(CAMPAIGN[k][0]): return false
+		return true
+	return SaveGame.wins.has(CAMPAIGN[i - 1][0])
+
+
 ## The level object for a circuit id (not built yet).
 static func make_level(id: String) -> Track:
 	match id:
@@ -42,26 +62,45 @@ static func make_level(id: String) -> Track:
 			return TiledWorld.new(1)
 		"tropicale":
 			return TropicalIsland.new()
-	return Mountain.new()
+		"highway":
+			return Interstate.new()
+		"lakes":
+			return ItalianLakes.new()
+		"delhi":
+			return NewDelhi.new()
+		"finland":
+			return FinlandRally.new()
+		"riviera":
+			return Riviera.new()
+		"isleofman":
+			return IsleOfMan.new()
+		"greece":
+			return Greece.new()
+		"tokyo":
+			return JapanTokyo.new()
+		"sydney":
+			return Sydney.new()
+		"dubai":
+			return Dubai.new()
+	# 9/12/2026: Alpine Circuit con il taglio e le due fattorie (scripts/alpine.gd)
+	return load("res://scripts/alpine.gd").new()
 
 
 const MENU_SCENE := "res://scenes/menu.tscn"
 ## Longest wait per loading step for the garage door of the loading page to slide up (seconds).
 const DOOR_WAIT := 0.12
-## Countdown clock: seconds given for each checkpoint stretch = its length / CLOCK_SPEED (m/s)
-## + CLOCK_EXTRA. Tuned on the autopilot, which needs about 2/3 of the time given; what is left over carries on.
-const CLOCK_SPEED := 26.0
-const CLOCK_EXTRA := 4.0
-## On circuits that know their racing line speeds (Track.drive_time): seconds = ideal time on the
-## racing line * CLOCK_SLACK + CLOCK_EXTRA, so a stretch full of hairpins gets more time.
-const CLOCK_SLACK := 1.55
 ## Rivals' top speed and engine pull compared to v0.11 (Stefano: +20%).
 const RIVAL_BOOST := 1.2
-const RIVAL_COLORS := [Color(0.1, 0.85, 0.3), Color(1, 0.55, 0.05), Color(0.1, 0.55, 1)]
+## 4/12 sera (Stefano): gare a 6 auto, cioe' 5 avversari.
+const RIVALS := 5
+const RIVAL_COLORS := [Color(0.1, 0.85, 0.3), Color(1, 0.55, 0.05), Color(0.1, 0.55, 1), Color(0.95, 0.85, 0.1), Color(0.6, 0.2, 0.9)]
 ## Each rival's own line on the road (m right of the racing line); the grid puts rivals 0 and 2 on
 ## the left, rival 1 and the player on the right.
-const RIVAL_LANES := [-1.8, 1.6, -0.9]
+const RIVAL_LANES := [-1.8, 1.6, -0.9, 0.9, -1.4]
 const CHECKPOINT_RADIUS := 16.0
+## 6/12/2026 (Stefano): circuit races are LAPS laps long; every other track is a route (point to point).
+const CIRCUITS := ["mountain", "lakes", "delhi", "coast", "night", "isleofman", "greece", "tokyo", "sydney", "dubai"]
+const LAPS := 3
 const AI_ADVANCE_RADIUS := 12.0
 ## How many race-path points ahead the player's progress looks for (a skipped stretch).
 const PLAYER_WP_LOOKAHEAD := 8
@@ -70,28 +109,19 @@ const RACER_STALL_TIME := 8.0
 ## Wrong way: the player drives against the race above this speed (m/s) for this many seconds.
 const WRONG_WAY_SPEED := 8.0
 const WRONG_WAY_TIME := 1.5
-## Money for every race finished (Stefano, v0.18); a race lost on time or by arrest pays nothing.
-const PRIZE := 5000
-## Reputation (Stefano): a win, a police chase shaken off, and drifts (v0.19 combo): every drift
+## Money by finishing place (Stefano 4/12 sera: "un metodo piu' equo"): 1st, 2nd, 3rd; from 4th on nothing.
+## A race lost on time pays nothing.
+const PRIZES := [7000, 5000, 3000]
+## Reputation (Stefano): a win and drifts (v0.19 combo): every drift
 ## is worth REP_DRIFT; drifts in a row (each started within REP_COMBO_TIME seconds of the end of the
 ## one before) make a combo: at the 5th the combo total doubles, from the 6th each drift is worth
 ## REP_DRIFT_LATE, at the 10th the total triples; after that drifts stay at REP_DRIFT_LATE.
 ## Drifts shorter than REP_DRIFT_MIN seconds do not count.
 const REP_WIN := 1000
-const REP_POLICE := 100
 const REP_DRIFT := 20
 const REP_DRIFT_LATE := 30
 const REP_COMBO_TIME := 3.0
 const REP_DRIFT_MIN := 0.5
-## Seconds into the race when someone calls the police.
-const POLICE_CALL_TIME := 20.0
-## A police car busy with a rival switches to the player when the player passes this close.
-const POLICE_NOTICE_DISTANCE := 35.0
-## Busted: stopped (under BUST_SPEED m/s, i.e. 5 km/h) next to a chasing police car for BUST_TIME s.
-const BUST_SPEED := 5.0 / 3.6
-const BUST_TIME := 5.0
-const ESCAPE_DISTANCE := 110.0
-const ESCAPE_TIME := 10.0
 const OFF_TRACK_WARN := 1.0
 const OFF_TRACK_LIMIT := 3.0
 const OFF_TRACK_TIME := 3.0
@@ -102,12 +132,6 @@ var hud: Hud
 var camera: Camera3D
 var player: Car
 var racers: Array[Car] = []
-var police: Array[Car] = []
-## Police cars made during the loading and kept aside: making one in the middle of the race took
-## a good part of a second on the phone (v0.24, Stefano: "LAG importante dopo uno scontro").
-var _police_pool: Array[Car] = []
-const POLICE_POOL := 3
-var checkpoints: Array[Vector3] = []
 var race_path: Array[Vector3] = []
 var cp_marker: Node3D
 var cp_beam: Node3D
@@ -119,17 +143,20 @@ var _rivals: Array = []
 var state := "loading"  # loading, countdown, race, end
 var countdown := 0.0
 var race_time := 0.0
-## Countdown clock: seconds left to reach the next checkpoint.
-var time_left := 0.0
-var _clock_times: Array[float] = []  # seconds given for the stretch that ends at checkpoint i
-var player_cp := 1
+## Laps of this race (1 on a route) and race-path points in one lap (race_path holds every lap in a row).
+var laps := 1
+var lap_points := 1
+## car -> race_time at the end of each lap it completed
+var _lap_ends := {}
+var _auto_fermo := 0.0
+## 6/12/2026: secondi di corsa dopo il traguardo prima del menu, e il risultato da mostrare.
+const FINISH_ROLL := 2.5
+var _fine_t := 0.0
+var _fine_gara := []
 var player_wp := 1  # index in race_path, for the race position
 var _wrong_way_t := 0.0
 var finish_order: Array[Car] = []
-var heat := 0.0
-var bust_t := 0.0
-var escape_t := 0.0
-var police_called := false
+var _arrivi := {}   # auto -> tempo d'arrivo (classifica, 5/12)
 var _off_track_t := {}
 var _racer_stall := {}  # racer -> [wp_index, seconds without reaching the next point]
 var _warn_t := 0.0
@@ -153,8 +180,8 @@ const CAM_MIN_DIST := 4.0
 const CAM_LOOK_AHEAD := 8.0
 ## Always the same distance and the same field of view: only nitro widens the view a little.
 ## Civilian cars on the road (they are real rigid bodies, so they can be shoved and wrecked).
-## v0.29 (Stefano): 25% less traffic, 24 -> 18 cars.
-const TRAFFIC_CARS := 18
+## v0.29 (Stefano): 25% less traffic, 24 -> 18 cars. 4/12/2026 (Stefano): another 50% less, 18 -> 9.
+const TRAFFIC_CARS := 9
 const CAM_FOV := 70.0
 const CAM_FOV_NITRO := 76.0
 ## Camera views (v0.27, Stefano 22/11/2026): the usual chase camera, a closer chase camera, on the
@@ -182,14 +209,16 @@ var _test_t := 0.0
 var _shots_taken := 0
 var _aidshot_t := 0.0
 var _auto_wp := 1
+var _taglio_provato := false
 ## Autotest contact count (v0.29): pairs touching now, and the totals at the start and in the race.
 var _touching := {}
-var _contacts := {"start_car": 0, "race_car": 0, "player_car": 0, "traffic": 0, "police": 0}
+var _contacts := {"start_car": 0, "race_car": 0, "player_car": 0, "traffic": 0}
 var _hold_lat := INF
 var _max_push := 0.0
 
 
 func _ready() -> void:
+	StileB2.install(get_tree())   # Tropical Race: parametri B2 registrati prima che il circuito carichi le piante nostre
 	rng.seed = Time.get_ticks_usec()
 	DisplayServer.screen_set_keep_on(true)
 	var args := OS.get_cmdline_user_args()
@@ -239,29 +268,45 @@ func _ready() -> void:
 	for i in steps.size():
 		await _loading(steps[i][0], i / total)
 		(steps[i][1] as Callable).call()
-	await _loading("Cielo e sole", steps.size() / total)
+	await _loading("Sky and sun", steps.size() / total)
 	city.setup_environment(self)
 	ComicStyle.setup_environment(self, city.night)
+	Luce.tara(self, city.night)   # 5/12: sole, cielo ed esposizione a valori realistici (scripts/luce.gd)
+	Ora.leggi_argomenti()
+	Meteo.applica(self, level, city.night or Ora.e_notte())   # 5/12: dado del meteo, cielo e luce (scripts/meteo.gd)
+	Ora.applica(self, city.night)   # 6/12 notte: giorno, alba, tramonto o notte scelti nel menu (scripts/ora.gd)
 	ComicStyle.add_stylize_pass(camera)
 	camera.far = city.view_distance
 	Perf.apply(self, camera, city)
-	await _loading("Ritocchi finali", (steps.size() + 1) / total)
+	Perf.night_level = Ora.buio(city.night)   # 6/12 notte: fari accesi anche nelle notti scelte dal menu
+	await _loading("Final touches", (steps.size() + 1) / total)
 	ComicStyle.install(get_tree())
-	await _loading("Traffico", (steps.size() + 2) / total)
+	# Tropical Race (4/12): tutto nello stile B2 (toon a fasce + contorno), con la direzione del sole del livello
+	var dir_sole := Vector3(0.5, 0.7, 0.5)
+	for n in find_children("*", "DirectionalLight3D", true, false):
+		dir_sole = (n as DirectionalLight3D).global_transform.basis.z.normalized(); break
+	StileB2.install(get_tree(), dir_sole)
+	await _loading("Traffic", (steps.size() + 2) / total)
 	var traffic: Array[TrafficCar] = []
 	var grid_front: Vector3 = city.start_grid(1)[0][0]
-	for i in (0 if OS.get_cmdline_user_args().has("--notraffic") else (Perf.TRAFFIC if Perf.mobile else TRAFFIC_CARS)):
+	for i in (0 if OS.get_cmdline_user_args().has("--notraffic") else (Perf.TRAFFIC if Perf.mobile else (city.traffico if city is Mountain and city.traffico > 0 else TRAFFIC_CARS))):
 		var t := TrafficCar.new()
 		add_child(t)
 		t.setup(city, rng)
 		t.place_clear(rng, traffic, grid_front)
 		traffic.append(t)
 	TrafficCar.link_lanes(traffic)
-	checkpoints = city.race_checkpoints()
 	race_path = city.race_path()
 	hud.minimap.set_track(race_path)
+	lap_points = race_path.size() - 1
+	if CIRCUITS.has(level) and not OS.get_cmdline_user_args().has("--onelap"):
+		# One lap after the other: the rivals, the race position and the finish need nothing else.
+		laps = LAPS
+		var one := race_path.duplicate()
+		for l in range(1, laps):
+			race_path.append_array(one.slice(1))
 	_build_markers()
-	_plan_clock()
+	_scritta_finish()
 	# The car models were loading in the background: wait for the last ones.
 	var from := (steps.size() + 3) / total
 	var span := 1.0 / total
@@ -271,27 +316,26 @@ func _ready() -> void:
 			var progress := []
 			var status := ResourceLoader.load_threaded_get_status(path, progress)
 			done += 1.0 if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS else float(progress[0])
-		await _loading("Auto", from + span * (done / maxf(car_paths.size(), 1.0)))
+		await _loading("Cars", from + span * (done / maxf(car_paths.size(), 1.0)))
 		if done >= car_paths.size():
 			break
 	for path in car_paths:
 		ResourceLoader.load_threaded_get(path)
-	await _loading("Griglia di partenza", (steps.size() + 4) / total)
+	await _loading("Starting grid", (steps.size() + 4) / total)
 	_start()
 	# First frames of the finished level, still under the loading page: the phone prepares the
 	# shaders, lights and shadows here instead of stuttering at the start of the race.
-	await _loading("Luci e ombre", (steps.size() + 5) / total)
+	await _loading("Lights and shadows", (steps.size() + 5) / total)
 	get_viewport().disable_3d = false
 	var warm := _warm_effects()
 	for i in 4:
 		await get_tree().process_frame
 	for node in warm:
 		node.queue_free()
-	for p in _police_pool:
-		_park_police(p)
-	await _loading("Pronto", 1.0)
+	await _loading("Ready", 1.0)
 	hud.hide_loading()
 	hud.show_race_hud()
+	_crea_hud_guida()
 	state = "countdown"
 
 
@@ -311,15 +355,15 @@ func _loading(text: String, progress: float) -> void:
 
 
 ## Starts reading (in background threads) the models of the player's car, the rivals and the
-## police. Returns the paths being read.
+## rivals. Returns the paths being read.
 func _request_car_models() -> Array[String]:
 	var paths: Array[String] = []
 	# Three rivals picked at random among the garage cars the player did not take.
 	var pool := Car.rival_bodies()
 	_rivals.clear()
-	while _rivals.size() < 3 and not pool.is_empty():
+	while _rivals.size() < RIVALS and not pool.is_empty():
 		_rivals.append(pool.pop_at(rng.randi() % pool.size()))
-	for id in [Car.player_body] + _rivals + Car.POLICE_BODIES:
+	for id in [Car.player_body] + _rivals:
 		var entry := CarCatalog.find(id)
 		var path: String = CarModel.baked_path(id)
 		if not ResourceLoader.exists(path) and not entry.is_empty():
@@ -328,25 +372,6 @@ func _request_car_models() -> Array[String]:
 			paths.append(path)
 			ResourceLoader.load_threaded_request(path)
 	return paths
-
-
-## Seconds given for each checkpoint stretch, from its length along the race path.
-func _plan_clock() -> void:
-	_clock_times.clear()
-	_clock_times.append(0.0)
-	var wp := 0
-	for i in range(1, checkpoints.size()):
-		var length := 0.0
-		while wp + 1 < race_path.size():
-			length += race_path[wp].distance_to(race_path[wp + 1])
-			wp += 1
-			if race_path[wp].distance_to(checkpoints[i]) < 1.0:
-				break
-		var ideal := city.drive_time(checkpoints[i - 1], checkpoints[i])
-		if ideal > 0.0:
-			_clock_times.append(roundf(ideal * CLOCK_SLACK + CLOCK_EXTRA))
-		else:
-			_clock_times.append(roundf(length / CLOCK_SPEED + CLOCK_EXTRA))
 
 
 ## Freezes the race (countdown included) behind the "GARA IN PAUSA" panel. Called by the MENU
@@ -376,7 +401,7 @@ func _notification(what: int) -> void:
 func _restart() -> void:
 	SaveGame.save_game()  # the reputation earned so far is kept
 	get_tree().paused = false
-	hud.show_loading("Riavvio", 0.0)
+	hud.show_loading("Restarting", 0.0)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().reload_current_scene()
@@ -415,6 +440,7 @@ func _setup_input() -> void:
 		"cam_next": [KEY_V],
 		"aid_abs": [KEY_R],
 		"aid_tcs": [KEY_T],
+		"reset_car": [KEY_B],   # 6/12 sera: ripristino manuale dell'auto (R e' gia' l'ABS)
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -431,6 +457,10 @@ func _setup_input() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if player == null or event.is_echo():
 		return
+	if event.is_action_pressed("reset_car") and state == "race":
+		_reset_player()
+		get_viewport().set_input_as_handled()
+		return
 	# R and T switch the ABS and the TCS on and off (v0.28); the choice is kept for the next races.
 	if event.is_action_pressed("aid_abs") or event.is_action_pressed("aid_tcs"):
 		var is_abs := event.is_action_pressed("aid_abs")
@@ -440,7 +470,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			SaveGame.tcs_on = not SaveGame.tcs_on
 		_apply_aids()
 		var on: bool = SaveGame.abs_on if is_abs else SaveGame.tcs_on
-		hud.flash("%s %s" % ["ABS" if is_abs else "TCS", "INSERITO" if on else "DISINSERITO"], 1.2)
+		hud.flash("%s %s" % ["ABS" if is_abs else "TCS", "ON" if on else "OFF"], 1.2)
 		SaveGame.save_game()
 		get_viewport().set_input_as_handled()
 		return
@@ -500,9 +530,9 @@ func _make_car(kind: Car.Driver, paint: Color, body := "") -> Car:
 
 func _start() -> void:
 	countdown = 3.5
-	var grid := city.start_grid(4)
+	var grid := city.start_grid(RIVALS + 1)
 	var rivals := _rivals if not _rivals.is_empty() else Car.rival_bodies()
-	for i in 3:
+	for i in RIVALS:
 		var r := _make_car(Car.Driver.RACER, RIVAL_COLORS[i], rivals[i % rivals.size()])
 		r.place(grid[i][0], grid[i][1])
 		r.waypoints = race_path
@@ -510,15 +540,15 @@ func _start() -> void:
 		# Close to the racing line, each a little to one side so they don't all queue on it, on the
 		# same side it starts on (v0.29: the rival beside the player used to aim across its lane).
 		r.lane_offset = RIVAL_LANES[i] + rng.randf_range(-0.4, 0.4)
-		r.max_speed = (57.0 + i * 1.5) * RIVAL_BOOST
-		r.engine_force *= RIVAL_BOOST
+		# 4/12/2026: the garage cars went from 210-265 to 250-270 km/h; the rivals rise by the same share (+9%)
+		# 6/12 sera (Stefano: avversari "indietrissimo"): piu' veloci in rettilineo e con piu' spinta (prima 62 + i e x1,2)
+		r.max_speed = (64.0 + i * 1.2) * RIVAL_BOOST
+		r.engine_force *= RIVAL_BOOST * 1.2
 		racers.append(r)
 	player = _make_car(Car.Driver.PLAYER, Color(0.95, 0.1, 0.5))
-	player.place(grid[3][0], grid[3][1])
+	player.place(grid[RIVALS][0], grid[RIVALS][1])
+	player.manual_recovery = not autotest   # le prove automatiche tengono il ripristino da solo
 	_apply_aids()
-	cp_marker.visible = true
-	cp_marker.position = checkpoints[1]
-	time_left = _clock_times[1]
 	# The racing line on the road shows the way; the floating arrow only where there is none.
 	if city.guide:
 		city.guide.visible = true
@@ -528,8 +558,6 @@ func _start() -> void:
 	_car_box = _measure_car(player)
 	cam_yaw = player.heading()
 	_snap_camera()
-	hud.set_heat(heat)
-	_prepare_police_pool()
 
 
 ## The player's driving aids as saved (--abs=0/1, --tcs=0/1 override them for tests).
@@ -564,7 +592,7 @@ func _process(delta: float) -> void:
 		"countdown":
 			countdown -= delta
 			var n := ceili(countdown - 0.5)
-			hud.message_label.text = str(n) if n > 0 else "VIA!"
+			hud.message_label.text = str(n) if n > 0 else "GO!"
 			hud.message_label.modulate.a = 1.0
 			if countdown <= 0.5:
 				_go()
@@ -572,6 +600,10 @@ func _process(delta: float) -> void:
 			race_time += delta
 			_race_logic(delta)
 			_check_wrong_way(delta)
+		"finish":
+			_fine_t -= delta
+			if _fine_t <= 0.0:
+				_end(_fine_gara[0], _fine_gara[1], _fine_gara[2])
 	if player:
 		_update_camera(delta)
 		_update_hud()
@@ -596,7 +628,7 @@ func _check_wrong_way(delta: float) -> void:
 		dir.y = 0.0
 		var v := player.linear_velocity
 		v.y = 0.0
-		if dir.length() > 0.1 and v.length() > WRONG_WAY_SPEED:
+		if dir.length() > 0.1 and v.length() > WRONG_WAY_SPEED and best < 25.0:   # 8/12: non sui tagli e sulle strade interne
 			wrong = v.normalized().dot(dir.normalized()) < -0.5
 	_wrong_way_t = clampf(_wrong_way_t + (delta if wrong else -2.0 * delta), 0.0, WRONG_WAY_TIME)
 	if wrong and _wrong_way_t >= WRONG_WAY_TIME:
@@ -609,7 +641,7 @@ func _check_wrong_way(delta: float) -> void:
 
 func _go() -> void:
 	state = "race"
-	hud.flash("VIA!", 1.0)
+	hud.flash("GO!", 1.0)
 	player.frozen = false
 	for r in racers:
 		r.frozen = false
@@ -617,6 +649,9 @@ func _go() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if player == null or player.frozen:
+		return
+	if state == "finish":
+		_dopo_traguardo()
 		return
 	if autotest:
 		_autopilot()
@@ -631,20 +666,18 @@ func _physics_process(_delta: float) -> void:
 func _race_logic(delta: float) -> void:
 	_off_track_logic(delta)
 	_racer_stall_logic(delta)
+	# Prove automatiche (6/12): l'autopilota non sa fare retromarcia; se resta fermo contro il guardrail lo si rimette in strada.
+	if autotest:
+		_auto_fermo = _auto_fermo + delta if absf(player.speed) < 1.0 else 0.0
+		if _auto_fermo > 5.0 and player_wp < race_path.size() - 1:
+			_auto_fermo = 0.0
+			player.place(race_path[player_wp] + Vector3(0, 0.6, 0), race_path[player_wp + 1] - race_path[player_wp])
+			_auto_wp = player_wp + 1
+			print("[autotest] player unstuck at wp %d" % player_wp)
 	_checkpoints_logic()
 	if state != "race":
 		return
-	_drift_logic(delta)
-	time_left -= delta
-	if time_left <= 0.0:
-		time_left = 0.0
-		_end(false, "TEMPO SCADUTO", "Non sei arrivato in tempo %s.\nNiente vincita stavolta." % ("al traguardo" if player_cp == checkpoints.size() - 1 else "al checkpoint %d" % player_cp))
-		return
-	if not police_called and race_time > POLICE_CALL_TIME:
-		police_called = true
-		heat = maxf(heat, 1.0)
-		hud.flash("Qualcuno ha chiamato la polizia!", 3.0)
-	_police_logic(delta)
+	# _drift_logic(delta)   # 4/12 sera (Stefano): la reputazione non serve piu' (niente punti per le derapate)
 
 
 ## Keeps every car inside the level: past OFF_TRACK_WARN metres beyond the guardrail the player
@@ -680,16 +713,38 @@ static func _segment_distance(p: Vector3, a: Vector3, b: Vector3) -> float:
 	return p.distance_to(a + ab * t)
 
 
+## 6/12 sera (Stefano: "un tasto per il ripristino dell'auto manuale. Non dobbiamo rimettere in strada l'auto da sola in
+## automatico, la facciamo mettere in manuale dal giocatore"): B rimette l'auto del giocatore ferma sulla strada, nel
+## punto piu' vicino e nel senso di gara. Vale anche da ribaltati o incastrati.
+func _reset_player() -> void:
+	var spot := city.recovery_point(player.global_position)
+	var facing: Vector3 = spot[1]
+	if race_path.size() > 1 and facing.dot(_race_direction(spot[0])) < 0.0:
+		facing = -facing
+	player.place(spot[0], facing)
+	_off_track_t[player] = 0.0
+	hud.flash("Back on track", 1.2)
+	cam_yaw = player.heading()
+	_snap_camera()
+
+
 func _off_track_logic(delta: float) -> void:
 	for c: Car in [player] + racers:
 		var d := city.off_track_distance(c.global_position)
 		var t: float = _off_track_t.get(c, 0.0)
 		t = t + delta if d > OFF_TRACK_LIMIT else 0.0
 		_off_track_t[c] = t
-		if c == player and d > OFF_TRACK_WARN and t == 0.0:
+		if c == player and d > OFF_TRACK_WARN and t == 0.0 and not player.manual_recovery:
 			if _warn_t <= 0.0:
-				hud.flash("Torna in pista!", 1.0)
+				hud.flash("Back on track!", 1.0)
 				_warn_t = 1.0
+		if c == player and player.manual_recovery:
+			# niente rimessa in strada automatica: solo il promemoria del tasto
+			# 8/12 sera: fuori strada si puo' girare liberi (strade interne, tagli); il promemoria solo ad auto ferma
+			if (t > OFF_TRACK_TIME or d > OFF_TRACK_FAR) and _warn_t <= 0.0 and player.linear_velocity.length() < 1.5:
+				hud.flash("Press B to reset the car", 1.5)
+				_warn_t = 3.0
+			continue
 		if t > OFF_TRACK_TIME or d > OFF_TRACK_FAR:
 			_off_track_t[c] = 0.0
 			var spot := city.recovery_point(c.global_position)
@@ -704,7 +759,7 @@ func _off_track_logic(delta: float) -> void:
 				facing = -facing
 			c.place(spot[0], facing)
 			if c == player:
-				hud.flash("Rientro in pista", 1.5)
+				hud.flash("Back on track", 1.5)
 				cam_yaw = player.heading()
 				_snap_camera()
 	_warn_t -= delta
@@ -726,10 +781,7 @@ func _racer_stall_logic(delta: float) -> void:
 			r.place(at + Vector3(0, 0.6, 0), race_path[r.wp_index + 1] - at)
 			r.wp_index += 1
 			if autotest:
-				var cop := INF
-				for c in police:
-					cop = minf(cop, c.global_position.distance_to(r.global_position))
-				print("[autotest] racer unstuck at wp %d %s, nearest police %.0f m" % [r.wp_index, r.global_position.round(), cop])
+				print("[autotest] racer unstuck at wp %d %s" % [r.wp_index, r.global_position.round()])
 			s = [r.wp_index, 0.0]
 		_racer_stall[r] = s
 
@@ -755,96 +807,69 @@ func _checkpoints_logic() -> void:
 		if player.global_position.distance_to(race_path[k]) < CHECKPOINT_RADIUS:
 			player_wp = k + 1
 			break
-	if player.global_position.distance_to(checkpoints[player_cp]) < CHECKPOINT_RADIUS:
-		player_cp += 1
-		if player_cp >= checkpoints.size():
-			finish_order.append(player)
-			var pos := finish_order.find(player) + 1
-			var won := pos == 1
-			SaveGame.money += PRIZE
-			SaveGame.race_index += 1  # back in the garage, the next race of the campaign waits
-			if won:
-				_add_rep(REP_WIN, "Vittoria")
-			_end(won, "%d° POSTO" % pos, "Tempo %s\nVincita: %d $   Reputazione: +%d" % [_fmt_time(race_time), PRIZE, rep_gained])
-			return
-		cp_marker.position = checkpoints[player_cp]
-		var bonus := _clock_times[player_cp]
+	# 8/12 sera (Stefano: "se passo dentro ai paesini e scappo fuori dall'altra parte del circuito il sistema mi dice
+	# che il giro non e' valido... se un giocatore vuole tagliare e' libero di farlo"): chi lascia il circuito e ci
+	# rientra piu' avanti (fino a 6 decimi di giro) riprende da li', purche' stia andando nel senso di gara.
+	if player_wp < race_path.size() - 1 and player.global_position.distance_to(race_path[player_wp]) > 30.0:
+		var vel := player.linear_velocity; vel.y = 0.0
+		for k in range(player_wp + PLAYER_WP_LOOKAHEAD, mini(player_wp + int(lap_points * 0.6), race_path.size() - 1)):
+			if player.global_position.distance_to(race_path[k]) < CHECKPOINT_RADIUS:
+				var avanti := race_path[k + 1] - race_path[k]; avanti.y = 0.0
+				if vel.length() > 2.0 and vel.normalized().dot(avanti.normalized()) > 0.2:
+					if autotest: print("[autotest] TAGLIO da wp %d a wp %d" % [player_wp, k + 1])
+					player_wp = k + 1
+					break
+	for c: Car in [player] + racers:
+		_count_laps(c)
+	var last := race_path.size() - 1
+	if player_wp >= last and player.global_position.distance_to(race_path[last]) < CHECKPOINT_RADIUS:
+		player_wp = race_path.size()
+		_count_laps(player)
+		finish_order.append(player)
+		var pos := finish_order.find(player) + 1
+		var won := pos == 1
+		var prize: int = PRIZES[pos - 1] if pos <= PRIZES.size() else 0
+		SaveGame.money += prize
+		if won and not SaveGame.wins.has(level):
+			SaveGame.wins.append(level)   # le vittorie aprono i circuiti successivi (Main.unlocked)
+		SaveGame.save_game()
+		# 6/12/2026 (Stefano): passato il traguardo l'auto corre ancora un paio di secondi, poi il menu di fine gara.
+		_fine_gara = [won, "%d%s PLACE" % [pos, ["ST", "ND", "RD"][pos - 1] if pos <= 3 else "TH"], "Time %s\nPrize: %d $" % [_fmt_time(race_time), prize]]
+		_fine_t = FINISH_ROLL
+		state = "finish"
+		arrow.visible = false
+		hud.flash("FINISH!", FINISH_ROLL)
+		return
+
+
+## Laps the car has completed (race-path index it is heading to: a lap ends on point lap_points, 2*lap_points...).
+func _laps_done(c: Car) -> int:
+	var wp := player_wp if c == player else (race_path.size() if c.finished else c.wp_index)
+	return clampi((wp - 1) / lap_points, 0, laps)
+
+
+## Notes the time of every lap the car has just completed, and tells the player about his.
+func _count_laps(c: Car) -> void:
+	var ends: Array = _lap_ends.get(c, [])
+	var done := _laps_done(c)
+	if done <= ends.size():
+		return
+	while ends.size() < done:
+		ends.append(race_time)
+	_lap_ends[c] = ends
+	if c == player and done < laps:
+		hud.flash("FINAL LAP" if done == laps - 1 else "LAP %d/%d" % [done + 1, laps], 1.5)
 		if autotest:
-			print("[autotest] CHECKPOINT %d at %.1f s, %.1f s left, +%d s for the next one" % [player_cp - 1, race_time, time_left, bonus])
-		time_left += bonus
-		hud.flash("Checkpoint %d/%d   +%d s" % [player_cp - 1, checkpoints.size() - 1, bonus], 1.5)
-		hud.clock_bonus(bonus)
+			print("[autotest] LAP %d done at %.1f s" % [done, race_time])
 
 
-func _police_logic(delta: float) -> void:
-	var wanted := clampi(floori(heat), 0, 3)
-	if police.size() < wanted:
-		_spawn_police(false)
-	# Each police car goes after the first racing car it meets and turns on the player only when
-	# the player drives past it. Only the cars chasing the player can arrest or be shaken off.
-	var nearest := INF
-	for p in police:
-		var d := p.global_position.distance_to(player.global_position)
-		if p.chase_target != player:
-			var target := p.chase_target
-			if d < POLICE_NOTICE_DISTANCE:
-				p.chase_target = player
-			elif target == null or target.finished:
-				p.chase_target = _first_met(p)
-		if p.chase_target == player:
-			nearest = minf(nearest, d)
-	var chased := nearest < INF
-
-	if heat > 0.0 and chased:
-		if nearest < 8.0 and absf(player.speed) < BUST_SPEED:
-			bust_t += delta
-		else:
-			bust_t = maxf(0.0, bust_t - delta * 0.5)
-		if bust_t > BUST_TIME:
-			_end(false, "ARRESTATO", "La polizia ti ha preso.\nNiente vincita stavolta.")
-			return
-		if nearest > ESCAPE_DISTANCE:
-			escape_t += delta
-		else:
-			escape_t = maxf(0.0, escape_t - delta * 2.0)
-		if escape_t > ESCAPE_TIME:
-			escape_t = 0.0
-			heat = 0.0
-			for p in police:
-				_park_police(p)
-				_police_pool.append(p)
-			police.clear()
-			hud.set_heat(heat)
-			hud.flash("Polizia seminata!", 2.5)
-			_add_rep(REP_POLICE, "Inseguimento vinto")
-	else:
-		bust_t = maxf(0.0, bust_t - delta * 0.5)
-		escape_t = maxf(0.0, escape_t - delta * 2.0)
-	hud.escape_bar.visible = heat > 0.0 and escape_t > 0.0
-	hud.escape_bar.value = escape_t / ESCAPE_TIME
-
-
-## The racing car (a rival still racing, or the player) nearest to a police car.
-func _first_met(p: Car) -> Car:
-	var best := player
-	var best_d := p.global_position.distance_to(player.global_position)
-	for r in racers:
-		var d := p.global_position.distance_to(r.global_position)
-		if not r.finished and d < best_d:
-			best = r
-			best_d = d
-	return best
-
-
-## The police cars are made while the loading page is still up, and stand in front of the camera
-## for the first frames, so their models, lights and materials are ready before the race.
-func _prepare_police_pool() -> void:
-	var fwd := -player.global_transform.basis.z
-	var side := player.global_transform.basis.x
-	for i in POLICE_POOL:
-		var p := _make_car(Car.Driver.POLICE, Color.WHITE)
-		p.place(player.global_position + fwd * 45.0 + side * (i - 1) * 6.0, fwd)
-		_police_pool.append(p)
+## Durations of the laps the car has completed.
+func _lap_times(c: Car) -> Array:
+	var out := []
+	var prev := 0.0
+	for t in _lap_ends.get(c, []):
+		out.append(t - prev); prev = t
+	return out
 
 
 ## Copies of the effects that first appear during the race (tyre smoke, nitro flame, checkpoint
@@ -868,49 +893,9 @@ func _warm_effects() -> Array[Node3D]:
 	return out
 
 
-func _park_police(p: Car) -> void:
-	p.frozen = true
-	p.visible = false
-	p.process_mode = Node.PROCESS_MODE_DISABLED
-	p.global_position = Vector3(0, -2000, 0)
-
-
-func _spawn_police(behind: bool) -> void:
-	var p: Car
-	if _police_pool.is_empty():
-		p = _make_car(Car.Driver.POLICE, Color.WHITE)
-	else:
-		p = _police_pool.pop_back()
-		p.process_mode = Node.PROCESS_MODE_INHERIT
-		p.visible = true
-	if behind:
-		_respawn_police(p, true, 35.0, 90.0)
-	else:
-		_respawn_police(p, false)
-	p.chase_target = _first_met(p)
-	p.frozen = false
-	police.append(p)
-
-
-func _respawn_police(p: Car, behind := true, min_d := 70.0, max_d := 160.0) -> void:
-	var fwd := -player.global_transform.basis.z
-	var spot := city.police_spawn(player.global_position, fwd, behind, min_d, max_d, rng)
-	p.place(spot[0], spot[1])
-
-
 func _on_crash(impact: float, other: Object, car: Car) -> void:
 	if autotest:
 		print("[autotest] crash %s impact=%.1f other=%s %s at %s" % ["player" if car == player else str(car.driver), impact, other, (other.get_child(1).name if other is Node and other.get_child_count() > 1 else ""), car.global_position.round()])
-	if car != player or state != "race":
-		return
-	if other is TrafficCar:
-		heat = minf(5.0, heat + 0.6)
-		hud.flash("Incidente! Sale l'allerta", 2.0)
-	elif other is Car and (other as Car).driver == Car.Driver.POLICE:
-		heat = minf(5.0, heat + 0.4)
-	elif impact > 14.0:
-		heat = minf(5.0, heat + 0.25)
-	hud.set_heat(heat)
 
 
 ## Reputation for drifts: counted when a drift ends, see REP_DRIFT.
@@ -953,10 +938,7 @@ func _end(won: bool, title: String, text: String) -> void:
 	SaveGame.save_game()
 	state = "end"
 	player.frozen = true
-	for p in police:
-		p.frozen = true
 	arrow.visible = false
-	hud.escape_bar.visible = false
 	hud.show_end(won, title, text)
 
 
@@ -1032,14 +1014,14 @@ func _update_hud() -> void:
 	hud.dashboard.set_values(absf(player.speed) * 3.6, player.rpm, Car.REDLINE_RPM + 200.0, player.gear, player.nitro, player.using_nitro)
 	hud.aids.set_values(player.abs_on, player.tcs_on, player.abs_active, player.tcs_active, get_process_delta_time())
 	var lines := PackedStringArray()
-	lines.append("POSIZIONE %d/%d" % [_player_position(), racers.size() + 1])
-	lines.append("CHECKPOINT %d/%d" % [mini(player_cp - 1, checkpoints.size() - 1), checkpoints.size() - 1])
-	lines.append("GARA %s" % _fmt_time(race_time))
+	lines.append("POSITION %d/%d" % [_player_position(), racers.size() + 1])
+	lines.append("LAP %d/%d" % [mini(_laps_done(player) + 1, laps), laps])
+	lines.append("RACE %s" % _fmt_time(race_time))
 	hud.info_label.text = "\n".join(lines)
 	hud.minimap.set_cars(player, racers)
-	hud.set_clock(time_left)
-	if arrow.visible and player_cp < checkpoints.size():
-		var t := checkpoints[player_cp]
+	_aggiorna_classifica()
+	if arrow.visible:
+		var t := race_path[mini(player_wp + 2, race_path.size() - 1)]
 		var to := t - player.global_position
 		to.y = 0
 		if to.length() > 1.0:
@@ -1071,7 +1053,7 @@ func _fmt_time(t: float) -> String:
 # ---------- Automated test run (headless or screenshots) ----------
 
 func _autopilot() -> void:
-	# Drive the player like a racer, through the checkpoints, to exercise every system.
+	# Drive the player like a racer, along the race path, to exercise every system.
 	var dt := get_physics_process_delta_time()
 	if _auto_wp < race_path.size():
 		if player.global_position.distance_to(race_path[_auto_wp]) < AI_ADVANCE_RADIUS and _auto_wp + 1 < race_path.size():
@@ -1099,7 +1081,7 @@ func _count_contacts() -> void:
 	if state != "race":
 		return
 	var now := {}
-	for c: Car in [player] + racers + police:
+	for c: Car in [player] + racers:
 		for o in c.get_colliding_bodies():
 			if not (o is Car or o is TrafficCar):
 				continue
@@ -1113,8 +1095,6 @@ func _count_contacts() -> void:
 				continue
 			if o is TrafficCar:
 				_contacts["traffic"] += 1
-			elif c.driver == Car.Driver.POLICE or (o as Car).driver == Car.Driver.POLICE:
-				_contacts["police"] += 1  # the police shove on purpose
 			else:
 				_contacts["race_car"] += 1
 				if race_time < 10.0:
@@ -1135,7 +1115,7 @@ func _test_limit() -> float:
 
 
 func _car_name(c: Car) -> String:
-	return "giocatore" if c == player else ("rivale %d" % racers.find(c) if c.driver == Car.Driver.RACER else "polizia")
+	return "giocatore" if c == player else ("rivale %d" % racers.find(c) if c.driver == Car.Driver.RACER else "?")
 
 
 ## Test of the crash physics (--ram): throws the player sideways into the nearest driving
@@ -1163,8 +1143,16 @@ func _autotest_tick(delta: float) -> void:
 		img.save_png("%s/shot_%s_%d.png" % [screenshot_dir, level, _shots_taken])
 		_shots_taken += 1
 	if int(_test_t * 2.0) != int((_test_t - delta) * 2.0):
-		print("[autotest] t=%.1f state=%s speed=%.1f cp=%d clock=%.1f heat=%.1f police=%d pos=%s wheels=%d up=%.2f in=(%.1f,%.1f,%.1f,%s)" % [_test_t, state, player.speed, player_cp, time_left, heat, police.size(), player.global_position.round(), player.wheels_on_ground, player.global_transform.basis.y.y, player.in_throttle, player.in_brake, player.in_steer, player.in_handbrake])
+		print("[autotest] t=%.1f state=%s speed=%.1f wp=%d lap=%d pos=%s wheels=%d up=%.2f in=(%.1f,%.1f,%.1f,%s)" % [_test_t, state, player.speed, player_wp, _laps_done(player), player.global_position.round(), player.wheels_on_ground, player.global_transform.basis.y.y, player.in_throttle, player.in_brake, player.in_steer, player.in_handbrake])
 	for a in OS.get_cmdline_user_args():
+		# 8/12 sera, prova dei tagli: --provataglio=N dopo 8 secondi sposta l'auto N centesimi di giro piu' avanti,
+		# come se fosse rientrata sul circuito da una strada interna; il giro deve contare lo stesso.
+		if a.begins_with("--provataglio=") and state == "race" and _test_t > 8.0 and not _taglio_provato:
+			_taglio_provato = true
+			var kk := mini(player_wp + int(lap_points * float(a.substr(14)) / 100.0), race_path.size() - 3)
+			player.place(race_path[kk] + Vector3(0, 0.6, 0), race_path[kk + 1] - race_path[kk])
+			_auto_wp = kk + 1
+			print("[autotest] prova taglio: auto spostata da wp %d a wp %d" % [player_wp, kk])
 		if a.begins_with("--aidshot=") and screenshot_dir != "" and state == "race" and _shots_taken < 99:
 			# Test aid: a picture of the ABS/TCS keys and tag while an aid is correcting the car.
 			# --aidshot=<name>@<n>: after the n-th intervention, once it has been on screen a moment.
@@ -1186,7 +1174,145 @@ func _autotest_tick(delta: float) -> void:
 	if state == "end" or _test_t > _test_limit():
 		print("[autotest] END state=%s title=%s text=%s" % [state, hud.end_title.text, hud.end_text.text.replace("\n", " | ")])
 		print("[autotest] aids abs=%s tcs=%s interventions abs=%d tcs=%d" % [player.abs_on, player.tcs_on, hud.aids.abs_count, hud.aids.tcs_count])
-		print("[autotest] CONTACTS start(10s) car-car=%d, race car-car=%d (player %d), police=%d, racer-traffic=%d, player pushed %.1f m off its lane in the first 8 s" % [_contacts["start_car"], _contacts["race_car"], _contacts["player_car"], _contacts["police"], _contacts["traffic"], _max_push])
+		print("[autotest] CONTACTS start(10s) car-car=%d, race car-car=%d (player %d), racer-traffic=%d, player pushed %.1f m off its lane in the first 8 s" % [_contacts["start_car"], _contacts["race_car"], _contacts["player_car"], _contacts["traffic"], _max_push])
 		for r in racers:
 			print("[autotest] racer wp=%d finished=%s pos=%s" % [r.wp_index, r.finished, r.global_position.round()])
 		get_tree().quit()
+
+
+# ---------- Tropical Race: interfaccia di guida nuova (4/12, disegnata da Stefano il 3/12) ----------
+var hud_guida: HudGuida
+var _t_classifica := 0.0
+
+## Minimappa esagonale, specchietto, cruscotto neon e classifica (hud_guida.gd) al posto di contachilometri,
+## pulsanti ABS/TCS, mappa e scritte in alto a sinistra del vecchio HUD. Restano il tempo in alto, i messaggi e la pausa.
+func _crea_hud_guida() -> void:
+	hud.interfaccia_nuova = true   # 8/12: il vecchio cruscotto non deve tornare dopo la pausa
+	for n in [hud.dashboard, hud.aids, hud.aid_tag, hud.minimap, hud.info_label, hud.pause]: n.visible = false
+	# il tempo rimasto in alto al centro (5/12: lo specchietto non c'e' piu')
+	var k := get_viewport().get_visible_rect().size.y / 1080.0
+	hud.clock_label.visible = false; hud.clock_bonus_label.visible = false   # 6/12: niente piu' cronometro alla rovescia
+	hud.message_label.offset_top = 160 * k; hud.message_label.offset_bottom = 240 * k
+	var strato := CanvasLayer.new(); strato.layer = 0; add_child(strato)
+	hud_guida = HudGuida.new(); strato.add_child(hud_guida); hud_guida.collega(player)
+	hud_guida.minimappa.avversari = racers   # 5/12: frecce rosse degli avversari sulla minimappa
+	# mappa del circuito: la foto dall'alto (tools/fotografa_circuito.tscn -> assets/minimappe/<circuito>.png/.json);
+	# se manca, il disegno del tracciato
+	var foto := "res://assets/minimappe/%s.png" % level
+	if ResourceLoader.exists(foto) and FileAccess.file_exists("res://assets/minimappe/%s.json" % level):
+		var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/minimappe/%s.json" % level))
+		hud_guida.minimappa.imposta(load(foto), Vector2(float(info.centro[0]), float(info.centro[1])), float(info.lato))
+		return
+	var lo := Vector2(INF, INF); var hi := Vector2(-INF, -INF)
+	for p in race_path: lo = lo.min(Vector2(p.x, p.z)); hi = hi.max(Vector2(p.x, p.z))
+	var centro := (lo + hi) / 2.0; var lato := maxf(hi.x - lo.x, hi.y - lo.y) + 1200.0
+	var N := 1024
+	var img := Image.create(N, N, false, Image.FORMAT_RGB8); img.fill(Color(0.24, 0.42, 0.22))
+	var pts := PackedVector2Array()
+	for p in race_path: pts.append((Vector2(p.x, p.z) - centro + Vector2(lato, lato) / 2.0) / lato * N)
+	for raggio_col in [[7.0, Color(0.08, 0.08, 0.1)], [4.5, Color(0.92, 0.92, 0.9)]]:
+		for i in pts.size() - 1:
+			var a: Vector2 = pts[i]; var b: Vector2 = pts[i + 1]; var n := int(a.distance_to(b)) + 1
+			for j in n + 1:
+				var q := a.lerp(b, float(j) / n); var r: float = raggio_col[0]
+				img.fill_rect(Rect2i(int(q.x - r / 2), int(q.y - r / 2), int(r), int(r)), raggio_col[1])
+	img.generate_mipmaps()
+	hud_guida.minimappa.imposta(ImageTexture.create_from_image(img), centro, lato)
+
+## Classifica a destra: posizioni vere della gara (giocatore e avversari), aggiornate 4 volte al secondo.
+func _aggiorna_classifica() -> void:
+	if hud_guida == null: return
+	# 5/12: tempi in alto a sinistra, a ogni fotogramma. Per ora ogni gara e' un giro solo: finito il giro, il suo
+	# tempo resta e il cronometro del giro 2 aspetta (i giri veri arrivano col numero di giri per circuito).
+	var arrivato := finish_order.has(player)
+	var tempo: float = _arrivi.get(player, race_time)
+	if laps > 1:
+		hud_guida.tempi.imposta(tempo, _lap_times(player))
+	else:
+		hud_guida.tempi.imposta(tempo, [], true, 1.0 if arrivato else clampf(float(player_wp - 1) / maxf(race_path.size() - 1, 1.0), 0.0, 1.0))
+	_t_classifica += get_process_delta_time()
+	if _t_classifica < 0.25: return
+	_t_classifica = 0.0
+	# 5/12: tempo sul giro di ognuno (per ora un giro solo: corre finche' non arriva, poi resta fermo)
+	for c in finish_order:
+		if not _arrivi.has(c): _arrivi[c] = race_time
+	var righe := []
+	righe.append([_progress(player_wp if not finish_order.has(player) else race_path.size(), player), "YOU", true, _arrivi.get(player, race_time), player])
+	for r in racers:
+		var nome: String = CarCatalog.find(r.racer_body).get("name", "RIVAL") if r.racer_body != "" else "RIVAL"
+		righe.append([_progress(r.wp_index, r) if not r.finished else 1e9 - finish_order.find(r), nome, false, _arrivi.get(r, race_time), r])
+	if finish_order.has(player): righe[0][0] = 1e9 - finish_order.find(player)
+	righe.sort_custom(func(a, b): return a[0] > b[0])
+	var nomi := []; var io := 0; var tempi := []
+	for i in righe.size():
+		nomi.append(righe[i][1])
+		var t: float = righe[i][3]
+		var auto: Car = righe[i][4]
+		if laps > 1 and not finish_order.has(auto):
+			var ends: Array = _lap_ends.get(auto, [])
+			t = race_time - (ends[-1] if not ends.is_empty() else 0.0)   # tempo del giro in corso
+		tempi.append("%d:%05.2f" % [int(t) / 60, fmod(t, 60.0)])
+		if righe[i][2]: io = i
+	var titolo := "LAP %d/%d" % [mini(_laps_done(player) + 1, laps), laps] if laps > 1 else "ROUTE"
+	hud_guida.classifica.imposta(titolo, nomi, io, tempi)
+
+
+## 6/12/2026 (Stefano): dopo il traguardo l'auto va avanti da sola, senza gas, seguendo la strada.
+func _dopo_traguardo() -> void:
+	var m := city as Mountain
+	var avanti := player.global_position - player.global_transform.basis.z * 20.0
+	if m:
+		avanti = m.pts[m._k(m.nearest(player.global_position) + 12)]
+	var verso := avanti - player.global_position
+	verso.y = 0.0
+	player.in_throttle = 0.15
+	player.in_brake = 0.0
+	player.in_nitro = false
+	player.in_handbrake = false
+	player.in_steer = clampf(player.global_transform.basis.x.dot(verso.normalized()) * 2.5, -1.0, 1.0)
+
+
+## 6/12/2026 (Stefano: "una scritta a terra con finish... anche nei circuiti... e a percorso"): una fascia a scacchi
+## bianchi e neri di traverso sulla strada, con FINISH dipinto subito prima, sul traguardo (nei circuiti e' la linea di partenza).
+func _scritta_finish() -> void:
+	if race_path.size() < 2:
+		return
+	var p := race_path[race_path.size() - 1]
+	var dir := p - race_path[race_path.size() - 2]
+	dir.y = 0.0
+	dir = dir.normalized()
+	var m := city as Mountain
+	var largo := 2.0 * (m.road_half if m else 6.0)
+	if m:
+		var k := m.nearest(p)
+		p = m.pts[k]
+		dir = Vector3(m.tangents[k].x, 0, m.tangents[k].z).normalized()
+	var base := Transform3D(Basis.looking_at(dir, Vector3.UP), p + Vector3(0, 0.06, 0))
+	# scacchi: 2 file di quadretti
+	var img := Image.create(256, 32, false, Image.FORMAT_RGB8)   # grande: resta netta anche filtrata
+	for x in 256:
+		for y in 32:
+			img.set_pixel(x, y, Color(0.92, 0.92, 0.92) if (x / 16 + y / 16) % 2 == 0 else Color(0.05, 0.05, 0.05))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(largo, largo / 8.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = pm
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.transform = base
+	add_child(mi)
+	var scritta := Label3D.new()
+	scritta.text = "FINISH"
+	scritta.font_size = 256
+	scritta.pixel_size = largo / 2400.0
+	scritta.outline_size = 24
+	scritta.outline_modulate = Color(0.05, 0.05, 0.05)
+	scritta.double_sided = true
+	scritta.shaded = false
+	# sdraiata sulla strada, leggibile arrivando: 6 m prima della linea, nel verso della gara
+	scritta.transform = base * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0.0, 6.0))
+	add_child(scritta)

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://arte/shader/asfalto_manga.gdshader" id="1_ppgha"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/asphalt_02_alb_ht.png" id="2_4toch"]
+[ext_resource type="Texture2D" path="res://addons/road-generator/resources/road_texture.png" id="3_7m0qk"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ppgha")
+shader_parameter/linee = ExtResource("3_7m0qk")
+shader_parameter/asf_alb = ExtResource("2_4toch")
+shader_parameter/colore_asfalto = Color(0.2, 0.21, 0.24, 1)
+shader_parameter/scala = 0.1

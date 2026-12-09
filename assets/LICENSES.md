@@ -115,7 +115,6 @@ Creati da zero con `tools/audio/make_engine_sounds.py` (nessun campione esterno)
 | `blowoff.wav` | "Pssh" della valvola del turbo quando si molla il gas o si cambia marcia |
 | `pop_0..2.wav` | Scoppiettii dello scarico in rilascio |
 | `starter.wav` | Motorino di avviamento |
-| `siren.wav` | Sirena della polizia |
 
 ### Registrazioni scaricate
 
@@ -134,16 +133,14 @@ Tutte **CC0 1.0**, licenza verificata sulla pagina di ogni suono il 2026-10-30. 
 
 ### Traffico dalla v0.14 (05/11/2026) — `assets/cars_traffic/`
 
-Scaricati a mano da Stefano su Sketchfab (cartella "Auto-scaricate" del suo PC), tutti **CC BY 4.0**. File non modificati; in gioco sono preparati da `tools/bake_cars.gd` in `assets/cars_baked/` e le texture sono compresse a 512 px. Sono marchi reali con nomi inventati in gioco (Cruiser '67, Ranger 90, Kraft Berlina '98, Trail 4x4).
+Scaricati a mano da Stefano su Sketchfab (cartella "Auto-scaricate" del suo PC), tutti **CC BY 4.0**. File non modificati; in gioco sono preparati da `tools/bake_cars.gd` in `assets/cars_baked/` e le texture sono compresse a 512 px. Sono marchi reali con nomi inventati in gioco (Cruiser '67, Kraft Berlina '98).
 
 | File | Uso | Modello | Autore | Licenza | Pagina |
 |---|---|---|---|---|---|
 | `cars_traffic/impala_1967.glb` | traffico | Chevrolet Impala 1967 | Eques_inferno | CC BY 4.0 | https://sketchfab.com/3d-models/chevrolet-impala-1967-bce35ef0c10d41fdb3f7d8c4225144d2 |
-| `cars_traffic/defender_90.glb` | traffico | Land Rover Defender 90 Lowpoly | kekis69 | CC BY 4.0 | https://sketchfab.com/3d-models/land-rover-defender-90-lowpoly-88e5f30687ec4d508cebafa876e014d6 |
 | `cars_traffic/bmw_e46.glb` | traffico | Low Poly Car - BMW E46 1998 | ROH3D | CC BY 4.0 | https://sketchfab.com/3d-models/low-poly-car-bmw-e46-1998-d9bfd8126e754164b48ded833c017bbf |
-| `cars_traffic/jeep/` | traffico | jeep | mortalityrexotable | CC BY 4.0 | https://sketchfab.com/3d-models/jeep-81bfdc1da40647048b2f1da045f8d090 |
 
-La "Police car" di Mateusz Woliński (jeandiz, CC BY 4.0, https://sketchfab.com/3d-models/police-car-9166b13b6ae341f4bfc093edb71d74f4) è in `assets/cars_cc/police_car.glb` dal 04/11/2026.
+Tropical Race, 04/12/2026 (Stefano: "elimina tutto quello che riguarda la polizia"): tolti dal gioco gli inseguimenti e le auto della polizia. I modelli (Police car di jeandiz, Illinois '90 e Negotiator '80 di DanielZhabotinsky, Crown Victoria di haoliu95), le versioni preparate in `cars_baked/` e `audio/siren.wav` sono stati spostati in `NitroUnderground/DA-ELIMINARE/Tropical-Race-polizia-0412`.
 
 ### Auto vendibili della v0.15 (06/11/2026) — `assets/cars_cc/`
 
@@ -168,9 +165,6 @@ Scaricate ma non usate: Muscle Car Concept (ViktorKom; il modello ha porte e cof
 | `bmw_m3_e30.glb` | Kraft Sport '87 | [FREE] BMW M3 E30 | TinoD2 | https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422 | BMW; stemmi e loghi dei freni nascosti |
 | `datsun_280z.glb` | Sakura GT '78 | [FREE] Datsun 280Z | TinoD2 | https://sketchfab.com/3d-models/free-datsun-280z-0789ab2ece9442de94b3c41595e0ecbd | Datsun |
 | `delta_integrale.glb` | Sterrato Evo | FREE Lancia Delta HF Integrale evo 2 | begemot.988888 | https://sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7 | Lancia; stemma nascosto, adesivi di sponsor ancora nella texture |
-| `illinois_90_police.glb` | Polizia Illinois '90 | Illinois '90 Police cruiser - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/illinois-90-police-cruiser-low-poly-model-dc81625478a744649b210c7f248b0b6a | inventata |
-| `negotiator_80_police.glb` | Polizia Negotiator '80 | Negotiator '80 Cop Cruiser - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/negotiator-80-cop-cruiser-low-poly-model-945fd09f513f4d1ab19b6388a7ea7323 | inventata |
-| `crown_victoria_police.glb` | Polizia Interceptor '01 | 2001 Crown Victoria Police Interceptor Game Prop | haoliu95 | https://sketchfab.com/3d-models/2001-crown-victoria-police-interceptor-game-prop-9f30d360cee343efb5a441978ddb57bd | Ford |
 | `carter_98.glb` | Carter '98 (traffico) | Carter '98 - Low Poly Model | DanielZhabotinsky | https://sketchfab.com/3d-models/carter-98-low-poly-model-3af773617c7f481da2ba5d307412ce35 | inventata |
 | `conquer_89_pickup.glb` | Conquer '89 Pickup (traffico) | Conquer '89 Pickup - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f | inventata |
 | `cutlass_71.glb` | Monarch '71 (traffico) | Oldsmobile Cutlass Supreme Sedan '71 | barbo-autos | https://sketchfab.com/3d-models/oldsmobile-cutlass-supreme-sedan-71-78f76d386a4341b0b71745bdc50fd5ab | Oldsmobile; stemmi nascosti |
@@ -186,33 +180,26 @@ Scaricate ma non usate: Muscle Car Concept (ViktorKom; il modello ha porte e cof
 Stefano: "nel Dealer fammi trovare TUTTE le auto a disposizione per il progetto, così posso fare una cernita". Sono le altre
 20 auto della cartella `Asset-3D\Auto` del suo PC, tutte **CC BY 4.0** (autore, licenza e pagina letti dai dati dentro ogni .glb).
 Nel repository c'è **solo la versione preparata** da `tools/bake_cars.gd` (`assets/cars_baked/<id>.res`); gli originali restano
-in `Asset-3D\Auto` e, per prepararle di nuovo, vanno copiati in `assets/cars_new/` (cartella ignorata da git ed esclusa dalla build).
+in `Asset-3D\Auto` e, per prepararle di nuovo, vanno copiati in `assets/cars_new/` (i .glb sono ignorati da git ed esclusi dalla build).
+**Tropical Race, 04/12/2026:** le versioni preparate leggono le texture estratte dai .glb (`assets/cars_new/<file>_N.png`), che prima non erano nel
+repository: per questo 10 auto non si caricavano. Ora quelle texture sono nel repository e nella build (compresse, 1024 px).
+Tolte su richiesta di Stefano ("da cancellare senza pietà"): Muscle Concept, Rotore FD, Bokaroo '67, El Alamo '78, Rancher '50 Custom,
+Lightbody Lifted '85, Land Explorer, Militare M10 '86, Steppa 4x4 e Trail 4x4 (jeep del traffico): file preparati spostati in
+`NitroUnderground/DA-ELIMINARE/Tropical-Race-auto-0412`.
+Le maschere di verniciatura `cars_traffic/bmw_e46_vernice.png` e `cars_traffic/impala_1967_vernice.png` (04/12/2026) sono ricavate da Claude
+dalle texture di quei modelli (stessa licenza CC BY 4.0 e stessi autori).
+Poco dopo (Stefano: "cancella senza ritegno") tolte anche Pickup Hilo, Rancher '80 Lifted, Sakura 4x4, Stella G, Off-Road Racer,
+Buggy Dune, Jump Buggy e Ranger 90 (Defender del traffico): file in `NitroUnderground/DA-ELIMINARE/Tropical-Race-auto-0412-bis`.
 Le auto di marchi reali hanno un **nome inventato**, ma loghi e scritte del modello **non sono ancora stati tolti**: prima di
 tenerle (e comunque prima di una vendita) vanno controllate. Muscle Car Concept ha porte e cofano aperti nel file e la RX-7 una
 posa sbagliata (vedi sopra): sono al Dealer così come sono, per la cernita.
 
 | File originale | Nome in gioco (id) | Modello originale | Autore | Pagina | Marchio |
 |---|---|---|---|---|---|
-| `1986_chevrolet_m1009.glb` | Militare M10 '86 (`m10_86`) | 1986 Chevrolet M1009 | snafuj | https://sketchfab.com/3d-models/1986-chevrolet-m1009-d2a462c09f054bb093e360a263478732 | Chevrolet |
 | `2000_mercedes_c-class_w203.glb` | Stella C '00 (`stella_c00`) | 2000 Mercedes C-class W203 | RES1N | https://sketchfab.com/3d-models/2000-mercedes-c-class-w203-6cf3d6203793450ba9e6a572fc164c77 | Mercedes-Benz; senza texture |
 | `2012_chevrolet_camaro_zl1.glb` | Corsaro ZL '12 (`corsaro_zl`) | 2012 Chevrolet Camaro ZL1 | Ddiaz Design | https://sketchfab.com/3d-models/2012-chevrolet-camaro-zl1-cf2c1a032fa14828b94176ad526821f3 | Chevrolet |
-| `a_land_explorer.glb` | Land Explorer (`land_explorer`) | A Land Explorer (Free) | Danila Davydov | https://sketchfab.com/3d-models/a-land-explorer-free-343551d39d87444997962ed73a924917 | da verificare (forma simile a un fuoristrada reale) |
-| `bokaroo_67.glb` | Bokaroo '67 (`bokaroo_67`) | Bokaroo '67 - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/bokaroo-67-low-poly-model-22015d1863d6455aa31cfd738b972c50 | inventata |
-| `buggy_2.glb` | Buggy Dune (`buggy_dune`) | Buggy_2 | Rzyas | https://sketchfab.com/3d-models/buggy-2-983dc960e4c34a2688456b3c31821cd9 | nessuno; modello in centimetri, riscalato |
 | `chevrolet_c10_pickup_1963.glb` | Pickup C10 '63 (`pickup_63`) | Low Poly Car - Chevrolet C10 Pickup 1963 | tedpermana | https://sketchfab.com/3d-models/low-poly-car-chevrolet-c10-pickup-1963-679354c151984747bb74310ec5af8995 | Chevrolet; in centimetri, riscalato |
-| `dune_buggy_jump.glb` | Jump Buggy (`jump_buggy`) | Dune Buggy "jump" | XP_Frost | https://sketchfab.com/3d-models/dune-buggy-jump-c9838cac69904010923d5024168b0893 | nessuno; in centimetri, riscalato |
-| `el_alamo_78.glb` | El Alamo '78 (`el_alamo_78`) | El Alamo '78 - Low Poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/el-alamo-78-low-poly-model-41b3a5c0bc534817b3311c3736c403e6 | inventata |
-| `lightbody_lifted_85.glb` | Lightbody Lifted '85 (`lightbody_lifted`) | Lightbody Lifted '85 - Low poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/lightbody-lifted-85-low-poly-model-67beae18c3d24be68f9c8f0ec382d8e3 | inventata |
-| `mazda_rx_7_fd.glb` | Rotore FD (`rotore_fd`) | Mazda RX-7 FD | Lexyc16 | https://sketchfab.com/3d-models/mazda-rx-7-fd-d35ff630df614771b82e7b2f59035b1e | Mazda |
 | `mercedes_190e_evo_1982_3d_model_free.glb` | Stella 190 Evo (`stella_190`) | Mercedes 190E EVO 1982 3D Model Free | Betier Models | https://sketchfab.com/3d-models/mercedes-190e-evo-1982-3d-model-free-15e5576f4b724f2db357165caed3492b | Mercedes-Benz |
-| `mercedes_benz_g_class_w263.glb` | Stella G (`stella_g`) | Mercedes Benz G-class W263 | Lexyc16 | https://sketchfab.com/3d-models/mercedes-benz-g-class-w263-1a2a52b16cad4e618af347461817895c | Mercedes-Benz |
-| `muscle_car_concept.glb` | Muscle Concept (`muscle_concept`) | Muscle Car Concept | ViktorKom | https://sketchfab.com/3d-models/muscle-car-concept-aa5dbdc7d492478ababfd4d385b8339f | inventata; in centimetri, riscalato |
-| `nissan_4x4.glb` | Sakura 4x4 (`sakura_4x4`) | Nissan 4x4 | Gabee | https://sketchfab.com/3d-models/nissan-4x4-9d39d85373e14f54a02b95f0e2852546 | Nissan |
-| `no_budget_soviet_jeep.glb` | Steppa 4x4 (`steppa_4x4`) | No Budget Soviet Jeep | Jorma Rysky | https://sketchfab.com/3d-models/no-budget-soviet-jeep-067ec77c3af840b699286aec46912570 | da verificare (forma di un fuoristrada sovietico reale) |
-| `off_road_4x4_racer_with_4_different_skins.glb` | Off-Road Racer (`offroad_racer`) | Off Road 4X4 racer with 4 different skins | Duane's Mind | https://sketchfab.com/3d-models/off-road-4x4-racer-with-4-different-skins-b065496a2a8a4bf6ba6ab4e4fe5ce133 | inventata |
-| `rancher_50_custom.glb` | Rancher '50 Custom (`rancher_50`) | Rancher '50 Custom - Low Poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/rancher-50-custom-low-poly-model-7f75854aba96417f8279bd9f1b24e6b2 | inventata |
-| `rancher_80_lifted.glb` | Rancher '80 Lifted (`rancher_80`) | Rancher '80 Lifted - Low Poly model | Daniel Zhabotinsky | https://sketchfab.com/3d-models/rancher-80-lifted-low-poly-model-fbf1767c4c3a450caa59c6431af79263 | inventata |
-| `toyota_pickup_truck.glb` | Pickup Hilo (`pickup_hilo`) | Toyota Pickup truck | alban | https://sketchfab.com/3d-models/toyota-pickup-truck-cad83751a295463bbb8b823c11a181ea | Toyota |
 
 ## Paesaggio realistico (Sketchfab, CC-BY 4.0) — `assets/scenery/`
 
@@ -337,6 +324,7 @@ Scaricati l'8/11/2026 (libreria nei file di progetto: `libreria-3d/ambientazione
 | File | Cosa è | Fonte | Licenza | Modifiche |
 |---|---|---|---|---|
 | `PermanentMarker-Regular.ttf` | Font "a pennarello" delle scritte neon del dealer (v0.20) | [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) di Font Diner, da [google/fonts](https://github.com/google/fonts/tree/main/apache/permanentmarker) (08/11/2026) | Apache 2.0 (uso commerciale permesso; testo in `PermanentMarker-LICENSE.txt`) | — |
+| `ChakraPetch-Bold.ttf`, `ChakraPetch-SemiBold.ttf` | Font dell'interfaccia di gara e del menu di Tropical Race (04/12/2026) | [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) di Cadson Demak, da google/fonts | SIL Open Font License 1.1 (uso commerciale permesso; testo in `ChakraPetch-OFL.txt`) | — |
 
 Le icone al neon della v0.20 (garage, bomboletta, chiave e cacciavite, pezzi del tuning) sono
 disegnate nel codice (`scripts/neon.gd`): nostre, nessun file.
@@ -395,3 +383,41 @@ piante e le rocce sono modelli **già nel repository** e già registrati qui sop
 `assets/scenery/coast_arabic_palm.glb` (Arabic Palmtree, rodrigogelmi), albero `env/oak.glb`, pino
 `env/pine_tree.glb`, erba `env/grass_patches.glb`, rocce `env/boulders.glb`. I modelli Fab della
 cartella Asset-3D\Fab **non** sono usati (la loro licenza non permette di metterli nel repository).
+
+## Strade dei circuiti e minimappe (Tropical Race, 04/12/2026)
+
+| Cosa | Da dove | Licenza |
+|---|---|---|
+| `addons/road-generator/` | Plugin [Godot Road Generator](https://github.com/TheDuckCow/godot-road-generator) v0.9.5 di Moo-Ack! Productions (TheDuckCow) | MIT (testo in `addons/road-generator/LICENSE`) |
+| `assets/strade/<circuito>.scn` | Strade degli 8 circuiti (l'Interstate con due carreggiate) generate col plugin dal nostro tracciato (`tools/cuoci_strada.tscn`) e salvate come mesh, con il nostro materiale `arte/stile/asfalto_manga.tres` | nostre |
+| `assets/minimappe/<circuito>.png/.json` | Foto dall'alto dei circuiti fatte dal gioco stesso (`tools/fotografa_circuito.tscn`) | nostre |
+| `assets/carte_circuiti/<circuito>.png` | Immagini delle carte del menu: foto da terra fatte dal gioco stesso (`tools/foto_carta.tscn`); il cartello ROUTE 66 sulla carta del deserto e' disegnato da noi (scudo stradale generico, carattere Chakra Petch) | nostre |
+
+## Kit ambientali dei circuiti (Nitro-Races, 04/12/2026)
+
+Fatti da zero da noi, niente modelli o foto scaricati: licenza nostra, nessun credito di terzi.
+
+| Cosa | Come e' fatto | Licenza |
+|---|---|---|
+| `assets/edifici_nostri/casa_finlandese_*.glb`, `sauna_*.glb`, `capanno_*.glb` | Kit Rally Finland: case della nostra libreria modulare (Blender + Python, Kit-Tropical-Race/builder-edifici, tipi nuovi in `regole_edifici.json`), muri con la texture di assi disegnata da noi (`texture_kit/disegna_texture_kit.py`) dentro il .glb | nostre |
+| `arte/piante_nostre/abete_neve.tscn`, `betulla_neve.tscn`, `catasta.tscn` (+ `_mesh.res`) | Kit Rally Finland: geometria da `arte/piante_nostre/costruisci_piante.gd` (`--solo=...`) | nostre |
+| `arte/piante_nostre/texture/abete_neve.png`, `corteccia_betulla.png`, `rametti_betulla.png`, `catasta_testate.png`, `catasta_lato.png` | Disegnate in Python da `arte/piante_nostre/disegna_texture_piante.py` | nostre |
+| `assets/edifici_nostri/casa_indiana_*.glb`, `negozio_indiano_*.glb` | Kit New Delhi: libreria modulare, muri con intonaco scolorito e saracinesche disegnati da noi (`texture_kit/disegna_texture_kit.py`) | nostre |
+| `assets/edifici_nostri/palazzina_mattoni_*.glb`, `magazzino_mattoni_*.glb`, `diner_*.glb` | Kit Chicago Night: libreria modulare, mattoni disegnati da noi | nostre |
+| `arte/piante_nostre/neem.tscn`, `banyan.tscn`, `tempietto.tscn`, `serbatoio.tscn` (+ `_mesh.res`), `texture/chioma_neem.png`, `chioma_banyan.png` | Kit New Delhi: `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
+| `assets/western/planks.png`, `shingles.png` | Paese western di Road 66 (`scripts/western_town.gd`): assi di legno e scandole disegnate da noi in Python (PIL), 8/12/2026; edifici e rocce del deserto (`Desert.roccia`) fatti nel codice, nessun file | nostre |
+| `assets/edifici_nostri/chalet_*.glb`, `fienile_*.glb`, `chiesetta_*.glb`, `campanile_*.glb` | Kit Alpine Circuit: libreria modulare, piano terra in pietra, assi di larice e tetti di lose disegnati da noi (`pietra`, `assi`, `lose`, `intonaco_lago`) | nostre |
+| `assets/edifici_nostri/villa_lago_*.glb`, `casa_lago_*.glb`, `campanile_lago_*.glb` | Kit Italian Lakes: libreria modulare, intonaco a calce e coppi disegnati da noi (`intonaco_lago`, `coppi`, `pietra`) | nostre |
+| `arte/piante_nostre/abete_alpino`, `larice`, `fiori`, `fontana`, `staccionata`, `cipresso`, `ulivo`, `oleandro`, `limone_vaso`, `barca`, `pontile`, `lampione` (`.tscn` + `_mesh.res`) e `texture/abete_alpino.png`, `larice.png`, `fiori.png`, `chioma_cipresso.png`, `chioma_ulivo.png`, `chioma_oleandro.png`, `chioma_limone.png` | Kit Alpine e Italian Lakes: `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
+| `arte/piante_nostre/abete_nero`, `faggio`, `felce`, `frassino`, `cartello_autobahn`, `barriera_antirumore`, `cespuglio`, `siepe`, `paletto`, `balla_fieno` (`.tscn` + `_mesh.res`) e `texture/abete_nero.png`, `chioma_faggio.png`, `chioma_frassino.png`, `felce.png`, `cartello_autobahn.png`, `barriera_antirumore.png`, `cespuglio.png`, `siepe.png` | Kit Autobahn Black Forest e arredi di campagna (6/12/2026): `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
+| `arte/piante_nostre/pino_domestico`, `lavanda`, `muretto`, `muretto_grigio`, `ginestrone`, `pecora` (`.tscn` + `_mesh.res`) e `texture/chioma_pino_domestico.png`, `lavanda.png`, `chioma_ginestrone.png` | Kit French Riviera e Isle of Man (6/12/2026): `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
+| `arte/piante_nostre/partenone`, `colonna_rovina` (`.tscn` + `_mesh.res`) e `texture/marmo.png` | Kit Grecia (6/12/2026): tempio a colonne disegnato da noi, ispirato al Partenone (monumento antico, nessun marchio) | nostre |
+| `arte/piante_nostre/ciliegio`, `torii`, `lanterna_pietra`, `pagoda` (`.tscn` + `_mesh.res`) e `texture/chioma_ciliegio.png` | Kit Tokyo (6/12/2026): `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
+| `arte/piante_nostre/eucalipto`, `opera_house` (`.tscn` + `_mesh.res`) e `texture/chioma_eucalipto.png` | Kit Sydney (6/12/2026): eucalipto (chioma del frassino ricolorata) e teatro a vele disegnato da noi, ispirato alla Opera House di Sydney (edificio reale: nessun logo o marchio, forma semplificata nostra) | nostre |
+| `arte/piante_nostre/torre_dubai` (`.tscn` + `_mesh.res`) | Kit Dubai (6/12/2026): torre a gradoni a tre ali alta 300 m, disegnata da noi, ispirata al Burj Khalifa (edificio reale: nessun logo o marchio, forma semplificata nostra) | nostre |
+| `assets/edifici_nostri/fattoria_foresta_nera_*`, `casa_graticcio_*`, `area_servizio_*`, `villa_riviera_*`, `casa_villaggio_provenza_*`, `mas_provenzale_*`, `casa_pietra_manx_*`, `cottage_irlandese_*`, `pub_irlandese_*`, `casa_pescatori_*`, `casa_cicladica_*`, `casa_neoclassica_*`, `taverna_greca_*`, `machiya_*`, `casa_giapponese_*`, `negozio_tokyo_*`, `palazzo_tokyo_*`, `palazzo_tokyo_sushi_*`, `torre_tokyo_*`, `hotel_torre_*`, `palazzo_residenziale_*`, `bungalow_*`, `banca_*`, `casino_*`, `magazzino_portuale_*`, `ristorante_hotel_*`, `supermercato_*` (`.glb` e texture `_*.png` accanto) | Kit dei circuiti nuovi (6/12/2026) e dei porti: libreria modulare (`assembla_casa.py` + `regole_edifici.json`), intonaci, legni, pietre e vetrate disegnati da noi (`texture_kit/disegna_texture_kit.py`). Le scritte delle insegne di Tokyo (RAMEN, KARAOKE, SUSHI) sono Label3D col font ChakraPetch (OFL) | nostre |
+
+- 2026-12-06 (notte): `arte/shader/neon.gdshader`, `arte/shader/schermo.gdshader`, `arte/shader/contorno_monumento.gdshader`, `tools/controlla_terreno.*` and `assets/schermi/schermo_1..6.png` (downscaled from our own circuit cards) are original work of this project. Japanese shop signs in Tokyo use the operating system's Japanese font through Godot `SystemFont` (Yu Gothic / Meiryo on Windows): no font file is shipped with the game.
+- 2026-12-06 (notte): `assets/ore/ora_*.png` (screenshots of our own Greece track), `assets/audio/ruota_tick.wav` and `assets/audio/ruota_fine.wav` (synthesised by our own script) are original work of this project.
+- 2026-12-08: `scripts/paesino.gd` (villages inside a boundary: streets, access roads, gardens) is original work of this project; it only uses models already listed here (our own building and plant libraries).
+- 2026-12-08 (evening): the city parks in `scripts/night_city.gd` (lawn, iron railings, paths) are procedural geometry made in this project; trees, lamps and fountain are our own models already listed.

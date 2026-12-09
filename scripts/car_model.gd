@@ -3,7 +3,7 @@ extends RefCounted
 ## Builds the car models from the catalog's detailed glTF cars (see assets/LICENSES.md), or a
 ## blocky placeholder made of primitive meshes if the model is missing.
 ## The front points to -Z.
-## Every model has WheelFL/FR/RL/RR pivots and the tail_mat meta (police: siren_red/siren_blue).
+## Every model has WheelFL/FR/RL/RR pivots and the tail_mat meta.
 
 ## Materials whose meshes belong to a wheel in the detailed glTF cars (tyres, rims, brakes).
 ## "rim" only at a word start, so "Trim" does not count.
@@ -18,6 +18,7 @@ static var _merged := {}
 static var bake_mode := false
 ## Node or material names left out of the car being built (catalog "hide": logos, a backdrop).
 static var _hide: Array = []
+static var _opaque := {}  # see-through material -> opaque copy (catalog "opaque")
 const BAKED_DIR := "res://assets/cars_baked/"
 ## Beyond this distance from the camera (metres) a prepared car shows its light far version: the
 ## detailed body and wheels are drawn only up close (v0.16, the phone lagged with 30 detailed cars).
@@ -66,15 +67,15 @@ static func box(parent: Node3D, size: Vector3, pos: Vector3, material: Material,
 	return mi
 
 
-## body: KayKit model name (car_sedan, car_hatchback, car_stationwagon, car_taxi, car_police).
+## body: CarCatalog id.
 ## A paint with alpha 0 keeps the model's own colours.
-static func build(paint: Color, police := false, body := "") -> Node3D:
+static func build(paint: Color, body := "") -> Node3D:
 	if body == "":
-		body = "police_car" if police else CarCatalog.GARAGE[0]
+		body = CarCatalog.GARAGE[0]
 	var entry := CarCatalog.find(body)
 	if not entry.is_empty() and (ResourceLoader.exists(baked_path(body)) or ResourceLoader.exists(CarCatalog.model_path(entry))):
 		return build_generic(paint, entry)
-	return build_blocky(paint, police)
+	return build_blocky(paint)
 
 
 ## Transform of node relative to root (works before the model is in the scene tree).
@@ -158,6 +159,9 @@ static func build_generic(paint: Color, entry: Dictionary) -> Node3D:
 					front += z
 		if bounds.size.x > bounds.size.z and rear < front:
 			turn += PI  # the back of the car would end up at the front
+	# Nitro-Races (4/12): catalog "flip" turns the car round after the guess (Stella C '00 drove backwards).
+	if entry.get("flip", false):
+		turn += PI
 	var r := Basis(Vector3.UP, turn)
 	var rb: AABB = Transform3D(r, Vector3.ZERO) * bounds
 	var k: float = entry["len"] / maxf(rb.size.z, 0.001)
@@ -275,20 +279,29 @@ static func _from_merged(data: Dictionary, entry: Dictionary, paint_mat: Materia
 ## (catalog "paint") gets a copy of that material tinted with `color`, so textured bodies keep
 ## their details. Returns the copies, so the dealer can change their colour live. Alpha 0 = the
 ## car's own colours (nothing done).
-static func paint_model(model: Node3D, id: String, color: Color) -> Array[StandardMaterial3D]:
-	var out: Array[StandardMaterial3D] = []
+## Nitro-Races (4/12): with the B2 style on, the car's materials have become B2 shader materials
+## (StileB2); the paint is found again through the original material they keep in "b2_src", and
+## the copy is turned to B2 here, so set_paint() can change its colour live.
+static func paint_model(model: Node3D, id: String, color: Color) -> Array[Material]:
+	var out: Array[Material] = []
 	var key: String = CarCatalog.find(id).get("paint", "")
 	if key == "" or color.a <= 0.0:
 		return out
 	var copies := {}
+	var masked := CarCatalog.find(id).has("paint_mask")
 	for n in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi.mesh == null:
+			continue
+		# With a paint mask the wheels share the body texture: they keep their own colours.
+		if masked and (String(mi.name).begins_with("Wheel") or String(mi.get_parent().name).begins_with("Wheel")):
 			continue
 		for i in mi.mesh.get_surface_count():
 			var src := mi.get_surface_override_material(i)
 			if src == null:
 				src = mi.mesh.surface_get_material(i)
+			if src is ShaderMaterial and src.has_meta("b2_src"):
+				src = src.get_meta("b2_src")
 			if not (src is StandardMaterial3D) or src.resource_name != key:
 				continue
 			if not copies.has(src):
@@ -299,10 +312,33 @@ static func paint_model(model: Node3D, id: String, color: Color) -> Array[Standa
 					# or the shell under it shows through in spots.
 					c.grow = true
 					c.grow_amount = CarCatalog.find(id)["paint_grow"]
-				copies[src] = c
-				out.append(c)
+				var b2 := StileB2._b2(c, true) if StileB2._toon else null
+				var entry := CarCatalog.find(id)
+				if entry.has("paint_mask"):
+					# Body painted in the same texture as the rest (Kraft Berlina): only the mask's white is painted.
+					if b2 == null:
+						continue
+					b2 = b2.duplicate()
+					b2.set_shader_parameter("colore", (src as StandardMaterial3D).albedo_color)
+					b2.set_shader_parameter("usa_vernice", true)
+					b2.set_shader_parameter("tex_vernice", load(entry["paint_mask"]))
+					b2.set_shader_parameter("vernice", color)
+					b2.set_shader_parameter("vernice_base", entry.get("paint_base", 0.6))
+				copies[src] = b2 if b2 else c
+				out.append(copies[src])
 			mi.set_surface_override_material(i, copies[src])
 	return out
+
+
+## Changes the colour of a paint material made by paint_model (standard or B2).
+static func set_paint(m: Material, color: Color) -> void:
+	if m is StandardMaterial3D:
+		(m as StandardMaterial3D).albedo_color = color
+	elif m is ShaderMaterial:
+		if (m as ShaderMaterial).get_shader_parameter("usa_vernice"):
+			(m as ShaderMaterial).set_shader_parameter("vernice", color)
+		else:
+			(m as ShaderMaterial).set_shader_parameter("colore", color)
 
 
 ## Drops the far version of a model and always shows the detailed one (the player's car).
@@ -315,16 +351,9 @@ static func keep_detailed(model: Node3D) -> void:
 			(n as MeshInstance3D).visibility_range_end = 0.0
 
 
-## Tail-light material and, for the police, the siren lights on the roof.
+## Tail-light material.
 static func _finish(root: Node3D, entry: Dictionary, tail: StandardMaterial3D, bounds_y: float) -> Node3D:
 	root.set_meta("tail_mat", tail)
-	if entry["id"].contains("police"):
-		var red := mat(Color(0.5, 0, 0), Color(1, 0.05, 0.05), 0.3)
-		var blue := mat(Color(0, 0, 0.5), Color(0.1, 0.3, 1), 0.3)
-		box(root, Vector3(0.5, 0.12, 0.3), Vector3(-0.3, bounds_y + 0.02, 0.0), red)
-		box(root, Vector3(0.5, 0.12, 0.3), Vector3(0.3, bounds_y + 0.02, 0.0), blue)
-		root.set_meta("siren_red", red)
-		root.set_meta("siren_blue", blue)
 	return root
 
 
@@ -343,6 +372,17 @@ static func _apply_paint(mi: MeshInstance3D, entry: Dictionary, paint_mat: Mater
 	for i in mi.mesh.get_surface_count():
 		var src := mi.mesh.surface_get_material(i)
 		var key: String = src.resource_name if src else ""
+		# Nitro-Races (4/12): catalog "opaque" for cars whose whole body is one see-through material
+		# (Kraft Berlina '98): see-through materials are left out of the B2 style, so the car looked washed out.
+		if entry.get("opaque", false) and src is StandardMaterial3D and (src as StandardMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			if not _opaque.has(src):
+				var o := (src as StandardMaterial3D).duplicate() as StandardMaterial3D
+				o.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+				o.metallic = 0.0
+				o.roughness = 0.6
+				_opaque[src] = o
+			mi.set_surface_override_material(i, _opaque[src])
+			continue
 		if key != "" and key == entry.get("paint", "") and paint_mat:
 			mi.set_surface_override_material(i, paint_mat)
 		elif key != "" and key == entry.get("tail", ""):
@@ -511,7 +551,7 @@ static func _material_names(mi: MeshInstance3D) -> String:
 
 
 ## Placeholder car made of boxes, used when a model file is missing.
-static func build_blocky(paint: Color, police := false) -> Node3D:
+static func build_blocky(paint: Color) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Model"
 	var body := Node3D.new()
@@ -522,20 +562,15 @@ static func build_blocky(paint: Color, police := false) -> Node3D:
 	var dark := mat(Color(0.05, 0.05, 0.07), Color.BLACK, 0.0, 0.2, 0.2)
 	var glass := mat(Color(0.08, 0.1, 0.16), Color.BLACK, 0.0, 0.5, 0.1)
 
-	if police:
-		box(body, Vector3(1.9, 0.55, 4.3), Vector3(0, 0.6, 0), mat(Color(0.92, 0.92, 0.95), Color.BLACK, 0.0, 0.4, 0.3))
-		box(body, Vector3(1.94, 0.3, 1.9), Vector3(0, 0.55, 0.1), dark)
-	else:
-		box(body, Vector3(1.9, 0.5, 4.2), Vector3(0, 0.58, 0), paint_mat)
-		# front splitter and side skirts give a "tuned" silhouette
-		box(body, Vector3(1.96, 0.12, 4.0), Vector3(0, 0.36, 0), dark)
+	box(body, Vector3(1.9, 0.5, 4.2), Vector3(0, 0.58, 0), paint_mat)
+	# front splitter and side skirts give a "tuned" silhouette
+	box(body, Vector3(1.96, 0.12, 4.0), Vector3(0, 0.36, 0), dark)
 	box(body, Vector3(1.6, 0.45, 2.0), Vector3(0, 1.05, 0.25), glass)
-	box(body, Vector3(1.5, 0.06, 1.7), Vector3(0, 1.29, 0.25), paint_mat if not police else mat(Color.WHITE))
+	box(body, Vector3(1.5, 0.06, 1.7), Vector3(0, 1.29, 0.25), paint_mat)
 
-	if not police:
-		box(body, Vector3(1.8, 0.07, 0.45), Vector3(0, 1.08, 1.95), paint_mat)
-		box(body, Vector3(0.08, 0.25, 0.2), Vector3(-0.6, 0.92, 1.95), dark)
-		box(body, Vector3(0.08, 0.25, 0.2), Vector3(0.6, 0.92, 1.95), dark)
+	box(body, Vector3(1.8, 0.07, 0.45), Vector3(0, 1.08, 1.95), paint_mat)
+	box(body, Vector3(0.08, 0.25, 0.2), Vector3(-0.6, 0.92, 1.95), dark)
+	box(body, Vector3(0.08, 0.25, 0.2), Vector3(0.6, 0.92, 1.95), dark)
 
 	var head := mat(Color.WHITE, Color(1, 0.97, 0.85), 4.0)
 	box(body, Vector3(0.45, 0.14, 0.06), Vector3(-0.6, 0.65, -2.11), head)
@@ -544,14 +579,6 @@ static func build_blocky(paint: Color, police := false) -> Node3D:
 	box(body, Vector3(0.5, 0.12, 0.06), Vector3(-0.6, 0.68, 2.11), tail, "TailL")
 	box(body, Vector3(0.5, 0.12, 0.06), Vector3(0.6, 0.68, 2.11), tail, "TailR")
 	root.set_meta("tail_mat", tail)
-
-	if police:
-		var red := mat(Color(0.5, 0, 0), Color(1, 0.05, 0.05), 0.2)
-		var blue := mat(Color(0, 0, 0.5), Color(0.1, 0.3, 1), 0.2)
-		box(body, Vector3(0.6, 0.18, 0.4), Vector3(-0.35, 1.4, 0.2), red)
-		box(body, Vector3(0.6, 0.18, 0.4), Vector3(0.35, 1.4, 0.2), blue)
-		root.set_meta("siren_red", red)
-		root.set_meta("siren_blue", blue)
 
 	var tire := mat(Color(0.03, 0.03, 0.03), Color.BLACK, 0.0, 0.0, 0.9)
 	var rim := mat(Color(0.75, 0.75, 0.8), Color.BLACK, 0.0, 0.9, 0.2)

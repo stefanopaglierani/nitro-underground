@@ -4,10 +4,14 @@ Ogni circuito è un piccolo file di testo in questa cartella:
 
 | File | Circuito |
 |---|---|
-| `montagna.txt` | Passo alpino |
-| `costa.txt` | Riviera |
-| `citta_notte.txt` | Downtown (città di notte) |
-| `deserto.txt` | Route 66 |
+| `montagna.txt` | Alpine Circuit |
+| `costa.txt` | Puerto Rico |
+| `citta_notte.txt` | Chicago Night |
+| `deserto.txt` | Road 66 |
+| `autostrada.txt` | Interstate 80 (doppia carreggiata) |
+| `lago.txt` | Italian Lakes |
+| `delhi.txt` | New Delhi |
+| `finlandia.txt` | Rally Finland (innevato) |
 
 Si apre con un qualsiasi editor di testo (Blocco note va benissimo) e si legge come un
 navigatore: **un pezzo di strada per riga**, dalla partenza fino a tornare al via. Il gioco

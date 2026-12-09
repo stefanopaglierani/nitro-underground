@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/limone_vaso_mesh.res" id="1_yfaqj"]
+
+[node name="Limone Vaso" type="MeshInstance3D" unique_id=1526157957]
+mesh = ExtResource("1_yfaqj")

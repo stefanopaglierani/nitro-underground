@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/muretto_grigio_mesh.res" id="1_3fdad"]
+
+[node name="Muretto Grigio" type="MeshInstance3D" unique_id=1428252816]
+mesh = ExtResource("1_3fdad")

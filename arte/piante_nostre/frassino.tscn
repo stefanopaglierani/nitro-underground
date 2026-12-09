@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/frassino_mesh.res" id="1_uihrb"]
+
+[node name="Frassino" type="MeshInstance3D" unique_id=278966075]
+mesh = ExtResource("1_uihrb")

@@ -16,8 +16,13 @@ extends RefCounted
 ##   ESSE DESTRA|SINISTRA <gradi> [raggio]  long S bend (two opposite bends)
 ##   SALITA <percento> / DISCESA <percento> / PIANO   grade of the road from here on
 ##   PARTENZA                           start and finish line here
+##   APERTO                             a route, not a circuit: the road is NOT closed (6/12/2026)
+##   ARRIVO                             finish line of a route (APERTO) here
+##   INIZIO <x> <z> <gradi>             where the road begins in the world and which way it heads (0 = east,
+##                                      90 = south); the road is then NOT centred on the origin (8/12/2026)
 ## The loop is closed automatically: the turns are trimmed so they add up to a full circle and
-## the straights are stretched or shortened a little so the end meets the start.
+## the straights are stretched or shortened a little so the end meets the start. With APERTO the
+## road stays open: it starts at the first line and ends at the last one, as written.
 
 const DEFAULT_RADIUS := 60.0
 const HAIRPIN_RADIUS := 16.0
@@ -32,6 +37,13 @@ var points := PackedVector2Array()
 var grades := PackedFloat32Array()
 ## Where the start line is, as a fraction of the lap (0..1), or -1 to let the level choose.
 var start_frac := -1.0
+## Routes (APERTO): the road is not closed; finish line as a fraction of the road, or -1 (the end).
+var aperto := false
+var finish_frac := -1.0
+## INIZIO: fixed first point and heading (radians); without it the road is centred on the origin.
+var inizio_fisso := false
+var inizio_pos := Vector2.ZERO
+var inizio_dir := 0.0
 ## Problems found while reading the file (shown in the log).
 var warnings: PackedStringArray = []
 ## Pieces after closing: [kind, value, radius, grade]; kind "S" straight (value = length),
@@ -118,6 +130,15 @@ func parse(text: String) -> void:
 				grade = 0.0
 			"PARTENZA":
 				start_piece = pieces.size()
+			"APERTO":
+				aperto = true
+			"INIZIO":
+				if nums.size() >= 2:
+					inizio_fisso = true
+					inizio_pos = Vector2(nums[0], nums[1])
+					inizio_dir = deg_to_rad(nums[2]) if nums.size() > 2 else 0.0
+			"ARRIVO":
+				pieces.append(["FINISH", 0.0, 0.0, grade])
 			_:
 				warnings.append("riga %d: non capisco '%s'" % [line_no, cmd])
 	if start_piece >= 0:
@@ -126,8 +147,9 @@ func parse(text: String) -> void:
 
 ## Closes the loop and draws the points.
 func build() -> void:
-	_close_heading()
-	_close_position()
+	if not aperto:
+		_close_heading()
+		_close_position()
 	_trace()
 
 
@@ -220,14 +242,17 @@ func _end_point() -> Vector2:
 func _trace() -> void:
 	points.clear()
 	grades.clear()
-	var pos := Vector2.ZERO
-	var h := 0.0
+	var pos := inizio_pos if inizio_fisso else Vector2.ZERO
+	var h := inizio_dir if inizio_fisso else 0.0
 	var length := 0.0
 	var start_len := -1.0
+	var finish_len := -1.0
 	for p in pieces:
 		var g: float = p[3]
 		if p[0] == "START":
 			start_len = length
+		elif p[0] == "FINISH":
+			finish_len = length
 		elif p[0] == "S":
 			var n := maxi(int(round(p[1] / STEP)), 1)
 			var d := Vector2(cos(h), sin(h))
@@ -253,6 +278,10 @@ func _trace() -> void:
 			length += arc
 	if start_len >= 0.0 and length > 0.0:
 		start_frac = start_len / length
+	if finish_len >= 0.0 and length > 0.0:
+		finish_frac = finish_len / length
+	if inizio_fisso:
+		return
 	# Centre the circuit on the origin.
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)

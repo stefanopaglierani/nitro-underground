@@ -2,5 +2,7 @@
 build/
 export_credentials.cfg
 # Originals of the v0.28 dealer cars (they stay in Asset-3D\Auto): only their baked versions are kept.
-assets/cars_new/
+# Their textures (assets/cars_new/*.png) ARE kept: the baked cars read them (4/12/2026).
+assets/cars_new/*.glb
+assets/cars_new/*.glb.import
 

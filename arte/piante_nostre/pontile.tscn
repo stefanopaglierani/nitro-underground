@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/pontile_mesh.res" id="1_ullke"]
+
+[node name="Pontile" type="MeshInstance3D" unique_id=475827744]
+mesh = ExtResource("1_ullke")

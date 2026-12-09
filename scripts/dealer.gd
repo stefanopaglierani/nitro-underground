@@ -60,7 +60,7 @@ var _tune_buy: Neon.NeonButton
 var _tune_page: Label
 ## The part shown on the tuning card (index in Tuning.PARTS).
 var _part := 0
-var _paint_mats: Array[StandardMaterial3D] = []
+var _paint_mats: Array[Material] = []
 var _view: SubViewportContainer
 var _stage: Node3D
 var _cam: Camera3D
@@ -80,6 +80,7 @@ var _leaving := false
 
 
 func _ready() -> void:
+	preload("res://scripts/stile_b2.gd").install(get_tree())   # Tropical Race: stile B2 (4/12)
 	DisplayServer.screen_set_keep_on(true)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_viewport().disable_3d = true
@@ -106,7 +107,7 @@ func _ready() -> void:
 	resized.connect(_place_camera)
 	_build_floor()
 	_status = UiKit.label(28)
-	_status.text = "Carico l'auto..."
+	_status.text = "Loading the car..."
 	_status.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -182,7 +183,7 @@ func _build_header() -> void:
 	tabs.offset_bottom = 152
 	tabs.add_theme_constant_override("separation", 14)
 	add_child(tabs)
-	for t in [["mine", "LE MIE AUTO", Neon.CYAN, "my_cars"], ["shop", "IN VENDITA", Neon.YELLOW, "for_sale"], ["tune", "TUNING", Neon.LIME, "tuning"]]:
+	for t in [["mine", "MY CARS", Neon.CYAN, "my_cars"], ["shop", "FOR SALE", Neon.YELLOW, "for_sale"], ["tune", "TUNING", Neon.LIME, "tuning"]]:
 		var b := Neon.NeonButton.new().setup(t[1], t[3], t[2], false, 22)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_on_tab.bind(t[0]))
@@ -231,7 +232,7 @@ func _build_header() -> void:
 ## VERNICIATURA bottom left, the main button (drive / buy / buy a new one) in the middle with
 ## VENDI beside it, TUNING bottom right.
 func _build_bottom() -> void:
-	_paint_button = Neon.NeonButton.new().setup("VERNICIATURA", "paint", Neon.PINK, true, 21)
+	_paint_button = Neon.NeonButton.new().setup("PAINT", "paint", Neon.PINK, true, 21)
 	_paint_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_paint_button.offset_left = 18
 	_paint_button.offset_right = 178
@@ -258,7 +259,7 @@ func _build_bottom() -> void:
 	_action.pressed.connect(_on_action)
 	add_child(_action)
 
-	_sell = Neon.NeonButton.new().setup("VENDI", "wallet", Neon.RED, false, 22)
+	_sell = Neon.NeonButton.new().setup("SELL", "wallet", Neon.RED, false, 22)
 	_sell.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_sell.offset_left = 214
 	_sell.offset_right = 444
@@ -282,7 +283,7 @@ func _build_color_panel() -> void:
 	box.add_theme_constant_override("separation", 10)
 	_color_panel.add_child(box)
 	var t := Neon.label(30, Neon.PINK, 8)
-	t.text = "VERNICIATURA"
+	t.text = "PAINT"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
 	var grid := GridContainer.new()
@@ -451,23 +452,23 @@ func _show_car() -> void:
 			_preview = null
 		_name.text = ""
 		_info.text = ""
-		_status.text = "Hai già tutte le auto!"
+		_status.text = "You already own every car!"
 		_status.visible = true
 		return
 	var entry: Dictionary = _list[_index]
 	var id := _id()
 	_name.text = entry["name"]
-	var drive := {"RWD": "Trazione posteriore", "FWD": "Trazione anteriore", "AWD": "4 ruote motrici"}
+	var drive := {"RWD": "Rear-wheel drive", "FWD": "Front-wheel drive", "AWD": "All-wheel drive"}
 	_info.text = "%d / %d   ·   %d km/h   ·   %s" % [_index + 1, _list.size(), CarCatalog.top_speed(id), drive[CarCatalog.drivetrain(id)]]
 	if _mode == "tune":
-		_info.text = "Stage montati: %d / %d" % [Tuning.points(id), Tuning.PARTS.size() * Tuning.LEVELS]
+		_info.text = "Stages fitted: %d / %d" % [Tuning.points(id), Tuning.PARTS.size() * Tuning.LEVELS]
 	var path := _model_file(entry)
 	if _loaded.has(path) or ResourceLoader.has_cached(path):
 		_build_preview()
 		return
 	if _preview:
 		_preview.visible = false
-	_status.text = "Carico l'auto..."
+	_status.text = "Loading the car..."
 	_status.visible = true
 	if not _pending.has(path):
 		_pending.append(path)
@@ -491,20 +492,20 @@ func _refresh() -> void:
 	_sell.visible = _mode == "mine" and owned and SaveGame.owned.size() > 1
 	_sell_armed = 0.0
 	if _sell.visible:
-		_sell.set_caption("VENDI  %s $" % UiKit.thousands(Tuning.sale_value(id)))
+		_sell.set_caption("SELL  %s $" % UiKit.thousands(Tuning.sale_value(id)))
 	_action.disabled = false
 	if _mode == "shop" and id != "":
 		var price := CarCatalog.price(id)
 		_action.icon_kind = "shop"
-		_action.set_caption("COMPRA  %s $" % UiKit.thousands(price), Neon.YELLOW)
+		_action.set_caption("BUY  %s $" % UiKit.thousands(price), Neon.YELLOW)
 		_action.disabled = SaveGame.money < price
 	elif id == SaveGame.car:
 		# Stefano: on the car in use the button becomes "buy a new one".
 		_action.icon_kind = "for_sale"
-		_action.set_caption("ACQUISTA NUOVA", Neon.YELLOW)
+		_action.set_caption("BUY A NEW ONE", Neon.YELLOW)
 	else:
 		_action.icon_kind = "switch_car"
-		_action.set_caption("GUIDA QUESTA", Neon.GREEN)
+		_action.set_caption("DRIVE THIS ONE", Neon.GREEN)
 	if tune and id != "":
 		var lv := SaveGame.levels_of(id)
 		var col: Color = PART_COLORS[_part]
@@ -539,7 +540,7 @@ func _build_preview() -> void:
 	if _preview:
 		_preview.queue_free()
 	var id := _id()
-	_preview = CarModel.build(Color(0, 0, 0, 0), false, id)
+	_preview = CarModel.build(Color(0, 0, 0, 0), id)
 	_paint_mats.clear()
 	if _owned():
 		_paint_mats = CarModel.paint_model(_preview, id, SaveGame.color_of(id))
@@ -733,14 +734,14 @@ func _on_action() -> void:
 		SaveGame.owned.append(id)
 		SaveGame.car = id
 		SaveGame.save_game()
-		_say("%s è tua!" % _list[_index]["name"])
+		_say("%s is yours!" % _list[_index]["name"])
 		_set_mode("mine", id)
 	elif id == SaveGame.car:
 		_set_mode("shop")
 	else:
 		SaveGame.car = id
 		SaveGame.save_game()
-		_say("Guiderai la %s" % _list[_index]["name"])
+		_say("Now driving the %s" % _list[_index]["name"])
 		_refresh()
 
 
@@ -751,12 +752,12 @@ func _on_sell() -> void:
 		return
 	if _sell_armed <= 0.0:
 		_sell_armed = 3.0
-		_sell.set_caption("SICURO? +%s $" % UiKit.thousands(Tuning.sale_value(id)))
+		_sell.set_caption("SURE? +%s $" % UiKit.thousands(Tuning.sale_value(id)))
 		return
 	var car_name: String = _list[_index]["name"]
 	var got := SaveGame.sell(id)
 	if got > 0:
-		_say("%s venduta: +%s $" % [car_name, UiKit.thousands(got)])
+		_say("%s sold: +%s $" % [car_name, UiKit.thousands(got)])
 		_set_mode("mine", SaveGame.car)
 
 
@@ -787,7 +788,7 @@ func _pick_color(c: Color) -> void:
 	if _paint_mats.is_empty() and _preview:
 		_paint_mats = CarModel.paint_model(_preview, _id(), c)
 	for m in _paint_mats:
-		m.albedo_color = c
+		CarModel.set_paint(m, c)
 	_sync_swatches()
 
 
@@ -812,7 +813,7 @@ func _buy_part(part: int) -> void:
 	SaveGame.save_game()
 	_say("%s: stage %d" % [Tuning.PARTS[part], lv[part]])
 	_refresh()
-	_info.text = "Stage montati: %d / %d" % [Tuning.points(id), Tuning.PARTS.size() * Tuning.LEVELS]
+	_info.text = "Stages fitted: %d / %d" % [Tuning.points(id), Tuning.PARTS.size() * Tuning.LEVELS]
 
 
 ## Dragging on the screen (not on a button) turns the car.

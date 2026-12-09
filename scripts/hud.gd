@@ -19,14 +19,11 @@ var aids: AidPanel
 var aid_tag: AidPanel.CenterTag
 var info_label: Label
 var message_label: Label
-var heat_label: Label
-var heat_boxes: Array[ColorRect] = []
-var escape_bar: ProgressBar
 var end_panel: Control
 var end_title: Label
 var end_text: Label
 var pause: Button
-## "GARA IN PAUSA" panel with MENÙ and RIPRENDI GARA, over the frozen race.
+## "PAUSED" panel with MENÙ and RIPRENDI GARA, over the frozen race.
 var pause_panel: Control
 var minimap: Minimap
 const MINIMAP_SIZE := 200.0
@@ -111,7 +108,7 @@ func _ready() -> void:
 
 	# Red warning in the middle of the screen when the player drives against the race (v0.16).
 	wrong_way_label = _label(56, Color(1, 0.15, 0.1))
-	wrong_way_label.text = "SENSO DI MARCIA SBAGLIATO"
+	wrong_way_label.text = "WRONG WAY"
 	wrong_way_label.set_anchors_preset(Control.PRESET_CENTER)
 	wrong_way_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	wrong_way_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -121,30 +118,6 @@ func _ready() -> void:
 	wrong_way_label.offset_bottom = 20
 	wrong_way_label.add_theme_constant_override("outline_size", 14)
 	wrong_way_label.visible = false
-
-	heat_label = _label(22, Color(0.8, 0.85, 1))
-	heat_label.text = "POLIZIA"
-	heat_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	heat_label.offset_left = -330
-	heat_label.offset_top = 20
-	for i in 5:
-		var r := ColorRect.new()
-		r.size = Vector2(26, 26)
-		r.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		r.offset_left = -215 + i * 34
-		r.offset_top = 22
-		r.offset_right = r.offset_left + 26
-		r.offset_bottom = r.offset_top + 26
-		root.add_child(r)
-		heat_boxes.append(r)
-
-	escape_bar = _bar(Color(0.3, 1, 0.5))
-	escape_bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	escape_bar.offset_left = -330
-	escape_bar.offset_right = -30
-	escape_bar.offset_top = 60
-	escape_bar.offset_bottom = 76
-	escape_bar.visible = false
 
 	rep_label = _label(28, Color(0.45, 0.8, 1))
 	rep_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -214,16 +187,16 @@ func _layout() -> void:
 
 ## The dashboard (speed, gear, nitro) during the race. The on-screen touch buttons of the phone
 ## version are gone (v0.27, PC only): the car is driven from the keyboard, see Main._setup_input.
+## 8/12 (Stefano: "mi da' ancora sopra tutto il resto il cruscotto vecchio con alcuni dei tasti"): con l'interfaccia
+## nuova (HudGuida) il cruscotto, i tasti ABS/TCS, la mappa e le scritte vecchie non tornano piu' visibili, nemmeno
+## dopo la pausa (show_pause(false) li riaccendeva).
+var interfaccia_nuova := false
+
 func show_controls(on: bool) -> void:
+	on = on and not interfaccia_nuova
 	dashboard.visible = on
 	aids.visible = on
 	aid_tag.visible = on
-
-
-func set_heat(heat: float) -> void:
-	for i in 5:
-		var on := heat > i
-		heat_boxes[i].color = (Color(1, 0.15, 0.15) if i % 2 == 0 else Color(0.2, 0.4, 1)) if on else Color(1, 1, 1, 0.15)
 
 
 func flash(text: String, seconds := 2.5) -> void:
@@ -288,42 +261,154 @@ func clock_bonus(seconds: float) -> void:
 
 # ---------- Menu and end screen ----------
 
-func _panel_base() -> VBoxContainer:
-	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.01, 0.06, 0.72)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(bg)
-	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 18)
-	box.custom_minimum_size = Vector2(620, 0)
-	box.offset_left = -310
-	box.offset_right = 310
-	box.offset_top = -260
-	box.offset_bottom = 260
-	bg.add_child(box)
-	return box
+## Pause and end screens, redrawn on 6/12/2026 (Stefano: "more aggressive, modern, in line with the rest of the
+## UI"): same language as HudGuida and the track cards (near-black fill, electric-blue edges, Chakra Petch, solid
+## offset shadow), plus a slanted band across the screen and slanted cut buttons. Colours: ACCENTO of the screen.
+const BLU_ELETTRICO := Color(0.08, 0.38, 1.0)
+const VERDE_ACIDO := Color(0.5, 1.0, 0.22)
+const ORO := Color(1.0, 0.76, 0.12)
+const ROSSO := Color(1.0, 0.22, 0.25)
+
+## Whole-screen backdrop. The content lives in `contenuto`, a 1920x1080 page scaled with the screen height.
+class SchermoTaglio extends Control:
+	var accento := Color(0.25, 0.92, 1.0)
+	var contenuto: Control
+	var tag: Label
+	var titolo: Label
+	var testo: Label
+	var pulsanti: HBoxContainer
+	func _init() -> void:
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		contenuto = Control.new()
+		contenuto.size = Vector2(1920, 1080)
+		contenuto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(contenuto)
+		tag = _riga(30, false, Vector2(0, 268), 50)
+		tag.add_theme_constant_override("outline_size", 0)
+		titolo = _riga(128, true, Vector2(0, 312), 160)
+		titolo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+		titolo.add_theme_constant_override("shadow_offset_x", 9)
+		titolo.add_theme_constant_override("shadow_offset_y", 10)
+		testo = _riga(36, false, Vector2(0, 500), 120)
+		testo.add_theme_color_override("font_color", Color(0.86, 0.9, 1.0))
+		testo.add_theme_constant_override("line_spacing", 4)
+		pulsanti = HBoxContainer.new()
+		pulsanti.alignment = BoxContainer.ALIGNMENT_CENTER
+		pulsanti.add_theme_constant_override("separation", 46)
+		pulsanti.position = Vector2(0, 690)
+		pulsanti.size = Vector2(1920, 100)
+		contenuto.add_child(pulsanti)
+		resized.connect(_disponi)
+	func _riga(fs: int, grosso: bool, pos: Vector2, alto: float) -> Label:
+		var l := Label.new()
+		l.add_theme_font_override("font", HudGuida.font_spigoloso(true, grosso))
+		l.add_theme_font_size_override("font_size", fs)
+		l.add_theme_color_override("font_color", Color.WHITE)
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
+		l.add_theme_constant_override("outline_size", 10 if grosso else 6)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.position = pos
+		l.size = Vector2(1920, alto)
+		contenuto.add_child(l)
+		return l
+	## Colour of the screen: the small tag, the stripes and the title's shadow take it.
+	func imposta_accento(c: Color) -> void:
+		accento = c
+		tag.add_theme_color_override("font_color", c)
+		titolo.add_theme_color_override("font_shadow_color", Color(c.r * 0.55, c.g * 0.55, c.b * 0.55, 0.9))
+		queue_redraw()
+	func aggiungi_pulsante(scritta: String, colore: Color) -> Button:
+		var b := BottoneTaglio.new(scritta, colore)
+		b.custom_minimum_size = Vector2(430, 96)
+		pulsanti.add_child(b)
+		return b
+	func _disponi() -> void:
+		var k := size.y / 1080.0
+		contenuto.scale = Vector2(k, k)
+		contenuto.position = Vector2((size.x - 1920.0 * k) / 2.0, 0)
+		queue_redraw()
+	func _draw() -> void:
+		var w := size.x
+		var k := size.y / 1080.0
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.005, 0.03, 0.6))
+		# slanted band, rising from left to right
+		var t := 40.0 * k
+		var a := 236.0 * k
+		var b := 846.0 * k
+		draw_colored_polygon(PackedVector2Array([Vector2(0, a + t), Vector2(w, a - t), Vector2(w, b - t), Vector2(0, b + t)]),
+				Color(0.005, 0.012, 0.05, 0.9))
+		for lato: int in [-1, 1]:
+			var y := a if lato < 0 else b
+			draw_line(Vector2(0, y + t), Vector2(w, y - t), BLU_ELETTRICO, 5.0 * k, true)
+			var o := 14.0 * k * lato
+			draw_line(Vector2(0, y + t + o), Vector2(w * 0.62, y + t + o - 2.0 * t * 0.62), accento, 3.0 * k, true)
+		# speed cuts on both sides of the band
+		for i in 6:
+			var x := (70.0 + i * 46.0) * k
+			var alfa := 0.55 - i * 0.08
+			for dx: float in [x, w - x - 26.0 * k]:
+				var y0 := (450.0 - i * 4.0) * k
+				var y1 := (650.0 - i * 4.0) * k
+				draw_colored_polygon(PackedVector2Array([Vector2(dx + 60.0 * k, y0), Vector2(dx + 86.0 * k, y0),
+						Vector2(dx + 26.0 * k, y1), Vector2(dx, y1)]), Color(accento.r, accento.g, accento.b, alfa))
+		# accent stripe under the title (in page coordinates)
+		var cx := contenuto.position.x + 960.0 * k
+		var sy := contenuto.position.y + 478.0 * k
+		draw_colored_polygon(PackedVector2Array([Vector2(cx - 300 * k, sy), Vector2(cx + 320 * k, sy),
+				Vector2(cx + 300 * k, sy + 8 * k), Vector2(cx - 320 * k, sy + 8 * k)]), accento)
+		draw_colored_polygon(PackedVector2Array([Vector2(cx + 336 * k, sy), Vector2(cx + 376 * k, sy),
+				Vector2(cx + 356 * k, sy + 8 * k), Vector2(cx + 316 * k, sy + 8 * k)]), BLU_ELETTRICO)
 
 
-func _big_button(parent: Control, text: String, color: Color) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 84)
-	b.add_theme_font_size_override("font_size", 32)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(color.r, color.g, color.b, 0.25)
-	sb.border_color = color
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(14)
-	var sb_hover := sb.duplicate()
-	sb_hover.bg_color = Color(color.r, color.g, color.b, 0.5)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sb_hover)
-	b.add_theme_stylebox_override("pressed", sb_hover)
-	b.add_theme_stylebox_override("focus", sb)
-	parent.add_child(b)
-	return b
+## Slanted cut button: near-black with a stripe of its colour on the left; under the mouse it fills with the colour.
+## The text is drawn here (the Button's own text would sit under this drawing).
+class BottoneTaglio extends Button:
+	var colore: Color
+	var scritta: String
+	var font: Font
+	func _init(t: String, c: Color) -> void:
+		scritta = t
+		colore = c
+		focus_mode = Control.FOCUS_NONE
+		for s in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+			add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		font = HudGuida.font_spigoloso(true, true)
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+		button_down.connect(queue_redraw)
+		button_up.connect(queue_redraw)
+	func _forma(g: float) -> PackedVector2Array:
+		var w := size.x
+		var h := size.y
+		var s := h * 0.36
+		return PackedVector2Array([Vector2(s - g, -g), Vector2(w + g, -g), Vector2(w - s + g, h + g), Vector2(-g, h + g)])
+	func _has_point(p: Vector2) -> bool:
+		return Geometry2D.is_point_in_polygon(p, _forma(3.0))
+	func _draw() -> void:
+		var su := is_hovered()
+		if get_draw_mode() == DRAW_PRESSED or get_draw_mode() == DRAW_HOVER_PRESSED:
+			draw_set_transform(Vector2(4, 5))
+		var pts := _forma(0.0)
+		var ombra := PackedVector2Array()
+		for p in pts: ombra.append(p + Vector2(8, 9))
+		draw_colored_polygon(ombra, Color(0, 0, 0, 0.65))
+		draw_colored_polygon(pts, colore if su else Color(0.008, 0.015, 0.06, 0.96))
+		if not su:
+			var s := size.y * 0.36
+			draw_colored_polygon(PackedVector2Array([Vector2(s, 0), Vector2(s + 22, 0), Vector2(22, size.y), Vector2(0, size.y)]), colore)
+		var chiuso := pts.duplicate()
+		chiuso.append(pts[0])
+		draw_polyline(chiuso, colore.lightened(0.35) if su else colore, 3.0, true)
+		var fs := 40
+		var tw := font.get_string_size(scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var pos := Vector2((size.x - tw) / 2.0 + 8.0, size.y / 2.0 + fs * 0.36)
+		if su:
+			draw_string(font, pos, scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.01, 0.015, 0.05))
+		else:
+			draw_string_outline(font, pos, scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0, 0, 0, 0.9))
+			draw_string(font, pos, scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 
 
 ## Picture of the garage behind the loading page, in its own pixels.
@@ -374,7 +459,7 @@ func _build_loading() -> void:
 	clip.add_child(_door)
 
 	var title := Label.new()
-	title.text = "NITRO UNDERGROUND"
+	title.text = "NITRO-RACES"
 	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.offset_left = -500
@@ -456,43 +541,37 @@ func hide_loading() -> void:
 
 
 func _build_end() -> void:
-	var box := _panel_base()
-	end_panel = box.get_parent()
-	end_title = Label.new()
-	end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	end_title.add_theme_font_size_override("font_size", 64)
-	box.add_child(end_title)
-	end_text = Label.new()
-	end_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	end_text.add_theme_font_size_override("font_size", 28)
-	end_text.add_theme_color_override("font_color", Color(0.85, 0.87, 0.95))
-	box.add_child(end_text)
-	_big_button(box, "RIPROVA", ACCENT).pressed.connect(func(): restart_pressed.emit())
-	_big_button(box, "GARAGE", CYAN).pressed.connect(func(): menu_pressed.emit())
+	var sc := SchermoTaglio.new()
+	root.add_child(sc)
+	end_panel = sc
+	end_title = sc.titolo
+	end_text = sc.testo
+	# RACE AGAIN reloads the race (Main._restart); it was called RESET CAR until 6/12/2026
+	sc.aggiungi_pulsante("RACE AGAIN", Color(1.0, 0.3, 0.62)).pressed.connect(func(): restart_pressed.emit())
+	sc.aggiungi_pulsante("GARAGE", BLU_ELETTRICO).pressed.connect(func(): menu_pressed.emit())
 	end_panel.visible = false
 
 
-## Pause panel: the race is frozen behind it until RIPRENDI GARA (or MENÙ to leave).
+## Pause panel: the race is frozen behind it until RESUME (or GARAGE / EXIT to leave).
 func _build_pause() -> void:
-	var box := _panel_base()
-	pause_panel = box.get_parent()
-	var title := Label.new()
-	title.text = "GARA IN PAUSA"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 64)
-	title.add_theme_color_override("font_color", Color(1, 0.85, 0.2))
-	box.add_child(title)
-	_big_button(box, "RIPRENDI GARA", Color(0.3, 1, 0.45)).pressed.connect(func(): resume_pressed.emit())
-	_big_button(box, "GARAGE", CYAN).pressed.connect(func(): menu_pressed.emit())
+	var sc := SchermoTaglio.new()
+	root.add_child(sc)
+	pause_panel = sc
+	sc.tag.text = "RACE ON HOLD"
+	sc.titolo.text = "PAUSED"
+	sc.imposta_accento(Color(0.25, 0.92, 1.0))
+	sc.pulsanti.position.y = 590   # no text under the title: buttons closer
+	sc.aggiungi_pulsante("RESUME", VERDE_ACIDO).pressed.connect(func(): resume_pressed.emit())
+	sc.aggiungi_pulsante("GARAGE", BLU_ELETTRICO).pressed.connect(func(): menu_pressed.emit())
 	# EXIT (v0.28, Stefano 22/11/2026): closes the game (Main saves first).
-	_big_button(box, "EXIT", Color(1, 0.25, 0.2)).pressed.connect(func(): exit_pressed.emit())
+	sc.aggiungi_pulsante("EXIT", ROSSO).pressed.connect(func(): exit_pressed.emit())
 	pause_panel.visible = false
 
 
 ## Shows or hides the pause panel; the dashboard and the MENU button go away meanwhile.
 func show_pause(on: bool) -> void:
 	pause_panel.visible = on
-	pause.visible = not on
+	pause.visible = not on and not interfaccia_nuova
 	show_controls(not on)
 
 
@@ -503,19 +582,19 @@ func show_race_hud() -> void:
 
 
 func _show_race_info(on: bool) -> void:
+	on = on and not interfaccia_nuova
 	pause.visible = on
 	info_label.visible = on
 	minimap.visible = on
 	clock_label.visible = on
-	heat_label.visible = on
-	for r in heat_boxes:
-		r.visible = on
 
 
 func show_end(won: bool, title: String, text: String) -> void:
 	set_wrong_way(false)
+	var sc := end_panel as SchermoTaglio
 	end_title.text = title
-	end_title.add_theme_color_override("font_color", Color(0.3, 1, 0.5) if won else Color(1, 0.3, 0.3))
+	sc.tag.text = "RACE COMPLETE" if won else "RACE OVER"
+	sc.imposta_accento(ORO if won else ROSSO)
 	end_text.text = text
 	end_panel.visible = true
 	show_controls(false)

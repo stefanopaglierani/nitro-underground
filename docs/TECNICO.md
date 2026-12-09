@@ -412,3 +412,17 @@ da Stefano sul telefono: le sue impressioni sono la base della versione successi
   l'ultima build dal ramo `prova-pc`, la importa e la avvia; riscarica solo quando il ramo cambia.
   È nato perché spostare ogni volta un APK di 300 MB sul telefono era la parte più scomoda delle prove.
 - **Pull request per ogni versione**, con descrizione in italiano di cosa cambia e come è stato verificato.
+
+## FPS di Tropical Race (04/12/2026)
+
+Misurati sul PC di Stefano (Intel UHD 620, schermo intero 1920x1080, OpenGL Compatibility) con l'autotest, spegnendo
+una cosa alla volta con `-- --prova=...` (vedi `scripts/perf.gd`). Prima: Costa 23, Citta' notte 20 di media.
+Cosa e' cambiato:
+- Citta' notte: oltre 150 m i palazzi veri diventano scatole con le finestre disegnate (le torri hotel facevano da sole
+  3,6 milioni di triangoli; `tools/conta_scena.tscn` dice chi pesa di piu').
+- Immagine 3D all'85% della risoluzione, FXAA al posto dell'MSAA 2x.
+- Ombre del sole: una sola mappa da 2048 px fino a 60 m; il terreno non fa ombra.
+- Contorno manga: non oltre 70 m, niente contorno sugli oggetti sparsi a migliaia.
+- Specchietto: un'immagine ogni 4 fotogrammi, vista fino a 160 m.
+- Case della Costa visibili fino a 320 m (erano 700), pareti di roccia fino a 230 m.
+Dopo (media / minimo): Costa 38 / 34, Citta' notte 42 / 35, Montagna 41 / 37, Deserto 41 / 35.

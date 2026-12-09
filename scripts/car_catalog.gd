@@ -22,84 +22,60 @@ const CARS := [
 	{"id": "kraft_sport", "name": "Kraft Sport '87", "kind": "hd", "path": "res://assets/cars_cc/bmw_m3_e30.glb", "len": 4.35, "hide": ["BMW_E30_M3_EMBLEMS", "Logo_Plane"], "paint": "BMW_E30_M3_PAINT"},
 	{"id": "sakura_gt", "name": "Sakura GT '78", "kind": "hd", "path": "res://assets/cars_cc/datsun_280z.glb", "len": 4.4, "paint": "280z_CarPaint"},
 	{"id": "sterrato_evo", "name": "Sterrato Evo", "kind": "hd", "path": "res://assets/cars_cc/delta_integrale.glb", "len": 3.9, "hide": ["Logo"], "paint": "Paint"},
-	# Police.
-	{"id": "police_illinois", "name": "Polizia Illinois '90", "kind": "hd", "path": "res://assets/cars_cc/illinois_90_police.glb", "len": 5.2},
-	{"id": "police_negotiator", "name": "Polizia Negotiator '80", "kind": "hd", "path": "res://assets/cars_cc/negotiator_80_police.glb", "len": 5.4},
-	{"id": "police_interceptor", "name": "Polizia Interceptor '01", "kind": "hd", "path": "res://assets/cars_cc/crown_victoria_police.glb", "len": 5.4},
-	{"id": "police_car", "name": "Polizia berlina", "kind": "hd", "path": "res://assets/cars_cc/police_car.glb", "len": 5.1},
 	# Traffic (the city vehicles from 2026-11-06 included).
-	{"id": "t_ace_11", "name": "Ace '11", "kind": "hd", "path": "res://assets/cars_cc/ace_11.glb", "len": 3.9},
-	{"id": "t_sigil_07", "name": "Sigil '07", "kind": "hd", "path": "res://assets/cars_cc/sigil_07.glb", "len": 4.4, "hide": ["Sigil08_Body_Badges_Carbadges_misc_U_0"]},
+	{"id": "t_ace_11", "name": "Ace '11", "kind": "hd", "path": "res://assets/cars_cc/ace_11.glb", "len": 3.9, "paint": "Ace11_Bodymat"},
+	{"id": "t_sigil_07", "name": "Sigil '07", "kind": "hd", "path": "res://assets/cars_cc/sigil_07.glb", "len": 4.4, "hide": ["Sigil08_Body_Badges_Carbadges_misc_U_0"], "paint": "Cowagon08_Bodymat"},
 	{"id": "t_shvan_92", "name": "Ambulanza Shvan '92", "kind": "hd", "path": "res://assets/cars_cc/shvan_92.glb", "len": 5.0},
 	{"id": "t_lightbody_tow", "name": "Carro attrezzi Lightbody '90", "kind": "hd", "path": "res://assets/cars_cc/lightbody_90_tow.glb", "len": 6.0},
 	{"id": "t_lct_3000", "name": "LCT 3000 '07", "kind": "hd", "path": "res://assets/cars_cc/lct_3000_07.glb", "len": 5.9},
 	{"id": "t_town_bus", "name": "Autobus di città", "kind": "hd", "path": "res://assets/cars_cc/town_bus.glb", "len": 11.0, "yaw": 270},
-	{"id": "t_carter_98", "name": "Carter '98", "kind": "hd", "path": "res://assets/cars_cc/carter_98.glb", "len": 4.8},
-	{"id": "t_conquer_89", "name": "Conquer '89 Pickup", "kind": "hd", "path": "res://assets/cars_cc/conquer_89_pickup.glb", "len": 5.2},
-	{"id": "t_monarch_71", "name": "Monarch '71", "kind": "hd", "path": "res://assets/cars_cc/cutlass_71.glb", "len": 5.4, "yaw": 180, "hide": ["badges_M_Badge_0", "badges 2_M_Badge_0", "badge3_M_Badge_0", "Circle_002_M_Badge_0"]},
-	{"id": "t_impala_1967", "name": "Cruiser '67", "kind": "hd", "path": "res://assets/cars_traffic/impala_1967.glb", "len": 5.4},
-	{"id": "t_defender_90", "name": "Ranger 90", "kind": "hd", "path": "res://assets/cars_traffic/defender_90.glb", "len": 4.0, "hide": ["Object_22", "Object_57"]},
-	{"id": "t_bmw_e46", "name": "Kraft Berlina '98", "kind": "hd", "path": "res://assets/cars_traffic/bmw_e46.glb", "len": 4.47},
-	{"id": "t_jeep", "name": "Trail 4x4", "kind": "hd", "path": "res://assets/cars_traffic/jeep/scene.gltf", "len": 4.2, "tris": 62000},
+	{"id": "t_carter_98", "name": "Carter '98", "kind": "hd", "path": "res://assets/cars_cc/carter_98.glb", "len": 4.8, "paint": "Carter98_Body"},
+	{"id": "t_conquer_89", "name": "Conquer '89 Pickup", "kind": "hd", "path": "res://assets/cars_cc/conquer_89_pickup.glb", "len": 5.2, "paint": "CnqerP89_Bodymat"},
+	{"id": "t_monarch_71", "name": "Monarch '71", "kind": "hd", "path": "res://assets/cars_cc/cutlass_71.glb", "len": 5.4, "yaw": 180, "hide": ["badges_M_Badge_0", "badges 2_M_Badge_0", "badge3_M_Badge_0", "Circle_002_M_Badge_0"], "paint": "M_Paint"},
+	{"id": "t_impala_1967", "name": "Cruiser '67", "kind": "hd", "path": "res://assets/cars_traffic/impala_1967.glb", "len": 5.4, "paint": "UpCar_M1", "paint_mask": "res://assets/cars_traffic/impala_1967_vernice.png", "paint_base": 0.04},
+	# 4/12 sera (Stefano): tolte Muscle Concept, Rotore FD, Bokaroo '67, El Alamo '78, Rancher '50, Lightbody Lifted,
+	# Land Explorer, Militare M10, Steppa 4x4 e Trail 4x4 (modelli in DA-ELIMINARE\Tropical-Race-auto-0412).
+	# 4/12 piu' tardi (Stefano: "cancella senza ritegno"): tolte anche Pickup Hilo, Rancher '80 Lifted, Sakura 4x4,
+	# Stella G, Off-Road Racer, Buggy Dune, Jump Buggy e Ranger 90.
+	{"id": "t_bmw_e46", "name": "Kraft Berlina '98", "kind": "hd", "path": "res://assets/cars_traffic/bmw_e46.glb", "len": 4.47, "opaque": true, "paint": "Standard_00FD5B", "paint_mask": "res://assets/cars_traffic/bmw_e46_vernice.png", "paint_base": 0.59},
 	# v0.28 (Stefano 22/11/2026: "nel Dealer fammi trovare TUTTE le auto a disposizione, così posso
 	# fare una cernita"): the other CC BY cars of Asset-3D\Auto, on sale at the dealer to try them.
 	# Only their prepared light versions (assets/cars_baked) are in the repository; the originals
 	# stay in Asset-3D\Auto and are copied to assets/cars_new (ignored by git) to prepare them again.
 	# Real brands get invented names here; their logos are not removed yet (see assets/LICENSES.md).
-	{"id": "m10_86", "name": "Militare M10 '86", "kind": "hd", "path": "res://assets/cars_new/1986_chevrolet_m1009.glb", "len": 4.7},
-	{"id": "stella_c00", "name": "Stella C '00", "kind": "hd", "path": "res://assets/cars_new/2000_mercedes_c-class_w203.glb", "len": 4.53},
-	{"id": "corsaro_zl", "name": "Corsaro ZL '12", "kind": "hd", "path": "res://assets/cars_new/2012_chevrolet_camaro_zl1.glb", "len": 4.84},
-	{"id": "land_explorer", "name": "Land Explorer", "kind": "hd", "path": "res://assets/cars_new/a_land_explorer.glb", "len": 4.8},
-	{"id": "bokaroo_67", "name": "Bokaroo '67", "kind": "hd", "path": "res://assets/cars_new/bokaroo_67.glb", "len": 4.6},
-	{"id": "buggy_dune", "name": "Buggy Dune", "kind": "hd", "path": "res://assets/cars_new/buggy_2.glb", "len": 4.0},
-	{"id": "pickup_63", "name": "Pickup C10 '63", "kind": "hd", "path": "res://assets/cars_new/chevrolet_c10_pickup_1963.glb", "len": 4.9},
-	{"id": "jump_buggy", "name": "Jump Buggy", "kind": "hd", "path": "res://assets/cars_new/dune_buggy_jump.glb", "len": 3.9},
-	{"id": "el_alamo_78", "name": "El Alamo '78", "kind": "hd", "path": "res://assets/cars_new/el_alamo_78.glb", "len": 5.1},
-	{"id": "lightbody_lifted", "name": "Lightbody Lifted '85", "kind": "hd", "path": "res://assets/cars_new/lightbody_lifted_85.glb", "len": 4.9},
-	{"id": "rotore_fd", "name": "Rotore FD", "kind": "hd", "path": "res://assets/cars_new/mazda_rx_7_fd.glb", "len": 4.3},
-	{"id": "stella_190", "name": "Stella 190 Evo", "kind": "hd", "path": "res://assets/cars_new/mercedes_190e_evo_1982_3d_model_free.glb", "len": 4.49},
-	{"id": "stella_g", "name": "Stella G", "kind": "hd", "path": "res://assets/cars_new/mercedes_benz_g_class_w263.glb", "len": 4.82},
-	{"id": "muscle_concept", "name": "Muscle Concept", "kind": "hd", "path": "res://assets/cars_new/muscle_car_concept.glb", "len": 4.8},
-	{"id": "sakura_4x4", "name": "Sakura 4x4", "kind": "hd", "path": "res://assets/cars_new/nissan_4x4.glb", "len": 4.7},
-	{"id": "steppa_4x4", "name": "Steppa 4x4", "kind": "hd", "path": "res://assets/cars_new/no_budget_soviet_jeep.glb", "len": 4.0},
-	{"id": "offroad_racer", "name": "Off-Road Racer", "kind": "hd", "path": "res://assets/cars_new/off_road_4x4_racer_with_4_different_skins.glb", "len": 4.2},
-	{"id": "rancher_50", "name": "Rancher '50 Custom", "kind": "hd", "path": "res://assets/cars_new/rancher_50_custom.glb", "len": 4.95},
-	{"id": "rancher_80", "name": "Rancher '80 Lifted", "kind": "hd", "path": "res://assets/cars_new/rancher_80_lifted.glb", "len": 4.95},
-	{"id": "pickup_hilo", "name": "Pickup Hilo", "kind": "hd", "path": "res://assets/cars_new/toyota_pickup_truck.glb", "len": 4.4},
+	{"id": "stella_c00", "name": "Stella C '00", "kind": "hd", "path": "res://assets/cars_new/2000_mercedes_c-class_w203.glb", "len": 4.53, "flip": true, "paint": "carpaint"},
+	{"id": "corsaro_zl", "name": "Corsaro ZL '12", "kind": "hd", "path": "res://assets/cars_new/2012_chevrolet_camaro_zl1.glb", "len": 4.84, "paint": "CMM_Paint_Metal_HighSG1"},
+	{"id": "pickup_63", "name": "Pickup C10 '63", "kind": "hd", "path": "res://assets/cars_new/chevrolet_c10_pickup_1963.glb", "len": 4.9, "paint": "Body"},
+	{"id": "stella_190", "name": "Stella 190 Evo", "kind": "hd", "path": "res://assets/cars_new/mercedes_190e_evo_1982_3d_model_free.glb", "len": 4.49, "paint": "Car_body_color"},
 ]
 
 ## The cars added in v0.28 (in CARS above), in the order the dealer shows them.
 const NEW := [
-	"corsaro_zl", "muscle_concept", "rotore_fd", "stella_190", "stella_c00", "bokaroo_67", "el_alamo_78",
-	"rancher_50", "pickup_63", "pickup_hilo", "rancher_80", "lightbody_lifted", "sakura_4x4", "stella_g",
-	"land_explorer", "m10_86", "steppa_4x4", "offroad_racer", "buggy_dune", "jump_buggy",
+	"corsaro_zl", "stella_190", "stella_c00",
+	"pickup_63",
 ]
 
 
 ## Driven wheels for each car: "RWD" (rear), "FWD" (front) or "AWD" (all four).
 const RWD := ["phoenix_455", "tiara_gt83", "saba_v12", "goblin_v12", "nova_sx",
 	"shiro_13", "shiro_14", "petalo_roadster", "zenith_proto", "falco_turbo", "kraft_sport", "sakura_gt",
-	"police_illinois", "police_negotiator", "police_interceptor", "police_car",
-	"corsaro_zl", "muscle_concept", "rotore_fd", "stella_190", "stella_c00", "bokaroo_67", "el_alamo_78",
-	"rancher_50", "pickup_63", "pickup_hilo", "buggy_dune", "jump_buggy", "t_monarch_71", "t_impala_1967"]
-const AWD := ["kaze_r34", "sterrato_evo", "t_defender_90", "t_jeep",
-	"rancher_80", "lightbody_lifted", "sakura_4x4", "stella_g", "land_explorer", "m10_86", "steppa_4x4", "offroad_racer"]
+	"corsaro_zl", "stella_190", "stella_c00",
+	"pickup_63", "t_monarch_71", "t_impala_1967"]
+const AWD := ["kaze_r34", "sterrato_evo"]
 
 
 ## Top speed in km/h without nitro. Cars not listed get DEFAULT_TOP_SPEED.
-const DEFAULT_TOP_SPEED := 215.0
+## Nitro-Races 4/12/2026 (Stefano: "qualsiasi auto scelga il giocatore riesca ad arrivare, senza modifiche, tra i 250
+## e i 270 km/h"): every garage car now 250-270, same order as before (was 175-265). Measured with tools/velocita_test.gd.
+const DEFAULT_TOP_SPEED := 250.0
 const TOP_SPEED := {
-	"phoenix_455": 230.0, "tiara_gt83": 220.0, "saba_v12": 245.0, "goblin_v12": 260.0,
-	"kaze_r34": 250.0, "nova_sx": 245.0, "shiro_13": 225.0, "shiro_14": 230.0,
-	"petalo_roadster": 210.0, "zenith_proto": 250.0, "falco_turbo": 245.0, "kraft_sport": 230.0,
-	"sakura_gt": 220.0, "sterrato_evo": 230.0, "police_illinois": 235.0, "police_negotiator": 235.0,
-	"police_interceptor": 235.0, "police_car": 235.0,
-	# v0.28: first guesses by Claude from the kind of car, to be tuned with Stefano.
-	"corsaro_zl": 265.0, "muscle_concept": 260.0, "rotore_fd": 250.0, "stella_190": 235.0,
-	"stella_c00": 225.0, "bokaroo_67": 200.0, "el_alamo_78": 195.0, "rancher_50": 185.0,
-	"pickup_63": 175.0, "pickup_hilo": 175.0, "rancher_80": 170.0, "lightbody_lifted": 170.0,
-	"sakura_4x4": 170.0, "stella_g": 210.0, "land_explorer": 175.0, "m10_86": 160.0,
-	"steppa_4x4": 140.0, "offroad_racer": 195.0, "buggy_dune": 185.0, "jump_buggy": 185.0,
+	"phoenix_455": 257.0, "tiara_gt83": 254.0, "saba_v12": 263.0, "goblin_v12": 268.0,
+	"kaze_r34": 265.0, "nova_sx": 263.0, "shiro_13": 255.0, "shiro_14": 257.0,
+	"petalo_roadster": 250.0, "zenith_proto": 265.0, "falco_turbo": 263.0, "kraft_sport": 257.0,
+	"sakura_gt": 254.0, "sterrato_evo": 257.0,
+	"corsaro_zl": 270.0, "stella_190": 259.0,
+	"stella_c00": 255.0,
+	"pickup_63": 250.0,
 	"t_town_bus": 120.0, "t_lightbody_tow": 150.0, "t_lct_3000": 150.0, "t_shvan_92": 170.0,
 }
 
@@ -125,7 +101,7 @@ static func find(id: String) -> Dictionary:
 
 ## Cars that drive in the traffic.
 const TRAFFIC := [
-	"t_carter_98", "t_conquer_89", "t_monarch_71", "t_impala_1967", "t_defender_90", "t_bmw_e46", "t_jeep",
+	"t_carter_98", "t_conquer_89", "t_monarch_71", "t_impala_1967", "t_bmw_e46",
 	"t_ace_11", "t_sigil_07", "t_shvan_92", "t_lightbody_tow", "t_lct_3000", "t_town_bus",
 ]
 
@@ -153,9 +129,11 @@ static func price(id: String) -> int:
 
 
 ## Every car the dealer sells (v0.28, Stefano: all the cars of the project, to pick from): the
-## garage cars first, then the new ones, the traffic and the police. Cars not in PRICE cost 15.000.
+## garage cars first, then the new ones, and the traffic. Cars not in PRICE cost 15.000.
+## 4/12 sera (Stefano): ambulanza, carro attrezzi, furgone LCT e autobus restano solo nel traffico, non si comprano.
+const SERVICE := ["t_shvan_92", "t_lightbody_tow", "t_lct_3000", "t_town_bus"]
 static func shop() -> Array:
-	return GARAGE + NEW + TRAFFIC + Car.POLICE_BODIES
+	return GARAGE + NEW + TRAFFIC.filter(func(id: String) -> bool: return not SERVICE.has(id))
 
 
 ## The three cars offered in the starting garage (v0.17). Placeholders, kept by Stefano.

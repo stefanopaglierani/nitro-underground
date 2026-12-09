@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/fiori_mesh.res" id="1_d51vo"]
+
+[node name="Fiori" type="MeshInstance3D" unique_id=1082602962]
+mesh = ExtResource("1_d51vo")

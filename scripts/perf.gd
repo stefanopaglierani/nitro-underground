@@ -5,6 +5,17 @@ class_name Perf
 
 ## True only when the game is started with --mobile.
 static var mobile: bool = OS.get_cmdline_user_args().has("--mobile")
+## Prove sugli FPS (4/12/2026): "-- --prova=nocontorno,noombre,nomsaa,scala75,noglow,nospecchio,vista50" spegne una cosa
+## alla volta per misurare quanto costa.
+static var prove: PackedStringArray = _leggi_prove()
+
+static func _leggi_prove() -> PackedStringArray:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--prova="): return a.substr(8).split(",")
+	return PackedStringArray()
+
+static func prova(nome: String) -> bool:
+	return prove.has(nome)
 
 ## 3D picture drawn at this fraction of the screen resolution, then stretched (HUD stays sharp).
 const RENDER_SCALE := 0.62
@@ -35,6 +46,8 @@ static func visibility() -> float:
 static func apply(parent: Node, camera: Camera3D, level: Node = null) -> void:
 	night_level = level != null and level.get("night") == true
 	if not mobile:
+		_pc(parent)
+		_applica_prove(parent, camera)
 		return
 	var vp := parent.get_viewport()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
@@ -65,6 +78,41 @@ static func apply(parent: Node, camera: Camera3D, level: Node = null) -> void:
 			# One shadow map instead of two or four: the scene is drawn once less per frame.
 			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 			sun.directional_shadow_max_distance = minf(sun.directional_shadow_max_distance, SHADOW_DISTANCE)
+
+
+## Impostazioni PC (4/12/2026 sera, Stefano: "mai sotto i 35 fps"), scelte misurando una cosa alla volta con
+## --prova (risultati in docs/TECNICO.md): immagine 3D all'85% della risoluzione dello schermo (FXAA ammorbidisce),
+## ombre del sole con una sola mappa fino a 60 m (prima due fino a 140) e mappa delle ombre da 2048 px.
+const PC_SCALA_3D := 0.85
+const PC_OMBRE_DISTANZA := 60.0
+const PC_OMBRE_PX := 2048
+
+static func _pc(parent: Node) -> void:
+	if prova("pieno"): return   # --prova=pieno: come prima, per confronto
+	var vp := parent.get_viewport()
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = PC_SCALA_3D
+	RenderingServer.directional_shadow_atlas_set_size(PC_OMBRE_PX, true)
+	for c in parent.get_children():
+		if c is DirectionalLight3D and c.shadow_enabled:
+			c.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			c.directional_shadow_max_distance = PC_OMBRE_DISTANZA
+
+
+static func _applica_prove(parent: Node, camera: Camera3D) -> void:
+	if prove.is_empty(): return
+	var vp := parent.get_viewport()
+	if prova("nomsaa"): vp.msaa_3d = Viewport.MSAA_DISABLED
+	if prova("scala75") or prova("scala85"):
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = 0.75 if prova("scala75") else 0.85
+	if prova("vista50"): camera.far *= 0.5
+	for c in parent.get_children():
+		if c is WorldEnvironment and c.environment and prova("noglow"): c.environment.glow_enabled = false
+		if c is DirectionalLight3D and prova("noombre"): c.shadow_enabled = false
+		if c is DirectionalLight3D and prova("ombra1"):
+			c.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; c.directional_shadow_max_distance = 60.0
+	if prova("ombra2k"): RenderingServer.directional_shadow_atlas_set_size(2048, true)
+	print("[prova] ", prove)
 
 
 ## Decoration that fades out at a set distance (trees, rocks, houses, poles) fades out sooner.

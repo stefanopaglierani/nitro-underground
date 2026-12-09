@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/paletto_mesh.res" id="1_3a7c2"]
+
+[node name="Paletto" type="MeshInstance3D" unique_id=224295433]
+mesh = ExtResource("1_3a7c2")

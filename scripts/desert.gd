@@ -6,34 +6,35 @@ extends Mountain
 ## Red mesas and buttes all around, cactus and boulders on the sand. Models: Sketchfab, CC-BY
 ## (assets/LICENSES.md).
 
-## Town buildings: [model, height in metres].
-const TOWN := [
-	["desert_western_bank", 9.0], ["desert_shanty", 9.0], ["desert_roadside_motel", 11.0],
-	["desert_western_bank", 9.5], ["desert_shanty", 8.5],
-]
-## Where the town is, as a fraction of the lap from the start line (the elbow corners).
-const TOWN_FROM := 0.72
-const TOWN_TO := 0.93
-## Roadside stops along the long straight.
-const STOPS_FROM := 0.03
-const STOPS_TO := 0.2
+## 8/12/2026 (Stefano, mappa segnata): il paese e' un vero paese western (WesternTown) a cavallo del rettilineo
+## da 450 m; frazioni del percorso dalla linea di partenza.
+const TOWN_FROM := 0.704
+const TOWN_TO := 0.740
+## Roadside stops (gas station and motel) on the first straights.
+const STOPS_FROM := 0.045
+const STOPS_TO := 0.117
 
 var _mesa_noise := FastNoiseLite.new()
 ## Points along the town's main street: the mesas keep away from them, so the town sits on
 ## flat sand instead of perching on the rocks.
-var _town_pts := PackedVector2Array()
-var _town_box := Rect2()
+var paese: WesternTown
 
 
 func _init() -> void:
 	super()
+	usura = 0.6; tinta_crepe = Color(0.62, 0.48, 0.34)   # 6/12: Route 66 vecchia, sabbia nelle crepe
 	layout_id = "deserto"
 	rng_seed = 6666
 	noise_seed = 66
 	road_floor = 2.0
 	tree_tries = 0
 	snow_line = 100000.0
+	tinta_rocce = Color(0.95, 0.56, 0.38)   # arenaria rossa
 	view_distance = 1800.0
+	# 6/12/2026: percorso di 13 km (3 km di lato): terreno a celle da 8 m come l'Interstate
+	cella = 8.0
+	strada_stretta(3.6, 2.2)  # 6/12: la vera Route 66, 2 corsie con banchine larghe
+	extent = 3000.0
 	road_tint = Color(0.82, 0.8, 0.78)
 	verge_tint = Color(1.25, 1.05, 0.85)
 	_mesa_noise.seed = 1966
@@ -43,15 +44,16 @@ func _init() -> void:
 
 func build_steps() -> Array:
 	return [
-		["Tracciato", _make_road_line],
-		["Deserto e canyon", _build_terrain],
-		["Asfalto", _build_road],
-		["Cactus e rocce", _build_desert_plants],
-		["Paese", _build_town],
-		["Cartelli", _build_rocks],
+		["Track", _make_road_line],
+		["Desert and canyon", _build_terrain],
+		["Asphalt", _build_road],
+		# 8/12 (Stefano): "eliminerei i guardrail su tutto il percorso"
+		["Town", _build_town],
+		["Cacti and rocks", _build_desert_plants],
+		["Signs", _build_rocks],
 		["Ambiente", func(): Roadside.dress(self, "desert")],
-		["Rampe", _build_ramps],
-		["Traiettoria", _build_racing_line],
+		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
+		["Racing line", _build_racing_line],
 	]
 
 
@@ -62,75 +64,90 @@ func _loop_grade(_u: float) -> float:
 ## Sand with soft dunes; flat-topped red mesas rise with steep cliffs where the second noise is
 ## high (the road cuts through them in the canyon).
 func _natural(x: float, z: float) -> float:
-	if _town_pts.is_empty():
+	if paese == null:
 		var n := pts.size()
-		var f := TOWN_FROM - 0.02
-		while f < TOWN_TO + 0.02:
-			var p := pts[(start_i + int(f * n)) % n]
-			_town_pts.append(Vector2(p.x, p.z))
-			f += 0.01
-		_town_box = Rect2(_town_pts[0], Vector2.ZERO)
-		for t in _town_pts:
-			_town_box = _town_box.expand(t)
-	var open := 1.0
-	if _town_box.grow(150.0).has_point(Vector2(x, z)):
-		var town := INF
-		for t in _town_pts:
-			town = minf(town, t.distance_to(Vector2(x, z)))
-		open = smoothstep(70.0, 150.0, town)
-	var dunes := 2.0 + _noise.get_noise_2d(x, z) * 6.0 * (0.3 + 0.7 * open)
+		paese = WesternTown.new(self, start_i + int((TOWN_FROM + TOWN_TO) / 2.0 * n), 215.0)
+		print("[desert] paese: centro ", paese.o, " lungo ", paese.u)
+	# 8/12 (Stefano: "il nastro d'asfalto sta su una collinetta che segue il percorso... la riporterei a livello 0"):
+	# la strada ora e' tutta in piano a quota road_floor e le dune ondeggiano attorno a quella quota; il paese sta
+	# su un ripiano e le mesa gli stanno lontane.
+	var piano := paese.peso(x, z, 50.0)
+	var largo := paese.peso(x, z, 170.0)
+	var dunes := road_floor - 0.1 + _noise.get_noise_2d(x, z) * 6.0 * (1.0 - piano)
 	var m := _mesa_noise.get_noise_2d(x, z)
 	var r := Vector2(x, z).length()
 	var far := smoothstep(_reach - 40.0, _reach + 200.0, r) * 0.25
 	var mesa := smoothstep(0.22, 0.3, m + far) * (38.0 + 30.0 * smoothstep(0.3, 0.6, m + far))
-	return dunes + mesa * open
+	return dunes + mesa * (1.0 - largo)
+
+
+func _kit_ok(x: float, z: float) -> bool:
+	return paese == null or not paese.dentro(x, z, 12.0)
 
 
 func _terrain_material() -> Material:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/terrain.gdshader")
-	mat.set_shader_parameter("grass_albedo", _tex("aerial_beach_01", "diff"))
-	mat.set_shader_parameter("rock_albedo", _tex("rock_face", "diff"))
-	mat.set_shader_parameter("gravel_albedo", _tex("rocky_terrain_02", "diff"))
+	mat.set_shader_parameter("grass_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))
+	mat.set_shader_parameter("rock_albedo", load("res://arte/texture_dipinte/rock_face_03_alb_ht.png"))
+	# 8/12: la banchina accanto all'asfalto e' sabbia come il resto (prima usciva verde prato: nel deserto no)
+	mat.set_shader_parameter("gravel_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))
 	mat.set_shader_parameter("grass_tint", Vector3(1.25, 0.92, 0.66))
 	mat.set_shader_parameter("grass_scale", 0.035)
 	mat.set_shader_parameter("rock_tint", Vector3(1.35, 0.72, 0.5))
 	return mat
 
 
-# ---------- Cactus and boulders ----------
+# ---------- Cactus and rocks ----------
 
+## 8/12/2026: le rocce sono le nostre in 3D (scripts/rocce.gd), sparse nel deserto e a gruppetti lungo la strada.
 func _build_desert_plants() -> void:
-	var size := (_gw - 1) * CELL
+	var size := (_gw - 1) * cella
 	var cactus_n := Scenery.pieces("desert_cactus_pack").size() if Scenery.exists("desert_cactus_pack") else 0
-	var rock_n := Scenery.pieces("desert_desert_rocks").size() if Scenery.exists("desert_desert_rocks") else 0
 	var cactus := {}
-	var rocks := {}
 	var body := StaticBody3D.new()
 	add_child(body)
-	for i in 3500:
+	var rocce := {}
+	for i in 5200:
 		var x := _min.x + _rng.randf() * size
 		var z := _min.y + _rng.randf() * size
 		var d := _road_dist_at(x, z)
-		if d < RAIL_OFFSET + 3.0 or d > 300.0:
+		if d < rail_offset + 3.0 or d > 300.0:
 			continue
 		var h := ground_height(x, z)
 		var slope := absf(ground_height(x + 2.0, z) - h) + absf(ground_height(x, z + 2.0) - h)
 		if slope > 1.2:
 			continue
-		var is_rock := _rng.randf() < 0.35
-		var target := rocks if is_rock else cactus
-		var count := rock_n if is_rock else cactus_n
-		if count == 0:
+		var in_paese := paese != null and paese.dentro(x, z, 6.0)
+		var is_rock := _rng.randf() < 0.45
+		if is_rock:
+			if in_paese or paese.vicino_casa(x, z, 10.0): continue
+			var grande := _rng.randf() < 0.12 and d > 28.0
+			var idx := (5 + _rng.randi() % 3) if grande else _rng.randi() % 5
+			var raggio := _rng.randf_range(4.0, 9.0) if grande else (_rng.randf_range(1.6, 3.2) if _rng.randf() < 0.3 else _rng.randf_range(0.5, 1.5))
+			if d - raggio * 1.4 < rail_offset + 1.5:
+				continue   # niente rocce che sporgono sulla strada
+			Rocce.aggiungi(rocce, idx, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * raggio), Vector3(x, h - raggio * 0.12, z)))
+			if d < 45.0 and raggio > 0.9:
+				var shape := CylinderShape3D.new()
+				shape.radius = raggio * 0.85
+				shape.height = maxf(raggio * 1.2, 2.0)
+				var col := CollisionShape3D.new()
+				col.shape = shape
+				col.position = Vector3(x, h + shape.height / 2.0 - 0.3, z)
+				body.add_child(col)
 			continue
-		var idx := _rng.randi() % count
-		if not target.has(idx):
-			target[idx] = []
-		var name := "desert_desert_rocks" if is_rock else "desert_cactus_pack"
-		var box: AABB = Scenery.pieces(name)[idx]["box"]
-		var want := _rng.randf_range(1.5, 5.0) if is_rock else _rng.randf_range(2.5, 6.5)
+		if cactus_n == 0 or (in_paese and not paese.libero(x, z, 2.5)) or paese.vicino_casa(x, z, 3.0):
+			continue
+		var idx := _rng.randi() % cactus_n
+		if not cactus.has(idx):
+			cactus[idx] = []
+		var box: AABB = Scenery.pieces("desert_cactus_pack")[idx]["box"]
+		var want := _rng.randf_range(2.5, 6.5) * (0.6 if in_paese else 1.0)
 		var s := want / maxf(box.size.y, 0.01)
-		target[idx].append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, h - 0.15, z)))
+		if d - maxf(box.size.x, box.size.z) * s * 0.5 < rail_offset + 1.0:
+			continue   # Tropical Race (4/12): niente rocce o cactus che sporgono sulla strada
+		cactus[idx].append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, h - 0.15, z)))
 		if d < 40.0:
 			var shape := CylinderShape3D.new()
 			shape.radius = maxf(box.size.x, box.size.z) * s * 0.3
@@ -139,10 +156,32 @@ func _build_desert_plants() -> void:
 			col.shape = shape
 			col.position = Vector3(x, h + 1.5, z)
 			body.add_child(col)
+	# sassi e massi anche lungo la strada (quelli che si vedono guidando), a gruppetti
+	for i in 520:
+		var k := _rng.randi() % pts.size()
+		var lato := 1.0 if _rng.randf() < 0.5 else -1.0
+		var c := pts[k] + _right(k) * lato * (rail_offset + _rng.randf_range(4.0, 40.0))
+		for j in _rng.randi_range(1, 4):
+			var x := c.x + _rng.randf_range(-5.0, 5.0); var z := c.z + _rng.randf_range(-5.0, 5.0)
+			var d := _road_dist_at(x, z)
+			if paese.dentro(x, z, 6.0) or paese.vicino_casa(x, z, 3.0): continue
+			var raggio := _rng.randf_range(1.2, 2.6) if j == 0 else _rng.randf_range(0.35, 1.1)
+			if d - raggio * 1.4 < rail_offset + 1.5: continue
+			var h := ground_height(x, z)
+			var idx := _rng.randi() % 5
+			Rocce.aggiungi(rocce, idx, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * raggio), Vector3(x, h - raggio * 0.12, z)))
+			if raggio > 0.9:
+				var shape := CylinderShape3D.new()
+				shape.radius = raggio * 0.85
+				shape.height = maxf(raggio * 1.2, 2.0)
+				var col := CollisionShape3D.new()
+				col.shape = shape
+				col.position = Vector3(x, h + shape.height / 2.0 - 0.3, z)
+				body.add_child(col)
 	for idx in cactus:
 		Scenery.scatter_piece(self, "desert_cactus_pack", idx, cactus[idx], 420.0)
-	for idx in rocks:
-		Scenery.scatter_piece(self, "desert_desert_rocks", idx, rocks[idx], 520.0)
+	var tot := Rocce.semina(self, rocce, tinta_rocce)
+	print("[desert] rocce 3D: %d, cactus: %d forme" % [tot, cactus.size()])
 
 
 # ---------- Town ----------
@@ -157,8 +196,8 @@ func _place(name: String, height: float, k: int, side: float, gap: float, body: 
 		first = false
 	var r := _right(k) * side
 	var depth := box.size.z
-	var at := pts[k] + r * (RAIL_OFFSET + gap + depth / 2.0)
-	if _road_dist_at(at.x, at.z) < RAIL_OFFSET + gap + depth / 2.0 - 3.0:
+	var at := pts[k] + r * (rail_offset + gap + depth / 2.0)
+	if _road_dist_at(at.x, at.z) < rail_offset + gap + depth / 2.0 - 3.0:
 		return 0.0  # another stretch of road is in the way
 	at.y = ground_height(at.x, at.z) - 0.2
 	var node := Scenery.instance(name, height)
@@ -179,22 +218,10 @@ func _build_town() -> void:
 	var body := StaticBody3D.new()
 	add_child(body)
 	var n := pts.size()
-	# Main street: buildings on both sides.
-	for side: float in [-1.0, 1.0]:
-		var f := TOWN_FROM
-		while f < TOWN_TO:
-			var k := (start_i + int(f * n)) % n
-			var e: Array = TOWN[_rng.randi() % TOWN.size()]
-			var w := _place(e[0], e[1], k, side, 4.0, body)
-			f += (maxf(w, 8.0) + _rng.randf_range(6.0, 16.0)) / (n * SAMPLE_STEP)
-	# Water tower behind the town, roadside stops along the long straight.
-	var mid := (start_i + int((TOWN_FROM + TOWN_TO) / 2.0 * n)) % n
-	_place("desert_western_watertower", 16.0, mid, -1.0, 34.0, body)
-	var k1 := (start_i + int(STOPS_FROM * n) + 40) % n
-	_place("desert_gas_station", 9.0, k1, 1.0, 6.0, body)
-	var k2 := (start_i + int(STOPS_TO * n)) % n
-	_place("desert_roadside_motel", 12.0, k2, -1.0, 8.0, body)
-	_place("desert_mojave_motel_sign", 14.0, (k2 + 20) % n, -1.0, 1.5, body, PI / 2.0)
+	# 8/12 notte (Stefano: "le texture delle nuove case sono molto belle... le utilizziamo su tutte le case del
+	# tracciato"): anche le case sparse lungo il percorso sono western; via negozi moderni, motel e distributori.
+	var quante := paese.costruisci(_rng, 44)
+	print("[desert] paese western: %d case (comprese le sparse)" % quante)
 	# Red buttes far out in the desert.
 	if Scenery.exists("desert_desert_cliff"):
 		var xfs := []

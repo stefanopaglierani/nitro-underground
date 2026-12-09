@@ -1,0 +1,21 @@
+# DUBAI - CIRCUITO (Stefano 6/12/2026: "Dubai e deserto"). Circa 3,9 km: il via in un viale fra i grattacieli sul mare,
+# con la torre altissima nostra (ispirata al Burj Khalifa), poi la strada esce nel deserto fra le dune di sabbia e torna in citta'.
+# Curve nostre, disegnate a mano.
+PARTENZA
+DRITTO 420            # il viale fra i grattacieli
+SINISTRA 90 50
+DRITTO 300
+DESTRA 30 120
+DRITTO 200            # si esce nel deserto
+SINISTRA 60 70
+DRITTO 380            # fra le dune
+SINISTRA 45 90
+DRITTO 150
+DESTRA 45 90
+DRITTO 200
+SINISTRA 90 60
+DRITTO 300
+SINISTRA 60 80
+DRITTO 1021           # il viale verso sud, verso il mare
+SINISTRA 90 60
+DRITTO 280

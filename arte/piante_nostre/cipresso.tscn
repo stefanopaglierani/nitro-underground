@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/cipresso_mesh.res" id="1_vfy07"]
+
+[node name="Cipresso" type="MeshInstance3D" unique_id=638984504]
+mesh = ExtResource("1_vfy07")

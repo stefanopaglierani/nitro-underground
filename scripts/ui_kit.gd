@@ -79,6 +79,7 @@ static func money_and_rep(parent: Control) -> Array[Label]:
 	var out: Array[Label] = [stat_panel(row, "money"), stat_panel(row, "rep")]
 	out[0].text = thousands(SaveGame.money)
 	out[1].text = thousands(SaveGame.reputation)
+	out[1].get_parent().get_parent().visible = false   # 4/12 sera (Stefano): la reputazione non serve piu', si vedono solo i soldi
 	return out
 
 
@@ -144,7 +145,7 @@ static func car_window(parent: Control) -> Array:
 	env.background_mode = Environment.BG_CLEAR_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.85, 0.78, 0.7)
-	env.ambient_light_energy = 1.0
+	env.ambient_light_energy = 0.5   # 5/12 taratura luci (scripts/luce.gd): era 1.0
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -153,12 +154,12 @@ static func car_window(parent: Control) -> Array:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-35, 160, 0)
 	sun.light_color = Color(1, 0.88, 0.7)
-	sun.light_energy = 1.2
+	sun.light_energy = 0.9   # 5/12: era 1.2
 	stage.add_child(sun)
 	var lamp := DirectionalLight3D.new()
 	lamp.rotation_degrees = Vector3(-40, -25, 0)
 	lamp.light_color = Color(1, 0.85, 0.65)
-	lamp.light_energy = 1.5
+	lamp.light_energy = 0.8   # 5/12: era 1.5 (con la luce a fasce le due luci si sommano piene)
 	stage.add_child(lamp)
 	var cam := Camera3D.new()
 	cam.fov = 30

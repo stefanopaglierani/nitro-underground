@@ -5,7 +5,7 @@ extends RefCounted
 ## (fixed per car, so the prices never change). The effects on the player's car are applied by
 ## apply(), called by Car.setup; level 0 is the car as it comes.
 
-const PARTS := ["Motore", "Centralina", "Scarico", "Nitro", "Freni", "Sospensioni"]
+const PARTS := ["Engine", "ECU", "Exhaust", "Nitro", "Brakes", "Suspension"]
 const LEVELS := 5
 ## Share of each level in the price of a part: later levels cost more.
 const LEVEL_WEIGHT := [1.0, 1.5, 2.0, 2.5, 3.0]
@@ -57,12 +57,12 @@ static func sale_value(id: String) -> int:
 ## engine at stage 5 gave "veramente poco").
 static func describe(part: int) -> String:
 	match part:
-		0: return "+12% spinta per stage"
-		1: return "+6% spinta e +4,5% velocità max per stage"
-		2: return "+6% spinta e +3% velocità max per stage"
-		3: return "nitro +18% più forte e +24% più lunga per stage"
-		4: return "+18% frenata per stage"
-		5: return "+7,5% aderenza per stage"
+		0: return "+12% thrust per stage"
+		1: return "+6% thrust and +4.5% top speed per stage"
+		2: return "+6% thrust and +3% top speed per stage"
+		3: return "nitro +18% stronger and +24% longer per stage"
+		4: return "+18% braking per stage"
+		5: return "+7.5% grip per stage"
 	return ""
 
 

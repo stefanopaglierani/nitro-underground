@@ -1,0 +1,29 @@
+# RALLY DI FINLANDIA (Stefano 4/12/2026: "completamente innevato, poche case, molti boschi, vegetazione fitta,
+# e anche qui curve ce ne possono essere un bel po'"). Prende il posto del circuito quadrato.
+PARTENZA
+DRITTO 200
+DESTRA 60 80
+SINISTRA 45 70
+ESSE DESTRA 25 120
+DESTRA 75 60
+DRITTO 150
+SALITA 4              # su per il bosco
+SINISTRA 60 80
+DESTRA 90 60
+DRITTO 120
+PIANO
+ESSE SINISTRA 25 110
+DESTRA 45 90
+SINISTRA 50 70
+DISCESA 4             # giu' verso il lago ghiacciato
+DESTRA 90 70
+DRITTO 180
+SINISTRA 40 90
+DESTRA 70 60
+PIANO
+ESSE DESTRA 20 140
+DRITTO 150
+DESTRA 60 80
+SINISTRA 45 90
+DESTRA 110 70
+DRITTO 150

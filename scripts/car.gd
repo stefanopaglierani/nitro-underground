@@ -1,6 +1,6 @@
 class_name Car
 extends RigidBody3D
-## Car shared by the player, the AI racers and the police.
+## Car shared by the player and the AI racers.
 ## A rigid body carried by four wheels. Each wheel is a short cylinder cast down from its mount
 ## (so it rolls up onto a kerb instead of hitting it), with a spring-damper suspension and a tyre
 ## that pushes along and across the road, limited by the load on that wheel. The engine pushes
@@ -15,7 +15,7 @@ signal took_off
 ## Emitted when a wheel touches down after a jump; impact_speed is the downward speed in m/s.
 signal landed(air_time: float, impact_speed: float)
 
-enum Driver { PLAYER, RACER, POLICE }
+enum Driver { PLAYER, RACER }
 
 const WHEEL_X := 0.86
 const WHEEL_Z := 1.35
@@ -39,8 +39,6 @@ const REDLINE_RPM := 7800.0
 const SHIFT_TIME := 0.12
 ## The wheel cast starts this far above the mount.
 const CAST_LIFT := 0.25
-## Police: sellable CC BY models (2026-11-06).
-const POLICE_BODIES := ["police_illinois", "police_negotiator", "police_interceptor", "police_car"]
 ## Car the player picked in the garage (CarCatalog id); it keeps its own colours.
 static var player_body := "phoenix_455"
 ## Model of an AI racer, set before setup(): one of rival_bodies().
@@ -100,8 +98,13 @@ var max_steer_low := deg_to_rad(38)
 var max_steer_high := deg_to_rad(9)
 ## The player's steering is 30% gentler than the AI's (Stefano found it too twitchy).
 const PLAYER_STEER := 0.7
+## 4/12/2026 (Stefano: "sopra i 100 all'ora non curva"): misurato con tools/sterzo_test.gd, a 160 km/h con il TCS
+## la curva piu' stretta era di 109 m di raggio, piu' larga delle curve dei circuiti (50-100 m). Per il giocatore la
+## tenuta di strada cresce con la velocita' (aria che schiaccia, come nei giochi arcade): da 70 km/h in su fino a
+## +HIGH_SPEED_GRIP a 180 km/h.
+const HIGH_SPEED_GRIP := 1.0
 ## Rivals take the corners at this share of the speed the level advises (fewer crashes).
-const RACER_CORNER_MARGIN := 0.92
+const RACER_CORNER_MARGIN := 0.96   # 6/12 sera: era 0.92
 ## v0.29 (Stefano: "il pilota in quarta posizione si butta contro l'auto del giocatore"):
 ## for this many seconds after the green light a rival keeps the lane it started in and only
 ## then eases over to its own line on the road, so it doesn't cut across the grid.
@@ -136,7 +139,7 @@ var nitro_refill := 0.05
 ## the turn (no wheelspin out of a bend); the turn asked by the steering is held to what the tyres
 ## can give at that speed (at 180 km/h a full-lock tap used to swing the tail out by 20-25 degrees); a
 ## car that starts to slide gets its throttle cut and is turned back in line. The handbrake
-## switches the stability part off for a moment, so drifts on purpose still work.
+## switches the stability part off only while it is held (v0.32: no pause after letting go).
 var abs_on := false
 var tcs_on := false
 ## How hard each aid is working right now, 0..1 (the HUD shows it).
@@ -148,9 +151,6 @@ const TCS_SLIP_DEG := 4.0
 const TCS_SLIP_RANGE := 4.0
 ## How much harder than usual the aids turn a sliding car back in line.
 const AID_YAW_GAIN := 2.5
-## Seconds after letting go of the handbrake before the stability part works again.
-const TCS_HANDBRAKE_PAUSE := 0.6
-var _handbrake_t := 0.0
 
 # Inputs, -1..1 or 0..1.
 var in_throttle := 0.0
@@ -192,7 +192,6 @@ var lane_offset := 0.0
 var _dodge := 0.0
 ## Speed limit set by a traffic car blocking both sides of the road (INF when the road is clear).
 var _traffic_limit := INF
-var chase_target: Car
 var finished := false
 var _stuck := 0.0
 var _reverse_t := 0.0
@@ -215,18 +214,18 @@ var _shift_t := 0.0
 var _prev_velocity := Vector3.ZERO
 var _ray_query := PhysicsRayQueryParameters3D.new()
 var _upside_down_t := 0.0
+## 6/12 sera (Stefano: "non dobbiamo rimettere in strada l'auto da sola in automatico"): per il giocatore il ripristino
+## e' manuale (tasto B, vedi Main._reset_player); l'auto ribaltata non si raddrizza piu' da sola.
+var manual_recovery := false
 var _body_on_ground := false
 
 var _model: Node3D
 var _smoke: CPUParticles3D
 var _flame: CPUParticles3D
+var _fiamma: FiammaNitro
 var _tail_mat: StandardMaterial3D
-var _siren_red: StandardMaterial3D
-var _siren_blue: StandardMaterial3D
-var _siren_light: OmniLight3D
 ## Player only: the coloured glow under the car. Off in the driver's seat view, where it would
 ## light up the inside of the car (Main._update_inside_camera).
-var underglow: OmniLight3D
 var _hit_cooldown := 0.0
 ## AI only: seconds left with the driver thrown by a hit from another car. Meanwhile the tyres
 ## grip less and the yaw assist is off, so the car is pushed, slides and spins like a real one.
@@ -293,13 +292,12 @@ func setup(kind: Driver, paint: Color, the_city: Track) -> void:
 	if kind == Driver.RACER:
 		var pool := rival_bodies()
 		body = racer_body if racer_body != "" else pool[absi(hash(paint)) % pool.size()]
-	elif kind == Driver.POLICE:
-		body = POLICE_BODIES[get_instance_id() % POLICE_BODIES.size()]
 	set_drivetrain(CarCatalog.drivetrain(body))
 	if kind == Driver.PLAYER:
-		# Air drag holds the car about 5% under max_speed, so aim a little higher.
-		max_speed = CarCatalog.top_speed(body) / 3.6 * 1.05
-	_model = CarModel.build(model_paint, kind == Driver.POLICE, body)
+		# Air drag holds the car under max_speed, so aim a little higher (4/12/2026: 1.05 -> 1.08, with the
+		# 250-270 km/h cars the drag cost them 2-3% and they stopped short of the number shown at the dealer).
+		max_speed = CarCatalog.top_speed(body) / 3.6 * 1.08
+	_model = CarModel.build(model_paint, body)
 	if kind == Driver.PLAYER:
 		CarModel.keep_detailed(_model)  # always close to the camera
 		CarModel.paint_model(_model, body, SaveGame.color_of(body))
@@ -321,33 +319,32 @@ func setup(kind: Driver, paint: Color, the_city: Track) -> void:
 	_flame.initial_velocity_min = 6.0
 	_flame.initial_velocity_max = 9.0
 	_flame.local_coords = true
+	# Tropical Race (3/12, Stefano): il nitro e' una fiamma ossidrica blu dai terminali di scarico, non piu' la nuvola
+	# di sfere. Gli scarichi si mettono in fondo al modello (dalla sua scatola), due terminali ai lati del centro.
+	var scatola := AABB()
+	var prima := true
+	for mi in _model.find_children("*", "MeshInstance3D", true, false):
+		var bb: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+		bb = global_transform.affine_inverse() * bb
+		scatola = bb if prima else scatola.merge(bb); prima = false
+	var dietro := scatola.end.z if not prima else 2.1
+	var basso := (scatola.position.y + 0.3) if not prima else 0.4
+	var largo := clampf(scatola.size.x * 0.22, 0.25, 0.5) if not prima else 0.4
+	_fiamma = FiammaNitro.new(); add_child(_fiamma)
+	_fiamma.prepara([Vector3(-largo, basso, dietro - 0.05), Vector3(largo, basso, dietro - 0.05)])
 
 	match kind:
 		Driver.PLAYER:
 			# Phone: every lamp redraws what it touches once more, so the headlight is lit only at
-			# night and the coloured glow under the car stays on PC.
+			# night. 5/12 (Stefano): no more coloured glow under the car (it also lit the cabin).
 			if not Perf.mobile or Perf.night_level:
 				_add_headlight()
-			if not Perf.mobile:
-				var glow := OmniLight3D.new()
-				glow.position = Vector3(0, 0.25, 0)
-				glow.omni_range = 4.5
-				glow.light_energy = 3.0
-				glow.light_color = paint.lightened(0.3)
-				add_child(glow)
-				underglow = glow
 		Driver.RACER:
 			max_speed = 57.0
-		Driver.POLICE:
-			max_speed = 59.0
-			engine_force = 11500.0 * WEIGHT
-			_siren_red = _model.get_meta("siren_red")
-			_siren_blue = _model.get_meta("siren_blue")
-			_siren_light = OmniLight3D.new()
-			_siren_light.position = Vector3(0, 2.2, 0)
-			_siren_light.omni_range = 12
-			_siren_light.light_energy = 3.0
-			add_child(_siren_light)
+			# 6/12 notte (Stefano: "fuori citta' e' molto buio durante la notte, mettiamo i fari alle auto degli
+			# avversari"): di notte anche i rivali hanno il fascio dei fari (senza ombre, piu' corto) e i fanali accesi.
+			if Perf.night_level:
+				_add_headlight(true)
 	if kind == Driver.PLAYER:
 		Tuning.apply(self, body)  # parts bought at the dealer
 	var audio := CarAudio.new()
@@ -410,8 +407,6 @@ func _physics_process(delta: float) -> void:
 		match driver:
 			Driver.RACER:
 				_drive_racer(delta)
-			Driver.POLICE:
-				_drive_police(delta)
 	_apply_vehicle_forces(delta)
 	_check_recovery(delta)
 	_update_visuals(delta)
@@ -456,9 +451,8 @@ func _apply_vehicle_forces(delta: float) -> void:
 
 	# Stability: how far the car slides sideways (signed, degrees) and the throttle it may keep.
 	# The TCS looks after it when accelerating or coasting, the ABS when braking.
-	_handbrake_t = TCS_HANDBRAKE_PAUSE if in_handbrake else maxf(_handbrake_t - delta, 0.0)
 	var aid_braking := braking > 0.0 and abs_on
-	var stability := (tcs_on or aid_braking) and _handbrake_t <= 0.0 and absf(speed) > 8.0
+	var stability := (tcs_on or aid_braking) and not in_handbrake and absf(speed) > 8.0
 	var slip_deg := 0.0
 	var flat_v := Vector3(v.x, 0, v.z)
 	if stability and flat_v.length() > 8.0 and speed > 0.0:
@@ -530,9 +524,9 @@ func _apply_vehicle_forces(delta: float) -> void:
 		var v_long := pv.dot(w_fwd)
 		var v_lat := pv.dot(w_right)
 
-		var mu := grip * (0.35 if _knocked > 0.0 else 1.0)
+		var mu := grip * _grip_boost() * (0.35 if _knocked > 0.0 else 1.0)
 		if in_handbrake and not front:
-			mu = handbrake_rear_grip
+			mu = handbrake_rear_grip * Meteo.aderenza
 		var max_f := mu * load
 		# Lateral: the force that would cancel sideways sliding this step, capped by grip.
 		var f_lat := -v_lat * (mass / 4.0) / delta
@@ -586,7 +580,7 @@ func _apply_vehicle_forces(delta: float) -> void:
 		if stability:
 			# No faster turn than the tyres can follow at this speed (sideways grip plus downforce,
 			# over the speed), and a slide gets turned back towards the direction of travel.
-			var a_max := grip * gravity_mult * 9.8 + downforce * v.length_squared() / mass
+			var a_max := grip * _grip_boost() * gravity_mult * 9.8 + downforce * v.length_squared() / mass
 			var yaw_max := a_max / maxf(absf(speed), 1.0)
 			var work := 0.0
 			if absf(target_yaw) > yaw_max:
@@ -704,6 +698,8 @@ func _check_recovery(delta: float) -> void:
 		_upside_down_t += delta
 	else:
 		_upside_down_t = 0.0
+	if manual_recovery:
+		return
 	if _upside_down_t > 3.0 or (_upside_down_t > 1.5 and linear_velocity.length() < 6.0):
 		_upside_down_t = 0.0
 		var f := -global_transform.basis.z
@@ -777,13 +773,9 @@ func _update_visuals(delta: float) -> void:
 		if i < 2:
 			w.rotation.y = -_steer
 	_smoke.emitting = drifting and not frozen
-	_flame.emitting = using_nitro and not frozen
+	_flame.emitting = false
+	if _fiamma: _fiamma.accesa = using_nitro and not frozen
 	_tail_mat.emission_energy_multiplier = 5.0 if (in_brake > 0.0 or in_handbrake) else 1.5
-	if _siren_red:
-		var on := fmod(_time * 4.0, 2.0) < 1.0
-		_siren_red.emission_energy_multiplier = 6.0 if on else 0.3
-		_siren_blue.emission_energy_multiplier = 0.3 if on else 6.0
-		_siren_light.light_color = Color(1, 0.1, 0.1) if on else Color(0.15, 0.3, 1)
 
 
 # ---------- AI ----------
@@ -823,7 +815,12 @@ func _steer_towards(target: Vector3, delta: float, after := Vector3.INF) -> floa
 	# Rivals keep a safety margin under it, so they don't arrive too fast and hit the rails.
 	var margin := RACER_CORNER_MARGIN if driver == Driver.RACER else 1.0
 	if city:
-		var advised := city.advised_speed(global_position, -global_transform.basis.z) * margin
+		# meteo parte 2: con meno aderenza le curve si fanno piu' piano (la velocita' in curva va con la radice dell'aderenza)
+		var advised := city.advised_speed(global_position, -global_transform.basis.z) * margin * sqrt(Meteo.aderenza)
+		if driver == Driver.RACER:
+			# 6/12 sera: la velocita' consigliata e' calcolata con l'aderenza di base; i rivali sfruttano anche la tenuta
+			# in piu' che l'auto ha andando forte (come fa il giocatore), percio' passano le curve veloci piu' forte.
+			advised *= sqrt(1.0 + HIGH_SPEED_GRIP * clampf((advised - 19.5) / (50.0 - 19.5), 0.0, 1.0))
 		if driver == Driver.PLAYER:
 			if speed > advised:
 				in_throttle = 0.0
@@ -933,7 +930,7 @@ func _keep_side_gap(dir: Vector3, side: Vector3, my_lat: float, goal: float) -> 
 	return goal
 
 
-## Looks for traffic and other cars (the player, the other racers, the police) in the racer's way
+## Looks for traffic and other cars (the player, the other racers) in the racer's way
 ## and returns the sideways shift (from the racing line) that takes it past them on the side with
 ## room. If there is no room, sets _traffic_limit so the racer follows behind instead of ramming.
 func _avoid_traffic(prev: Vector3, dir: Vector3, side: Vector3, lane: float) -> float:
@@ -1007,27 +1004,44 @@ func _velocity_of(n: Node3D) -> Vector3:
 	return -n.global_transform.basis.z * float(n.get("speed"))
 
 
-func _drive_police(delta: float) -> void:
-	if chase_target == null:
-		in_throttle = 0.0
-		in_brake = 1.0
+## 6/12 sera, meteo parte 2: l'aderenza del tempo della gara (Meteo.aderenza: 1 sereno, meno con pioggia e neve) vale
+## per tutti, giocatore e avversari.
+func _grip_boost() -> float:
+	# 6/12 sera (Stefano: "le abilita' degli avversari devono essere decuplicate... sono veramente indietrissimo"): i
+	# rivali hanno ora la stessa tenuta alle alte velocita' del giocatore (prima solo lui: in curva li staccava sempre).
+	if driver != Driver.PLAYER and driver != Driver.RACER:
+		return Meteo.aderenza
+	return Meteo.aderenza * (1.0 + HIGH_SPEED_GRIP * clampf((absf(speed) - 19.5) / (50.0 - 19.5), 0.0, 1.0))
+
+
+func _add_headlight(rivale := false) -> void:
+	if rivale:
+		var fascio := SpotLight3D.new()
+		fascio.position = Vector3(0, 0.8, -2.2)
+		fascio.rotation_degrees.x = -9
+		fascio.spot_range = 24
+		fascio.spot_angle = 30
+		fascio.light_energy = 3.0
+		fascio.light_color = Color(1, 0.95, 0.85)
+		fascio.shadow_enabled = false
+		fascio.distance_fade_enabled = true
+		fascio.distance_fade_begin = 120.0
+		fascio.distance_fade_length = 40.0
+		add_child(fascio)
+		# fanali che si vedono da lontano: due punti chiari davanti e due rossi dietro, senza luce vera
+		var punto := SphereMesh.new(); punto.radius = 0.11; punto.height = 0.22; punto.radial_segments = 8; punto.rings = 4
+		for dati in [[Vector3(-0.62, 0.62, -2.05), Color(1.0, 0.97, 0.85)], [Vector3(0.62, 0.62, -2.05), Color(1.0, 0.97, 0.85)],
+				[Vector3(-0.62, 0.68, 2.05), Color(1.0, 0.08, 0.05)], [Vector3(0.62, 0.68, 2.05), Color(1.0, 0.08, 0.05)]]:
+			var mat := ShaderMaterial.new()
+			mat.shader = load("res://arte/shader/neon.gdshader")
+			mat.set_shader_parameter("tinta", Vector3(dati[1].r, dati[1].g, dati[1].b) * 1.6)
+			var mi := MeshInstance3D.new()
+			mi.mesh = punto
+			mi.material_override = mat
+			mi.position = dati[0]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
 		return
-	var tp := chase_target.global_position
-	var aim := tp + chase_target.velocity * 0.4
-	var target := city.route_point(global_position, aim)
-	var after := city.route_point(target, aim) if target != aim else Vector3.INF
-	_steer_towards(target, delta, after)
-	# Police close in hard, but only a little faster than the target, so they shove and box it
-	# in instead of T-boning it at full speed.
-	if global_position.distance_to(tp) < 30.0 and _reverse_t <= 0.0:
-		var to_target := (tp - global_position).normalized()
-		var closing := (linear_velocity - chase_target.linear_velocity).dot(to_target)
-		in_brake = 1.0 if closing > 14.0 else 0.0  # head-on: slow down, block the road
-		in_throttle = 1.0 if closing < 6.0 else 0.0
-		in_nitro = nitro > 0.2 and closing < 3.0
-
-
-func _add_headlight() -> void:
 	var head := SpotLight3D.new()
 	head.position = Vector3(0, 0.8, -2.2)
 	head.rotation_degrees.x = -8

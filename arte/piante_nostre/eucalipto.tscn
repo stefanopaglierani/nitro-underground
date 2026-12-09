@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/eucalipto_mesh.res" id="1_l3cev"]
+
+[node name="Eucalipto" type="MeshInstance3D" unique_id=1024824615]
+mesh = ExtResource("1_l3cev")

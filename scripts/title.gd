@@ -11,6 +11,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	preload("res://scripts/stile_b2.gd").install(get_tree())   # Tropical Race: stile B2 (4/12)
 	DisplayServer.screen_set_keep_on(true)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_viewport().disable_3d = true

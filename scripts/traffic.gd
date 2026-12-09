@@ -76,7 +76,8 @@ func setup(track: Track, rng: RandomNumberGenerator, start_t := -1.0) -> void:
 	dir = lane["dir"]
 	loop = lane["loop"]
 	_length = curve.get_baked_length()
-	cruise = rng.randf_range(9.0, 14.0)
+	var c: Vector2 = lane.get("cruise", Vector2(9.0, 14.0))   # 4/12: in autostrada piu' veloci
+	cruise = rng.randf_range(c.x, c.y)
 	speed = cruise
 	t = start_t if start_t >= 0.0 else rng.randf_range(0.0, _length)
 	# A little heavier than the racers: hitting a van at speed should hurt, but it moves.
@@ -92,7 +93,7 @@ func setup(track: Track, rng: RandomNumberGenerator, start_t := -1.0) -> void:
 	phys.bounce = 0.1
 	physics_material_override = phys
 	var body: String = CarCatalog.TRAFFIC[rng.randi() % CarCatalog.TRAFFIC.size()]
-	var model := CarModel.build(Color(0, 0, 0, 0), false, body)
+	var model := CarModel.build(Color(0, 0, 0, 0), body)
 	add_child(model)
 	# The body that hits is a box as big as the vehicle (a bus is much longer and taller than a car),
 	# kept a little inside the bodywork and off the ground.

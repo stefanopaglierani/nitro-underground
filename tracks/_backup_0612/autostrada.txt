@@ -1,0 +1,50 @@
+# INTERSTATE - autostrada americana (Stefano 4/12/2026: "tipo New York - Chicago, gara lunghissima,
+# poche curve molto ampie, gara di massima velocita'"). Doppia carreggiata: la seconda corre a sinistra.
+# 4/12 sera (Stefano): "la highway ha davvero troppe poche curve, triplichiamole, tanto cosi' morbide e lunghe
+# non faranno altro che rendere la gara piu' intensa". Da 10 a 30 curve, tutte larghe (raggio 500-650 m).
+# Mappa di prima in _backup_0412/autostrada.txt.
+PARTENZA
+DRITTO 700            # rettilineo dell'Interstate
+ESSE DESTRA 20 600
+DRITTO 200
+SINISTRA 25 550
+DESTRA 25 550
+DRITTO 250
+SALITA 2
+DESTRA 45 550
+DRITTO 150
+DESTRA 50 500
+PIANO
+DRITTO 150
+SINISTRA 20 600
+DESTRA 45 500
+DRITTO 300
+ESSE SINISTRA 20 600
+DRITTO 200
+DESTRA 30 600
+SINISTRA 30 600
+DRITTO 250
+DESTRA 60 550
+DRITTO 150
+DISCESA 2
+SINISTRA 25 600
+DESTRA 55 500
+PIANO
+DRITTO 200
+DESTRA 50 550
+DRITTO 250
+ESSE DESTRA 15 650
+DRITTO 150
+SINISTRA 20 650
+DESTRA 20 650
+DRITTO 200
+ESSE DESTRA 18 650
+DRITTO 200
+SINISTRA 30 600
+DRITTO 150
+DESTRA 30 600
+DRITTO 300
+DESTRA 50 550
+DRITTO 150
+DESTRA 50 500
+DRITTO 200

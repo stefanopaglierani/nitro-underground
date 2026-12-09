@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/pagoda_mesh.res" id="1_32wmo"]
+
+[node name="Pagoda" type="MeshInstance3D" unique_id=1125830152]
+mesh = ExtResource("1_32wmo")

@@ -1,4 +1,6 @@
-# Nitro Underground
+# Nitro-Races
+
+_Dal 4 dicembre 2026 il gioco si chiama **Nitro-Races** (prima Nitro Underground, poi Tropical Race)._
 
 **Gioco di corse clandestine in 3D per PC (Windows), con grafica realistica.**
 Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come mappe di testo.
@@ -48,9 +50,9 @@ Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come
 |---|---|
 | 🏠 **Garage** | Dopo la pagina START: scelta definitiva fra 3 auto, denaro (5.000 a gara) e reputazione (vittorie, derapate in combo, polizia seminata); le gare si susseguono: Isola tropicale, Isola X5, Costa, Città, Deserto, Montagna, Costa X5, Isola piccola |
 | 🏪 **Dealer** | Tutte le 51 auto del progetto in vendita su un piatto girevole (v0.28, per la cernita di Stefano), colore RGB, elaborazioni di motore, centralina, scarico, nitro, freni e sospensioni |
-| 🏁 **4 circuiti** | Montagna (passo alpino con tornanti), Costa (riviera), Città di notte (downtown), Deserto (Route 66) |
+| 🏁 **14 gare** | Circuiti a 3 giri: Caribbean, USA City, Alpine Circuit, Italian Lakes, New Delhi, Isle of Man, Greece, Tokyo, Sydney, Dubai. Percorsi da un punto a un altro: Road 66, Autobahn Black Forest, Rally Finland, French Riviera. Ognuno col suo kit di case, piante e monumenti fatti da noi (dicembre 2026); su diversi circuiti tagli e strade interne che valgono come giro (USA City, Alpine Circuit con due fattorie, Italian Lakes sul lungolago) |
 | 🚗 **14 auto** | Tutte con licenza commerciale (CC BY), con nomi inventati: le guidano anche i rivali; 4 volanti e 13 mezzi nel traffico, autobus compreso |
-| ⏱️ **Gara sprint** | 3 avversari guidati dal computer, checkpoint con tempo a scalare |
+| ⏱️ **Gare** | 5 avversari guidati dal computer, vince chi taglia per primo il traguardo (niente piu' checkpoint dal 6/12/2026), meteo tirato a dado per ogni gara; l'ora del giorno si sceglie cliccando la sua foto oppure si lascia alla ruota (RANDOM) |
 | 🚓 **Polizia** | Gli incidenti alzano il livello di allerta e arrivano le volanti |
 | 💥 **Fisica vera** | Corpo rigido su 4 ruote con sospensioni, salti, derapate, traffico che si urta |
 | 🔊 **Audio** | Motore V8 sintetizzato che segue i giri, cambiate, turbo, gomme, urti, sirena |

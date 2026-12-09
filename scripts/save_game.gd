@@ -26,6 +26,8 @@ static var money := START_MONEY
 static var reputation := 0
 ## Position in Main.CAMPAIGN of the next race.
 static var race_index := 0
+## 4/12 sera (Stefano): circuiti vinti (id di Main.CAMPAIGN), aprono i successivi (Main.unlocked).
+static var wins: Array = []
 ## Driving aids (v0.28): ABS and TCS, switched with R and T in the race; on in a new game.
 static var abs_on := true
 static var tcs_on := true
@@ -56,6 +58,7 @@ static func load_game() -> void:
 	money = cfg.get_value("player", "money", START_MONEY)
 	reputation = cfg.get_value("player", "reputation", 0)
 	race_index = cfg.get_value("player", "race_index", 0)
+	wins = cfg.get_value("player", "wins", [])
 	abs_on = cfg.get_value("aids", "abs", true)
 	tcs_on = cfg.get_value("aids", "tcs", true)
 	if not cfg.has_section_key("player", "version") and money == 0:
@@ -71,6 +74,7 @@ static func save_game() -> void:
 	cfg.set_value("player", "money", money)
 	cfg.set_value("player", "reputation", reputation)
 	cfg.set_value("player", "race_index", race_index)
+	cfg.set_value("player", "wins", wins)
 	cfg.set_value("aids", "abs", abs_on)
 	cfg.set_value("aids", "tcs", tcs_on)
 	cfg.set_value("player", "version", 3)
@@ -116,6 +120,7 @@ static func reset() -> void:
 	money = START_MONEY
 	reputation = 0
 	race_index = 0
+	wins = []
 	abs_on = true
 	tcs_on = true
 	_loaded = true

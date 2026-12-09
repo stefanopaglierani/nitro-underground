@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/pecora_mesh.res" id="1_onps4"]
+
+[node name="Pecora" type="MeshInstance3D" unique_id=1512937930]
+mesh = ExtResource("1_onps4")

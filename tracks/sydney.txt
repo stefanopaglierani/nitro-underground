@@ -1,0 +1,23 @@
+# SYDNEY - CIRCUITO (Stefano 6/12/2026: "Sydney e canyon"). Circa 3,1 km: il lungomare del porto con la Opera House sul
+# promontorio, poi la strada corre piana nel deserto rosso, con le pareti del canyon di arenaria in lontananza (6/12 sera, Stefano).
+# Curve nostre, disegnate a mano.
+PARTENZA
+DRITTO 320            # il lungomare del porto, la Opera House sul promontorio
+DESTRA 60 60
+DRITTO 160
+DESTRA 30 90
+DRITTO 200            # si entra nel canyon
+SINISTRA 70 40
+DRITTO 120
+DESTRA 70 40
+DRITTO 220            # il fondo del canyon fra le pareti di arenaria
+DESTRA 90 45
+DRITTO 160
+SINISTRA 45 60
+DRITTO 200
+DESTRA 45 60
+DRITTO 250
+DESTRA 90 50
+DRITTO 861            # il viale lungo il porto verso il via
+DESTRA 90 60
+DRITTO 42

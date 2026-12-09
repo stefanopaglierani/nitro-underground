@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/torii_mesh.res" id="1_6jlmm"]
+
+[node name="Torii" type="MeshInstance3D" unique_id=2091192683]
+mesh = ExtResource("1_6jlmm")
