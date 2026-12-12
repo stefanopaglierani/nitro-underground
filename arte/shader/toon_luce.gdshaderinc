@@ -7,6 +7,9 @@ global uniform float manga_morbidezza;    // larghezza del bordo luce/ombra
 global uniform vec4 manga_tinta_ombra;    // colore aggiunto nelle zone in ombra
 global uniform float manga_forza_ombra;   // quanto colore aggiungere in ombra
 global uniform float manga_mezzatinta;    // 0 = due fasce; >0 aggiunge una fascia intermedia
+// 11/12 prova "fumetto moderno" (scripts/stile_fumetto.gd): punto luce netto sulle superfici lucide. 0 = spento
+// (stile B2 come prima); le superfici opache (ROUGHNESS 1) non lo ricevono mai.
+global uniform float manga_spec;
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
@@ -24,5 +27,11 @@ void light() {
 		float k = min(luce, ombra_proiettata);
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * k;
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * manga_tinta_ombra.rgb * manga_forza_ombra * (1.0 - k);
+		if (manga_spec > 0.0 && ROUGHNESS < 0.95) {
+			float lucido_s = 1.0 - ROUGHNESS;
+			float nh = dot(NORMAL, normalize(LIGHT + VIEW));
+			float soglia_s = mix(0.995, 0.93, lucido_s);
+			SPECULAR_LIGHT += LIGHT_COLOR * smoothstep(soglia_s, soglia_s + 0.004, nh) * lucido_s * manga_spec * k;
+		}
 	}
 }

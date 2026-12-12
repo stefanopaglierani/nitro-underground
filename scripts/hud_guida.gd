@@ -22,7 +22,9 @@ const FONT_TITOLI := preload("res://assets/fonts/PermanentMarker-Regular.ttf")
 var auto: Car
 var minimappa: Minimappa
 var tempi: Tempi
-var cruscotto: Cruscotto
+var cruscotto: Control      # 11/12: CruscottoV3 (scripts/cruscotto_v3.gd); con CRUSCOTTO_V3 = false torna il vecchio
+const CRUSCOTTO_V3 := true
+const V3_SCALA_MAX := 1.1    # grandezza del cruscotto V3 su 1080 righe (720 x 270 -> 792 x 297)
 var classifica: Classifica
 
 func _init() -> void:
@@ -32,7 +34,8 @@ func _init() -> void:
 func _ready() -> void:
 	minimappa = Minimappa.new(); add_child(minimappa)
 	tempi = Tempi.new(); add_child(tempi)
-	cruscotto = Cruscotto.new(); add_child(cruscotto)
+	cruscotto = CruscottoV3.new() if _v3() else Cruscotto.new()
+	add_child(cruscotto)
 	classifica = Classifica.new(); add_child(classifica)
 	get_viewport().size_changed.connect(_disponi)
 	_disponi()
@@ -44,8 +47,20 @@ func _disponi() -> void:
 	for c in [minimappa, tempi, cruscotto, classifica]: c.scale = Vector2(k, k)
 	minimappa.position = Vector2(34 * k, s.y - (minimappa.size.y + 120) * k)
 	tempi.position = Vector2(34 * k, 24 * k)
-	cruscotto.position = Vector2(s.x * 0.54 - cruscotto.size.x * k / 2.0, s.y - (cruscotto.size.y + 14) * k)
 	classifica.position = Vector2(s.x - (classifica.size.x + 20) * k, s.y * 0.30)      # 40% piu' vicina al bordo (3/12)
+	if cruscotto is CruscottoV3:
+		# V3: scala uniforme, in basso al centro dello spazio libero tra minimappa e classifica (mai sopra di loro)
+		var sx := minimappa.position.x + minimappa.size.x * k + 16 * k
+		var dx := classifica.position.x - 16 * k
+		var sc := minf(V3_SCALA_MAX * k, (dx - sx) / 690.0)          # 690 = larghezza della cornice (x 15-705)
+		cruscotto.scale = Vector2(sc, sc)
+		cruscotto.position = Vector2((sx + dx) / 2.0 - 360.0 * sc, s.y - 10 * k - 245.0 * sc)
+	else:
+		cruscotto.position = Vector2(s.x * 0.54 - cruscotto.size.x * k / 2.0, s.y - (cruscotto.size.y + 14) * k)
+
+## Prove: -- --cruscotto-vecchio rimette il cruscotto a 20 tacche (per confrontare gli FPS).
+static func _v3() -> bool:
+	return CRUSCOTTO_V3 and not OS.get_cmdline_user_args().has("--cruscotto-vecchio")
 
 func collega(car: Car) -> void:
 	auto = car
@@ -228,12 +243,15 @@ static func neon(ci: CanvasItem, pts: PackedVector2Array, col: Color, w := 3.0) 
 ## volta da sinistra: le verdi basse e lunghe, le gialle alte il doppio, le rosse alte quanto gialle + verdi. Sotto,
 ## una barra sottile del nitro e poi, tutte in fila una di fianco all'altra, spie ABS e TCS, velocita' e marcia.
 class Cruscotto extends Control:
-	const TACCHE := 10       # 4 verdi, 3 gialle, 3 rosse
+	const TACCHE := 20       # 8 verdi, 6 gialle, 6 rosse (11/12, Stefano: di nuovo 20 tacche)
+	const VERDI := 8
+	const GIALLE := 14       # fino a questa (esclusa) gialle, poi rosse
 	const H_VERDE := 22.0
 	const LARGO := 860.0
 	const BASE_TACCHE := 96.0
 	var giri := 0.0; var vel := 0; var marcia := 1; var nitro := 1.0; var nitro_on := false
 	var abs_on := true; var tcs_on := true; var abs_att := 0.0; var tcs_att := 0.0
+	var danni := 0.0   # 10/12: danni dell'auto (%)
 	var font_num: Font
 	var font_testo: Font
 	func _init() -> void:
@@ -245,19 +263,24 @@ class Cruscotto extends Control:
 		giri = clampf(a.rpm / Car.REDLINE_RPM, 0.0, 1.0); vel = int(round(absf(a.speed) * 3.6)); marcia = a.gear
 		nitro = a.nitro; nitro_on = a.using_nitro
 		abs_on = a.abs_on; tcs_on = a.tcs_on; abs_att = a.abs_active; tcs_att = a.tcs_active
+		danni = a.danni
 		queue_redraw()
 	func _draw() -> void:
 		var x0 := (size.x - LARGO) / 2.0
 		var passo := LARGO / TACCHE
 		var pieno := giri * TACCHE
 		for i in TACCHE:
-			var col := NEON_VERDE if i < 4 else (NEON_GIALLO if i < 7 else ROSSO_CORSA)
-			var h := H_VERDE if i < 4 else (H_VERDE * 2.0 if i < 7 else H_VERDE * 3.0)
-			var r := Rect2(x0 + i * passo + 3.0, BASE_TACCHE - h, passo - 6.0, h)
-			draw_rect(r.grow(3.0), Color(0, 0, 0, 0.55))
+			var col := NEON_VERDE if i < VERDI else (NEON_GIALLO if i < GIALLE else ROSSO_CORSA)
+			var h := H_VERDE if i < VERDI else (H_VERDE * 2.0 if i < GIALLE else H_VERDE * 3.0)
+			var r := Rect2(x0 + i * passo + 2.0, BASE_TACCHE - h, passo - 4.0, h)
+			draw_rect(r.grow(2.0), Color(0, 0, 0, 0.55))
 			draw_rect(r, Color(col, 0.16))
 			var q := clampf(pieno - i, 0.0, 1.0)
 			if q > 0.01:
+				# 11/12 (Stefano): leggero bagliore dietro le tacche accese (tre rettangoli trasparenti, nessun costo)
+				var acceso := Rect2(r.position, Vector2(r.size.x * q, r.size.y))
+				draw_rect(acceso.grow(9.0), Color(col, 0.06 * q))
+				draw_rect(acceso.grow(6.0), Color(col, 0.09 * q))
 				draw_rect(Rect2(r.position - Vector2(2, 2), Vector2(r.size.x * q + 4, r.size.y + 4)), Color(col, 0.3))
 				draw_rect(Rect2(r.position, Vector2(r.size.x * q, r.size.y)), col)
 		# nitro: barra sottile sotto le tacche
@@ -281,6 +304,12 @@ class Cruscotto extends Control:
 		draw_string(font_testo, Vector2(x, y), "km/h", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.75, 0.82, 1.0)); x += 92.0
 		_numero(Vector2(x, y), m, fs, NEON_VERDE, Color(0.95, 1.0, 0.85)); x += wm + 8.0
 		draw_string(font_testo, Vector2(x, y), "GEAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, NEON_VERDE)
+		# 10/12/2026 (Stefano): danni dell'auto a destra, verdi, gialli dal 50%, rossi dal 90% (lì non passa i 40 km/h)
+		var cd := NEON_VERDE if danni < 50.0 else (NEON_GIALLO if danni < 90.0 else ROSSO_CORSA)
+		var td := "%d%%" % int(danni)
+		var xd := size.x - 14.0 - font_num.get_string_size(td, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+		_numero(Vector2(xd, y), td, 44, cd, cd.lerp(Color.WHITE, 0.4))
+		draw_string(font_testo, Vector2(size.x - 104.0, y - 50.0), "DAMAGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, cd)
 	func _numero(p: Vector2, t: String, fs: int, alone: Color, col: Color) -> void:
 		draw_string_outline(font_num, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 18, Color(alone, 0.22))
 		draw_string_outline(font_num, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 9, Color(0, 0, 0, 0.95))
@@ -334,16 +363,17 @@ class Classifica extends Control:
 	var nomi: Array = ["YOU"]
 	var io := 0
 	var tempi: Array = []   # 5/12: tempo sul giro sotto ogni nome (testo gia' pronto)
+	var distacchi: Array = []   # 10/12: [testo, freccia] accanto a ogni nome (freccia 1 verde su, -1 rossa giu')
 	var font_pos: Font
 	var font_nome: Font
 	func _init() -> void:
-		size = Vector2(240, 120)   # 5/12 (Stefano): piu' stretta
+		size = Vector2(300, 120)   # 5/12 (Stefano): piu' stretta; 10/12: 60 px in piu' per i distacchi
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		font_pos = HudGuida.font_spigoloso(true, false)
 		font_nome = HudGuida.font_spigoloso(false, false)
 	## nomi in ordine di posizione; io = indice del giocatore (riga evidenziata)
-	func imposta(t: String, lista: Array, indice_giocatore: int, lista_tempi: Array = []) -> void:
-		titolo = t; nomi = lista; io = indice_giocatore; tempi = lista_tempi
+	func imposta(t: String, lista: Array, indice_giocatore: int, lista_tempi: Array = [], lista_distacchi: Array = []) -> void:
+		titolo = t; nomi = lista; io = indice_giocatore; tempi = lista_tempi; distacchi = lista_distacchi
 		size.y = 68 + 62 * nomi.size()
 		queue_redraw()
 	func _draw() -> void:
@@ -367,8 +397,22 @@ class Classifica extends Control:
 			# 5/12 (Stefano): nome in una casella senza fondo, sotto il tempo sul giro in piccolo
 			var nome := String(nomi[i])
 			var fs := 22
-			while fs > 14 and font_nome.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - 100: fs -= 1
-			draw_rect(Rect2(72, y - 34, w - 86, 30), Color(1, 1, 1, 0.85) if mio else Color(BLU_ELETTRICO, 0.8), false, 2.0)
+			var largo_nome := w - 168.0   # 10/12: a destra del nome resta il posto per distacco e freccia
+			while fs > 14 and font_nome.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > largo_nome - 14: fs -= 1
+			draw_rect(Rect2(72, y - 34, largo_nome, 30), Color(1, 1, 1, 0.85) if mio else Color(BLU_ELETTRICO, 0.8), false, 2.0)
+			if i < distacchi.size() and String(distacchi[i][0]) != "":
+				var dt := String(distacchi[i][0])
+				var xd := w - 40.0 - font_nome.get_string_size(dt, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+				draw_string_outline(font_nome, Vector2(xd, y - 12), dt, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, 5, Color(0, 0, 0, 0.7))
+				draw_string(font_nome, Vector2(xd, y - 12), dt, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE)
+				var fr := int(distacchi[i][1])
+				if fr != 0:
+					var c := Vector2(w - 24.0, y - 19.0)
+					var su := fr > 0
+					var punte := PackedVector2Array([c + Vector2(0, -8 if su else 8), c + Vector2(8, 5 if su else -5), c + Vector2(-8, 5 if su else -5)])
+					var bordo := PackedVector2Array([c + Vector2(0, -11 if su else 11), c + Vector2(11, 7 if su else -7), c + Vector2(-11, 7 if su else -7)])
+					draw_colored_polygon(bordo, Color(0, 0, 0, 0.8))
+					draw_colored_polygon(punte, Color(0.15, 1.0, 0.3) if su else Color(1.0, 0.18, 0.15))
 			draw_string_outline(font_nome, Vector2(80, y - 11), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.6))
 			draw_string(font_nome, Vector2(80, y - 11), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE if mio else Color(0.9, 0.95, 1.0))
 			if i < tempi.size():

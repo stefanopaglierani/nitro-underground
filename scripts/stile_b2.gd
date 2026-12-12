@@ -19,6 +19,7 @@ static var _contorno: Shader
 static func install(tree: SceneTree, dir_sole := Vector3(0.5, 0.7, 0.5)) -> void:
 	var g: Dictionary = StileManga.PRESET["B2"].globali.duplicate()
 	g["manga_dir_sole"] = dir_sole
+	if StileFumetto.attivo(): StileFumetto.globali(g, Main.level)   # 11/12: prova fumetto moderno (-- --fumetto)
 	StileManga.registra(g)
 	if _toon == null:
 		_toon = load("res://arte/shader/toon.gdshader"); _contorno = load("res://arte/shader/contorno.gdshader")

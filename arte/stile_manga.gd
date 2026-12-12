@@ -76,6 +76,10 @@ const TIPI_GLOBALI := {
 ## Registra (o aggiorna) i parametri globali degli shader. Va chiamata prima di caricare i materiali manga.
 static var registrati := {}
 static func registra(valori: Dictionary):
+	# 11/12 (prova fumetto, scripts/stile_fumetto.gd): due valori nuovi, spenti, anche dove il preset non li ha
+	valori = valori.duplicate()
+	if not valori.has("manga_spec"): valori["manga_spec"] = 0.0
+	if not valori.has("manga_contrasto"): valori["manga_contrasto"] = 1.0
 	for k in valori:
 		if registrati.has(k) or ProjectSettings.has_setting("shader_globals/" + k):
 			registrati[k] = true; RenderingServer.global_shader_parameter_set(k, valori[k])

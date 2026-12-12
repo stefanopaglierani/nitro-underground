@@ -40,7 +40,7 @@ static func _metri(p: Vector2) -> Vector2:
 func build_steps() -> Array:
 	var passi := super.build_steps()
 	for i in passi.size():
-		if passi[i][0] == "Case, coni e segnali":
+		if passi[i][0] == "Houses, cones and signs":
 			passi.insert(i, ["Farms", _costruisci_fattorie])
 			break
 	return passi

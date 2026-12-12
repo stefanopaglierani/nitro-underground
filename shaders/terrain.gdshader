@@ -8,6 +8,7 @@ global uniform float manga_saturazione;
 global uniform float manga_semplifica;
 global uniform vec4 manga_tinta_terreno;
 global uniform float manga_verde;
+global uniform float manga_contrasto;   // 11/12 prova fumetto (1 = come prima)
 // Mountain terrain: grass on gentle ground, rock on steep slopes (cuttings, cliffs).
 // Grass is mapped from above at two scales to hide tiling; rock is triplanar so cliffs do not
 // stretch. Textures: see assets/LICENSES.md.
@@ -86,6 +87,10 @@ void fragment() {
 	float l = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(vec3(l), col, manga_saturazione * 0.95);
 	col.g *= mix(1.0, manga_verde, 1.0 - rock_w);
+	// 11/12 fumetto: contrasto sulla sola luminosita' (1 = come prima)
+	float l_c = max(dot(col, vec3(0.299, 0.587, 0.114)), 0.001);
+	col *= max((l_c - 0.35) * manga_contrasto + 0.35, 0.0) / l_c;
+	if (manga_contrasto != 1.0) col /= max(1.0, max(col.r, max(col.g, col.b)));   // spento: come prima
 	ALBEDO = clamp(col * manga_tinta_terreno.rgb, 0.0, 1.0);
 	ROUGHNESS = 1.0;
 }

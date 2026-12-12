@@ -11,7 +11,7 @@ Ogni circuito è un piccolo file di testo in questa cartella:
 | `autostrada.txt` | Interstate 80 (doppia carreggiata) |
 | `lago.txt` | Italian Lakes |
 | `delhi.txt` | New Delhi |
-| `finlandia.txt` | Rally Finland (innevato) |
+| `finlandia.txt` | Scandinavian Road (ex Rally Finland, innevato) |
 
 Si apre con un qualsiasi editor di testo (Blocco note va benissimo) e si legge come un
 navigatore: **un pezzo di strada per riga**, dalla partenza fino a tornare al via. Il gioco

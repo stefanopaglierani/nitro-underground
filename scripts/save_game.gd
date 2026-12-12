@@ -30,6 +30,11 @@ static var race_index := 0
 static var wins: Array = []
 ## Driving aids (v0.28): ABS and TCS, switched with R and T in the race; on in a new game.
 static var abs_on := true
+## 10/12/2026 (Stefano): il nome del giocatore, chiesto all'inizio di una nuova partita (title.gd) e usato in tutto il
+## gioco al posto di YOU. Vuoto = ancora da chiedere (anche nei salvataggi di prima, che non l'avevano).
+static var player_name := ""
+## 10/12: file del salvataggio; le prove possono usarne un altro con --partita=user://prova.cfg (quello vero non si tocca)
+static var file := FILE
 static var tcs_on := true
 static var _loaded := false
 
@@ -38,12 +43,13 @@ static func load_game() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	_scegli_file()
 	var cfg := ConfigFile.new()
-	if cfg.load(FILE) != OK:
+	if cfg.load(file) != OK:
 		return
 	if cfg.get_value("player", "new_game", 0) < NEW_GAME:
 		# A game saved before the last fresh start: kept aside as it was, and the game starts over.
-		var old := ProjectSettings.globalize_path(FILE)
+		var old := ProjectSettings.globalize_path(file)
 		var keep := ProjectSettings.globalize_path(OLD_FILE % NEW_GAME)
 		if not FileAccess.file_exists(keep):
 			DirAccess.copy_absolute(old, keep)
@@ -61,8 +67,16 @@ static func load_game() -> void:
 	wins = cfg.get_value("player", "wins", [])
 	abs_on = cfg.get_value("aids", "abs", true)
 	tcs_on = cfg.get_value("aids", "tcs", true)
+	player_name = cfg.get_value("player", "name", "")
 	if not cfg.has_section_key("player", "version") and money == 0:
 		money = START_MONEY  # saved by v0.17, when the game still started with 0
+
+
+static func _scegli_file() -> void:
+	# 10/12: le prove automatiche non scrivono piu' il salvataggio vero di Stefano (prima soldi e vittorie finivano li')
+	if OS.get_cmdline_user_args().has("--autotest"): file = "user://partita-prove.cfg"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--partita="): file = a.substr(10)
 
 
 static func save_game() -> void:
@@ -77,9 +91,21 @@ static func save_game() -> void:
 	cfg.set_value("player", "wins", wins)
 	cfg.set_value("aids", "abs", abs_on)
 	cfg.set_value("aids", "tcs", tcs_on)
+	cfg.set_value("player", "name", player_name)
 	cfg.set_value("player", "version", 3)
 	cfg.set_value("player", "new_game", NEW_GAME)
-	cfg.save(FILE)
+	cfg.save(file)
+
+
+## 10/12: nome del giocatore, intero o corto come gli avversari in classifica ("Stefano Rossi" -> "S. ROSSI", una parola
+## sola resta com'e'). Senza nome: YOU.
+static func nome_giocatore(intero: bool) -> String:
+	var n := player_name.strip_edges()
+	if n == "": return "YOU"
+	if intero: return n
+	var parti := n.split(" ", false)
+	if parti.size() < 2: return n.to_upper()
+	return (parti[0].substr(0, 1) + ". " + parti[-1]).to_upper()
 
 
 ## Paint of a car: its saved colour, or alpha 0 for "its own colours".
@@ -113,6 +139,7 @@ static func sell(id: String) -> int:
 
 ## Forgets everything (test aid: --reset-garage).
 static func reset() -> void:
+	_scegli_file()
 	car = ""
 	owned = []
 	colors = {}
@@ -123,5 +150,6 @@ static func reset() -> void:
 	wins = []
 	abs_on = true
 	tcs_on = true
+	player_name = ""
 	_loaded = true
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))

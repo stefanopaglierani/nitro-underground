@@ -17,7 +17,13 @@ func _init() -> void:
 	extent = 1400.0
 	# 6/12/2026: percorso di 13 km (2,5 km di lato): terreno a celle da 8 m come l'Interstate
 	cella = 8.0
-	strada_stretta(3.6, 1.4)  # 6/12: strada di rally stretta a 2 corsie (7,2 m d'asfalto), non un'autostrada
+	# 6/12: strada di rally a 2 corsie, non un'autostrada. 10/12 (Stefano: "sembra molto stretta... una sola corsia per
+	# senso di marcia, pero' piu' larga. Almeno una meta' in piu'"): da 7,2 a 10,8 m d'asfalto
+	strada_stretta(5.4, 1.4)
+	# 10/12 (Stefano: "appianare un bel pezzo di terreno di fianco alla strada... un pochettino di pianura di fianco
+	# all'asfalto"): 14 m di piano oltre la banchina, poi il terreno riprende come prima
+	spalla = 14.0
+	senza_dossi = true        # 10/12: con le celle da 8 m il terreno sfiorava l'asfalto in 5 punti (3 cm)
 	extent = 2600.0
 	# Nitro-Races 4/12 (kit Rally Finland): abeti innevati dappertutto, betulle d'inverno lungo la strada
 	scenery_trees = ["nostro_abete_neve", "nostro_abete_neve", "nostro_betulla_neve", "nostro_abete_neve"]
@@ -28,10 +34,10 @@ func build_steps() -> Array:
 		["Track", _make_road_line],
 		["Snow", _build_terrain],
 		["Asphalt", _build_road],
-		["Guardrail", _build_rails],
+		# 10/12 (Stefano: "assolutamente toglierei i guardrail"): niente guardrail
 		["Forest", _build_trees],
 		["Rocks and signs", _build_rocks],
-		["Ambiente", func(): Roadside.dress(self, "finland")],
+		["Scenery", func(): Roadside.dress(self, "finland")],
 		["Racing line", _build_racing_line],
 	]
 
@@ -41,6 +47,11 @@ func _natural(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
 	var colli := maxf(0.0, r - _reach - 60.0) * 0.3 * (0.7 + 0.5 * _noise.get_noise_2d(x * 2.0 + 500.0, z * 2.0))
 	return 12.0 + _noise.get_noise_2d(x, z) * 24.0 + colli
+
+
+## 10/12: niente alberi sulla fascia piana accanto alla strada
+func _plant_ok(x: float, z: float, _h: float) -> bool:
+	return _road_dist_at(x, z) > rail_offset + spalla - 2.0
 
 
 func _terrain_material() -> Material:

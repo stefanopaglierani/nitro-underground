@@ -41,7 +41,7 @@ func build_steps() -> Array:
 		["Grass", _build_grass],
 		["Rocks and signs", _build_rocks],
 		["Opera House", _build_opera],
-		["Ambiente", func(): Roadside.dress(self, "sydney")],
+		["Scenery", func(): Roadside.dress(self, "sydney")],
 		["Racing line", _build_racing_line],
 	]
 

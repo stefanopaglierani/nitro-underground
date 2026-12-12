@@ -38,7 +38,7 @@ func _init(road_index := 0) -> void:
 
 
 func build_steps() -> Array:
-	return [["Mondo", _load_world], ["Mare", _build_sea], ["Terreno", _load_start_tiles]]
+	return [["World", _load_world], ["Sea", _build_sea], ["Terrain", _load_start_tiles]]
 
 
 func _load_start_tiles() -> void:

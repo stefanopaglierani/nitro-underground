@@ -57,8 +57,8 @@ func build_steps() -> Array:
 		["Houses and lighthouse", _build_village],
 		["Grass", _build_grass],
 		["Rocks and signs", _build_rocks],
-		["Coni e segnali", func(): Scenery.dress_road(self, false)],
-		["Ambiente", func(): Roadside.dress(self, "coast")],
+		["Cones and signs", func(): Scenery.dress_road(self, false)],
+		["Scenery", func(): Roadside.dress(self, "coast")],
 		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
 		["Racing line", _build_racing_line],
 	]

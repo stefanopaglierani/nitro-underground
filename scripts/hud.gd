@@ -313,6 +313,36 @@ class SchermoTaglio extends Control:
 		l.size = Vector2(1920, alto)
 		contenuto.add_child(l)
 		return l
+	## 10/12/2026 (Stefano: i nomi dei piloti anche nelle schermate di fine gara): ordine d'arrivo a destra della fascia.
+	## righe: [posizione, nome, tempo, e' il giocatore]
+	var risultati: PanelContainer
+	func mostra_risultati(righe: Array) -> void:
+		if risultati: risultati.queue_free()
+		risultati = PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.0, 0.01, 0.05, 0.88); st.border_color = BLU_ELETTRICO
+		st.set_border_width_all(3); st.set_content_margin_all(14)
+		risultati.add_theme_stylebox_override("panel", st)
+		risultati.position = Vector2(1450, 262); risultati.custom_minimum_size = Vector2(440, 0)
+		risultati.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 2)
+		risultati.add_child(col)
+		var testa := _etichetta("RESULTS", 24, accento); col.add_child(testa)
+		for r in righe:
+			var riga := HBoxContainer.new()
+			var colore := ORO if r[3] else Color(0.88, 0.92, 1.0)
+			var n := _etichetta("%d  %s" % [r[0], r[1]], 21, colore); n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			riga.add_child(n); riga.add_child(_etichetta(String(r[2]), 21, colore))
+			col.add_child(riga)
+		contenuto.add_child(risultati)
+	func _etichetta(t: String, fs: int, c: Color) -> Label:
+		var l := Label.new(); l.text = t
+		l.add_theme_font_override("font", HudGuida.font_spigoloso(false, false))
+		l.add_theme_font_size_override("font_size", fs)
+		l.add_theme_color_override("font_color", c)
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
+		l.add_theme_constant_override("outline_size", 4)
+		return l
 	## Colour of the screen: the small tag, the stripes and the title's shadow take it.
 	func imposta_accento(c: Color) -> void:
 		accento = c
@@ -411,21 +441,73 @@ class BottoneTaglio extends Button:
 			draw_string(font, pos, scritta, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
 
 
-## Picture of the garage behind the loading page, in its own pixels.
-const LOADING_PIC := "res://assets/ui/loading_garage.jpg"
-const LOADING_DOOR := "res://assets/ui/loading_door.png"
+## Loading pages (11/12/2026, Stefano): one picture per circuit (assets/ui/loading/<id>.jpg), all
+## drawn on the same garage: the roller door over the opening goes up with the percentage, and the
+## bar drawn at the bottom right of the picture fills with bright yellow notches. Pixels of the
+## 1672 x 941 pictures. <id>_front.png is the same picture cut around the top beam and the flight
+## case, laid over the door so the door slides behind them.
+const LOADING_DIR := "res://assets/ui/loading/"
+const LOADING_FALLBACK := "mountain"
+const LOADING_DOOR := "res://assets/ui/loading_door_1112.png"
 const LOADING_PIC_SIZE := Vector2(1672, 941)
-## The roller door in the picture: its columns, where its bottom edge is at 100% (as in the
-## picture) and at 0% (closed, on the floor).
-const DOOR_LEFT := 388.0
-const DOOR_RIGHT := 1332.0
-const DOOR_OPEN_Y := 258.0
-const DOOR_CLOSED_Y := 590.0
+const DOOR_LEFT := 278.0
+const DOOR_RIGHT := 1478.0
+const DOOR_OPEN_Y := 20.0     # bottom edge at 100%: all behind the top beam
+const DOOR_CLOSED_Y := 695.0  # bottom edge at 0%: on the threshold
+const FRONT_X := 278.0
+## The inside of the drawn bar in each picture: top row, bottom row, left edge at the top and at the
+## bottom (the left end is slanted), right edge (where the circle starts). Measured on the pictures.
+const LOADING_BARS := {
+	"coast": [819, 848, 994, 970, 1473], "night": [819, 848, 994, 970, 1472],
+	"desert": [820, 848, 993, 969, 1472], "mountain": [820, 848, 996, 972, 1473],
+	"highway": [818, 846, 992, 969, 1471], "lakes": [823, 852, 995, 974, 1471],
+	"delhi": [819, 847, 992, 968, 1471], "finland": [819, 847, 992, 967, 1471],
+	"riviera": [819, 848, 991, 966, 1470], "isleofman": [819, 847, 992, 967, 1470],
+	"greece": [823, 852, 992, 967, 1470], "tokyo": [819, 847, 993, 968, 1471],
+	"sydney": [821, 849, 991, 967, 1470], "dubai": [820, 847, 990, 967, 1469],
+}
+var _loading_bar: TaccheCaricamento
 
 
-## Full-screen loading page: the garage seen from the bonnet; the roller door is the loading bar,
-## it goes up as the percentage grows, and the light from outside comes in with it.
+## The notches inside the drawn bar: slanted like its left end, lit up to the loading fraction.
+class TaccheCaricamento extends Control:
+	const TACCHE := 24
+	const GIALLO := Color(1.0, 0.88, 0.0)
+	var geo: Array = []
+	var fill := 0.0
+
+	func _draw() -> void:
+		if geo.is_empty():
+			return
+		var y0: float = geo[0] + 3.0
+		var y1: float = geo[1] - 2.0
+		var lean: float = float(geo[2]) - float(geo[3])   # how far the top is right of the bottom
+		var left: float = float(geo[3]) + 3.0
+		var right: float = float(geo[4]) - 4.0 - lean
+		var step := (right - left) / TACCHE
+		var lit := roundi(clampf(fill, 0.0, 1.0) * TACCHE)
+		for i in lit:
+			var x := left + i * step
+			var w := step * 0.72
+			var pts := PackedVector2Array([Vector2(x + lean, y0), Vector2(x + lean + w, y0), Vector2(x + w, y1), Vector2(x, y1)])
+			# a soft glow behind, then the notch
+			var glow := PackedVector2Array()
+			for q in pts:
+				glow.append(q + (q - pts[0].lerp(pts[2], 0.5)) * 0.35)
+			draw_colored_polygon(glow, Color(1.0, 0.8, 0.0, 0.28))
+			draw_colored_polygon(pts, GIALLO)
+			draw_line(pts[0], pts[1], Color(1, 1, 0.75), 1.5)
+
+
+func _loading_id() -> String:
+	var id := Main.level
+	return id if LOADING_BARS.has(id) and ResourceLoader.exists(LOADING_DIR + id + ".jpg") else LOADING_FALLBACK
+
+
+## Full-screen loading page: the garage of the circuit; the roller door is the loading bar, it goes
+## up as the percentage grows, and the notches of the drawn bar light up with it.
 func _build_loading() -> void:
+	var id := _loading_id()
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -437,11 +519,11 @@ func _build_loading() -> void:
 	_loading_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.add_child(_loading_stage)
 	var pic := TextureRect.new()
-	pic.texture = load(LOADING_PIC)
+	pic.texture = load(LOADING_DIR + id + ".jpg")
 	pic.size = LOADING_PIC_SIZE
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_loading_stage.add_child(pic)
-	# The floor and the bonnet only catch the sun once the door is up.
+	# The floor only catches the light from outside once the door is up.
 	_floor_shade = ColorRect.new()
 	_floor_shade.position = Vector2(0, DOOR_CLOSED_Y)
 	_floor_shade.size = Vector2(LOADING_PIC_SIZE.x, LOADING_PIC_SIZE.y - DOOR_CLOSED_Y)
@@ -457,44 +539,39 @@ func _build_loading() -> void:
 	_door.texture = load(LOADING_DOOR)
 	_door.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip.add_child(_door)
+	var front := TextureRect.new()
+	front.texture = load(LOADING_DIR + id + "_front.png")
+	front.position = Vector2(FRONT_X, 0)
+	front.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading_stage.add_child(front)
+	_loading_bar = TaccheCaricamento.new()
+	_loading_bar.geo = LOADING_BARS[id]
+	_loading_bar.size = LOADING_PIC_SIZE
+	_loading_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading_stage.add_child(_loading_bar)
 
-	var title := Label.new()
-	title.text = "NITRO-RACES"
-	title.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.offset_left = -500
-	title.offset_right = 500
-	title.offset_top = 14
-	title.offset_bottom = 84
-	title.add_theme_font_size_override("font_size", 54)
-	title.add_theme_color_override("font_color", Color(1, 0.86, 0.3))
-	title.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
-	title.add_theme_constant_override("outline_size", 14)
-	bg.add_child(title)
+	# The percentage inside the circle at the end of the bar, what is loading just above the bar.
+	var geo: Array = LOADING_BARS[id]
+	var mid_y := (float(geo[0]) + float(geo[1])) * 0.5
 	loading_percent = Label.new()
-	loading_percent.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	loading_percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	loading_percent.offset_left = -300
-	loading_percent.offset_right = 300
-	loading_percent.offset_top = 82
-	loading_percent.offset_bottom = 132
-	loading_percent.add_theme_font_size_override("font_size", 40)
-	loading_percent.add_theme_color_override("font_color", Color.WHITE)
+	loading_percent.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	loading_percent.position = Vector2(float(geo[4]) - 6.0, mid_y - 30.0)
+	loading_percent.size = Vector2(72, 60)
+	loading_percent.add_theme_font_size_override("font_size", 22)
+	loading_percent.add_theme_color_override("font_color", Color(1.0, 0.9, 0.1))
 	loading_percent.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
-	loading_percent.add_theme_constant_override("outline_size", 12)
-	bg.add_child(loading_percent)
+	loading_percent.add_theme_constant_override("outline_size", 8)
+	_loading_stage.add_child(loading_percent)
 	loading_label = Label.new()
-	loading_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	loading_label.offset_left = -500
-	loading_label.offset_right = 500
-	loading_label.offset_top = 132
-	loading_label.offset_bottom = 170
+	loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	loading_label.position = Vector2(float(geo[3]), float(geo[0]) - 46.0)
+	loading_label.size = Vector2(float(geo[4]) - float(geo[3]), 36)
 	loading_label.add_theme_font_size_override("font_size", 24)
-	loading_label.add_theme_color_override("font_color", Color(0.92, 0.9, 0.85))
+	loading_label.add_theme_color_override("font_color", Color.WHITE)
 	loading_label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
 	loading_label.add_theme_constant_override("outline_size", 9)
-	bg.add_child(loading_label)
+	_loading_stage.add_child(loading_label)
 	bg.visible = false
 	_place_door(0.0)
 
@@ -506,11 +583,17 @@ func _layout_loading(s: Vector2) -> void:
 	_loading_stage.position = (s - LOADING_PIC_SIZE * k) * 0.5
 
 
-## Door bottom edge for a loading fraction (0 closed, 1 as high as in the picture).
+## Door bottom edge and notches for a loading fraction (0 closed, 1 all up behind the beam).
 func _place_door(open: float) -> void:
-	var y := lerpf(DOOR_CLOSED_Y, DOOR_OPEN_Y, clampf(open, 0.0, 1.0))
+	open = clampf(open, 0.0, 1.0)
+	var y := lerpf(DOOR_CLOSED_Y, DOOR_OPEN_Y, open)
 	_door.position = Vector2(0, y - _door.texture.get_height())
 	_floor_shade.color = Color(0, 0, 0, 0.5 * (1.0 - open))
+	if _loading_bar:
+		_loading_bar.fill = open
+		_loading_bar.queue_redraw()
+	if loading_percent:
+		loading_percent.text = "%d%%" % roundi(open * 100.0)
 
 
 func show_loading(text: String, progress: float) -> void:
@@ -519,7 +602,6 @@ func show_loading(text: String, progress: float) -> void:
 	loading_panel.visible = true
 	_door_target = progress
 	_place_door(_door_shown)
-	loading_percent.text = "%d%%" % roundi(progress * 100.0)
 	loading_label.text = text
 
 
@@ -589,7 +671,8 @@ func _show_race_info(on: bool) -> void:
 	clock_label.visible = on
 
 
-func show_end(won: bool, title: String, text: String) -> void:
+func show_end(won: bool, title: String, text: String, risultati: Array = []) -> void:
+	if not risultati.is_empty(): (end_panel as SchermoTaglio).mostra_risultati(risultati)
 	set_wrong_way(false)
 	var sc := end_panel as SchermoTaglio
 	end_title.text = title

@@ -41,8 +41,8 @@ func build_steps() -> Array:
 		["Trees", _build_trees],
 		["Grass", _build_grass],
 		["Signs", _build_rocks],
-		["Coni e segnali", func(): Scenery.dress_road(self, false)],
-		["Ambiente", func(): Roadside.dress(self, "highway")],
+		["Cones and signs", func(): Scenery.dress_road(self, false)],
+		["Scenery", func(): Roadside.dress(self, "highway")],
 		["Noise barriers", _barriere_antirumore],
 		["Racing line", _build_racing_line],
 	]

@@ -1,6 +1,6 @@
 # Crediti e licenze
 
-Nitro Underground è stato fatto a costo zero, usando solo asset gratuiti. Qui c'è il riepilogo;
+Nitro-Racers (prima Nitro Underground) è stato fatto a costo zero, usando asset gratuiti e le immagini e i suoni preparati da Stefano. Qui c'è il riepilogo;
 l'elenco completo, file per file, con autore, link, licenza e modifiche, è in
 [`assets/LICENSES.md`](assets/LICENSES.md).
 
@@ -9,7 +9,11 @@ l'elenco completo, file per file, con autore, link, licenza e modifiche, è in
 - **Idea, direzione, scelte di gioco e prove:** Stefano Paglierani
 - **Codice, shader, strumenti e build:** scritti da Claude (Anthropic) su richiesta di Stefano
 - **Suoni del motore:** sintetizzati da zero con `tools/audio/make_engine_sounds.py` (CC0)
-- **Illustrazione del menu Route 66:** originale, disegnata in SVG (`tools/art/route66.svg`)
+- **Illustrazione del vecchio menu Route 66:** originale, disegnata in SVG (tolta dal gioco l'11/12/2026)
+- **Immagini e suoni dell'interfaccia dal dicembre 2026:** forniti da Stefano Paglierani: sfondi di START, garage, dealer,
+  workshop e mappamondo, le 14 pagine di caricamento, i 14 banner dei circuiti, i pulsanti NR (`assets/ui/navigation`),
+  le icone del tuning, la scelta dell'ora (`assets/ui/time_of_day`) e i suoni del conto alla rovescia (vedi sotto)
+- **Cruscotto digitale V3, stile "fumetto americano moderno", danni visibili:** disegnati in codice e shader nel progetto
 
 ## Fonti degli asset
 
@@ -21,6 +25,7 @@ l'elenco completo, file per file, con autore, link, licenza e modifiche, è in
 | [Sketchfab](https://sketchfab.com) | Alberi, chalet, cartelli, barriere, palazzi, palme, faro, motel, cactus, rocce; dalla v0.21 case americane, arredo urbano, distributori, magazzini, pali della luce | **CC BY 4.0** (attribuzione obbligatoria) |
 | Sketchfab | Tutte le auto: garage e avversari, polizia, traffico e, dalla v0.28, altre 20 in prova al Dealer (DanielZhabotinsky, Lexyc16, TinoD2, ollitei e altri) | CC BY 4.0 in gioco; nessuna auto NC (vedi sotto) |
 | [Google Fonts](https://fonts.google.com) | Font Permanent Marker (Font Diner) delle scritte del dealer | Apache 2.0 |
+| [Google Fonts](https://fonts.google.com) | Font Chakra Petch (Cadson Demak) dell'interfaccia di gara, del cruscotto e dei menu | SIL OFL 1.1 |
 
 Tutti gli autori Sketchfab sono citati per nome in `assets/LICENSES.md`.
 
@@ -47,6 +52,11 @@ pubblicazione sugli store**. Stefano ha deciso così il 29 ottobre 2026.
 5. **Quaternius.** Gli alberi Quaternius nel repository sono la versione pubblicata su OpenGameArt
    nel 2020 con licenza CC0. Dal 28 agosto 2026 i nuovi pacchetti Quaternius non sono più CC0:
    non vanno aggiunti al repository senza ricontrollare la licenza.
+6. **Immagini e suoni forniti da Stefano (dicembre 2026).** Sfondi, banner, pagine di caricamento, pulsanti,
+   icone e suoni del via sono stati preparati da Stefano: **origine e diritti vanno confermati** prima di una
+   pubblicazione commerciale (se sono generati con strumenti di intelligenza artificiale, valgono i termini
+   dello strumento usato). Le pagine di caricamento contengono cartelli e insegne anche in greco, giapponese,
+   hindi e arabo: per Stefano sono illustrazioni d'ambiente, non indicazioni reali.
 
 Tutto il resto (CC0 e CC BY) si può usare anche in un gioco in vendita. Per i CC BY i crediti
 dovranno comparire anche **nei titoli di coda del gioco**, che non ci sono ancora.

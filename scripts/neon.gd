@@ -112,9 +112,29 @@ const ICON_DIR := "res://assets/ui/icons/%s.png"
 static var _textures := {}
 
 
+## NR-UI-002 (11/12/2026, Stefano: restyling approvato): le icone nuove al posto di quelle vecchie dove il documento
+## lo chiede. Frecce 009/010, monete 012, upgrade 011 (il "+" del tuning) e le parti del tuning NR-TUN-001...006.
+## I freni (NR-TUN-005) non sono ancora arrivati: restano disegnati come prima.
+const NR := "res://assets/ui/navigation/nr_btn_%s.png"
+const NR_TUN := "res://assets/ui/tuning/nr_tun_%s.png"
+const ICONE_NR := {
+	"previous": NR % "009_previous", "next": NR % "010_next", "garage_upgrade": NR % "011_upgrade", "currency": NR % "012_currency",
+	"motore": NR_TUN % "001_engine", "centralina": NR_TUN % "002_ecu", "scarico": NR_TUN % "003_exhaust",
+	"nitro": NR_TUN % "004_nitro", "freni": NR_TUN % "005_brakes", "sospensioni": NR_TUN % "006_suspension",
+}
+
+
+## The NR-UI-002 picture of a navigation button (e.g. "001_exit"), or null if the file is missing.
+static func nr_button(nome: String) -> Texture2D:
+	var path := NR % nome
+	if not _textures.has(path):
+		_textures[path] = load(path) if ResourceLoader.exists(path) else null
+	return _textures[path]
+
+
 static func icon_texture(kind: String) -> Texture2D:
 	if not _textures.has(kind):
-		var path := ICON_DIR % kind
+		var path: String = ICONE_NR[kind] if ICONE_NR.has(kind) and ResourceLoader.exists(ICONE_NR[kind]) else ICON_DIR % kind
 		_textures[kind] = load(path) if kind != "" and ResourceLoader.exists(path) else null
 	return _textures[kind]
 
@@ -281,6 +301,13 @@ class NeonButton:
 	var active := false
 	## A second, smaller line under the caption (tall buttons), e.g. the name of the next race.
 	var sub := ""
+	## NR-UI-002: the approved picture with its own lettering, instead of plate + icon + caption (no Label on top).
+	## States: hover a little brighter and 1.04, pressed 0.96, selected a light cyan edge, disabled dimmed.
+	var immagine: Texture2D
+	## Only a heading (e.g. YOUR CAR in the garage): not clickable, but not drawn dimmed either.
+	var solo_titolo := false
+	var _scala := 1.0
+	var _tw: Tween
 
 	func _init() -> void:
 		flat = true
@@ -300,6 +327,22 @@ class NeonButton:
 		queue_redraw()
 		return self
 
+	func con_immagine(tex: Texture2D) -> NeonButton:
+		immagine = tex
+		if not mouse_entered.is_connected(_anima):
+			mouse_entered.connect(_anima); mouse_exited.connect(_anima)
+			button_down.connect(_anima); button_up.connect(_anima)
+		queue_redraw()
+		return self
+
+	## 80-150 ms towards the scale of the state (pivot in the middle; the click area never moves).
+	func _anima() -> void:
+		if immagine == null: return
+		var dove := 0.96 if is_pressed() else (1.04 if is_hovered() and not disabled else 1.0)
+		if _tw: _tw.kill()
+		_tw = create_tween()
+		_tw.tween_method(func(v: float): _scala = v; queue_redraw(), _scala, dove, 0.1)
+
 	func set_caption(text: String, color := Color(0, 0, 0, 0)) -> void:
 		caption = text
 		if color.a > 0.0:
@@ -307,6 +350,23 @@ class NeonButton:
 		queue_redraw()
 
 	func _draw() -> void:
+		if immagine:
+			self_modulate.a = 1.0
+			var lato := minf(size.x, size.y)
+			var r := Rect2((size - Vector2(lato, lato)) * 0.5, Vector2(lato, lato))
+			draw_set_transform(size * (1.0 - _scala) * 0.5, 0.0, Vector2(_scala, _scala))
+			if active:
+				# selected: the same picture a little bigger behind it, in cyan (a light outer edge, no new texture)
+				draw_texture_rect(immagine, r.grow(lato * 0.075), false, Color(0.1, 0.85, 1.0, 0.45))
+				draw_texture_rect(immagine, r.grow(lato * 0.04), false, Color(0.25, 0.95, 1.0, 1.0))
+			var mod := Color(1, 1, 1)
+			if disabled and not solo_titolo:
+				mod = Color(0.55, 0.55, 0.6, 0.75)
+			elif is_hovered():
+				mod = Color(1.15, 1.15, 1.15)
+			draw_texture_rect(immagine, r, false, mod)
+			draw_set_transform(Vector2.ZERO)
+			return
 		var c := neon if not disabled else Color(0.6, 0.6, 0.62)
 		self_modulate.a = 0.5 if disabled else 1.0
 		var hot := is_hovered() or active

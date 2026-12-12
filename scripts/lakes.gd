@@ -62,7 +62,7 @@ func build_steps() -> Array:
 		["Trees", _build_trees],
 		["Grass", _build_grass],
 		["Rocks and signs", _build_rocks],
-		["Ambiente", func(): Roadside.dress(self, "lakes")],
+		["Scenery", func(): Roadside.dress(self, "lakes")],
 		["Racing line", _build_racing_line],
 	]
 

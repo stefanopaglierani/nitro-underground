@@ -75,7 +75,7 @@ func build_steps() -> Array:
 		["Skyscrapers", _build_skyline],
 		["Street lights and traffic lights", _build_lamps],
 		["Signs", _build_neon],
-		["Ambiente", func(): Roadside.dress(self, "night")],
+		["Scenery", func(): Roadside.dress(self, "night")],
 		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
 		["Racing line", _build_racing_line],
 	]

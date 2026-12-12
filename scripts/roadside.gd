@@ -363,8 +363,9 @@ static func dress(t: Mountain, level: String) -> void:
 			r._kit(_nostri(DUBAI))
 		"delhi":
 			r._kit(_nostri(DELHI))
-			r._power_line(1.0, 9.4)
-			r._power_line(-1.0, 9.4)
+			# 10/12: pali sul marciapiede, davanti alle case che ora stanno a filo strada (facciata a 9 m)
+			r._power_line(1.0, 7.6)
+			r._power_line(-1.0, 7.6)
 		"night":
 			r._sidewalks(NIGHT_SIDEWALK)
 			r._kit(_nostri(NIGHT_YARDS))

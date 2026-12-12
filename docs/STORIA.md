@@ -52,6 +52,8 @@ Per l'architettura completa vedi [TECNICO.md](TECNICO.md). Le voci più recenti 
 | v0.29 | 22/11/2026 | Avversari più bravi: niente più spinta al giocatore in partenza, spazio a chi è affiancato, frenate dosate, traffico che si sposta, 25% di traffico in meno | ramo `claude/project-thread-vhvw0q` |
 | v0.30 | 22/11/2026 | L'isola tropicale del periodo Unreal a tessere, prima gara della campagna; poi Isola X5 e tutti gli altri circuiti | ramo `claude/isola-tropicale` |
 | v0.31 | 22/11/2026 | Telecamera col solo tasto V: via abitacolo e frecce, nuova vista a terra davanti al paraurti | ramo `claude/project-thread-2wp00z` |
+| Dicembre | 4-9/12/2026 | 14 circuiti dal mondo con i loro kit, meteo a dado, niente più checkpoint, mappe segnate di Stefano, tagli, ora del giorno a scelta | ramo `prova-pc` (commit 3073322) |
+| Dicembre | 10-11/12/2026 | 10 auto in gara con distacchi e danni (anche visibili), nome Nitro-Racers, stile "fumetto americano moderno" su tutti i circuiti, mappamondo con anteprime, cruscotto V3, suoni del via, pulsanti e scelta dell'ora disegnati da Stefano | ramo `prova-pc` |
 
 ## Le svolte principali
 
@@ -1517,3 +1519,242 @@ Quattro richieste di Stefano dalla stessa sera, tre dalle sue mappe segnate.
   - Taglio e stradine: 0 raggi dall'alto che colpiscono altro che l'asfalto; un'auto fa il lungolago in 26 s e rientra sulla pista.
   - Due gare complete senza errori: con la pioggia 42 FPS di media, col sole 43 (minimo 34). La seconda con il salto di un tratto di giro: il giro vale.
 - Non provato a mano.
+
+## 10 dicembre sera: New Delhi diventa una città fitta, con le vie, due tagli e il triplo del traffico
+
+**Richiesta (Stefano, sulla minimappa segnata):** "le due aree circondate dai segni verdi vanno totalmente ricoperte di case... circondate da 1000 stradine che si intrecciano tra loro, tutte che rientrano sulla strada principale"; niente terreno fra le prime case e la pista; "eliminiamo i guardrail in città e all'interno della parte cittadina triplichiamo il traffico. Almeno 30 auto a giro devono incrociare i nostri giocatori"; due tagli dove c'erano i segni rossi.
+
+**Cosa è cambiato (`scripts/delhi.gd`):**
+- La città copre le due zone verdi: fuori dalla metà nord del giro e dentro fino alla riga verde (circa 1283 x 727 m). Il terreno lì è piano e pavimentato di terra battuta color polvere.
+- Circa 150 vie (24 km d'asfalto largo 5 m): una griglia un po' storta, con qualche tratto che manca (vicoli ciechi, isolati più grandi). Le vie attraversano la pista e fanno da incroci.
+- Circa 3700 case:
+  - sulla pista a filo del marciapiede (facciata a 9 m dal centro, prima c'era una striscia di terreno);
+  - lungo le vie e i tagli, con i modelli indiani della libreria;
+  - dentro gli isolati, blocchi di intonaco colorato (12 triangoli invece di 5000: dalla strada non si vedono, da lontano si vedono i tetti).
+- Tutte le case hanno il serbatoio nero dell'acqua sul tetto. I pali della luce passano sul marciapiede (a 7,6 m).
+- Per gli FPS:
+  - le case sono disegnate a gruppi di 100 m e spariscono oltre 300 m (sulla pista), 150 m (sulle vie) o 260 m (dentro gli isolati);
+  - in ogni gruppo le case delle vie sono di 4 modelli;
+  - le case delle vie sono senza il contorno nero.
+- Niente guardrail in città; varchi svasati dove i tagli escono dalla pista.
+- Due tagli, una corsia per senso con la riga tratteggiata:
+  - ovest, 376 m dal rettilineo nord al lato ovest;
+  - est, 486 m dalla curva a est giù fino a sud-est, sulle colline: profilo addolcito al 7% e terreno sagomato attorno.
+- Traffico: 36 auto sulla pista nella parte cittadina (un tratto aperto da 1536 m) e 8 sul resto del giro. Prima erano 22 in tutto.
+- `scripts/roadside.gd`: i pali di New Delhi spostati sul marciapiede.
+- `scripts/main.gd`: nelle prove automatiche conta le auto del traffico incrociate per giro.
+- Minimappa rifatta.
+
+**Verifica ed esito (PC a batteria: Italian Lakes, 43 FPS a corrente ieri, oggi ne fa circa 20):**
+- Terreno sopra la strada in 0 punti.
+- Tagli:
+  - raggi dall'alto sul taglio ovest: 0 fuori dall'asfalto; sul taglio est: 2 su 702, sul terreno dove si attacca alla pista;
+  - un'auto percorre il taglio ovest in 23 s e quello est in 29 s e rientra sulla pista.
+- Vie: 0,8% dei raggi dall'alto cade sul terreno, ai capi delle vie.
+- Gara completa:
+  - finita senza errori (1° in 5:20);
+  - FPS medi a 720p 17,4 (minimo 10), contro i 21,7 di prima (minimo 13);
+  - auto incrociate per giro: 22, 18, 29.
+- Con 40 auto in città: incrociate 26-29 per giro, ma 12 FPS. Si tengono 30.
+- Non provato a mano.
+- Dopo (Stefano: "prova 34-36 auto"), col PC attaccato alla corrente, tre gare complete senza errori:
+
+  | Auto in città | FPS medi a 720p | FPS minimi | Auto incrociate per giro |
+  |---|---|---|---|
+  | 30 | 35,0 | 24 | 23, 21, 26 |
+  | 34 | 38,5 | 29 | 23, 27, 29 |
+  | 36 | 35,5 | 21 | 27, 23, 30 |
+
+  Gli FPS cambiano da una gara all'altra più che fra 30 e 36 auto. Nessuno arriva a 30 incrociate in tutti i giri; si tengono 36, che ne danno di più.
+
+
+## 10 dicembre notte: Scandinavian Road, 10 auto, distacchi, danni, nome del giocatore
+
+Stefano: Rally Finland "esageratamente lunga" (dopo 5 minuti non ne poteva più), poi una serie di cose da sistemare in tutto il gioco.
+
+**Scandinavian Road (ex Rally Finland, `tracks/finlandia.txt`, `scripts/finland.gd`):**
+- Percorso da 12,7 a 4,8 km: tenuti 8 tratti di fila del percorso vecchio, quelli con le serie di curve più fitte. Il vecchio è in `tracks/_backup_1012/finlandia.txt`.
+- La strada arriva da 600 m prima della partenza e dopo l'arrivo continua per 1,3 km, come Road 66 e Autobahn.
+- Asfalto da 7,2 a 10,8 m (una corsia per senso, più larga), niente guardrail.
+- 14 m di terreno piano oltre la banchina, senza alberi (`Mountain.spalla`, prima fisso a 4 m), poi il terreno riprende come prima.
+- Strada ricotta, minimappa rifatta, nome in menu SCANDINAVIAN ROAD.
+
+**In tutte le gare (`scripts/main.gd`, `mountain.gd`, `car.gd`, `hud.gd`, `hud_guida.gd`, `title.gd`, `menu.gd`, `save_game.gd`, `traffic.gd`):**
+- Griglia: il primo col muso sulla linea di partenza/arrivo, gli altri dietro, sfalsati, uno ogni 6 m. Prima partivano davanti alla linea.
+- 10 auto: il giocatore e 9 avversari (prima 5). Premi 8000/5000/3000/1000 $, dal 5° niente.
+- Avversari con nomi comuni inventati: Mike Johnson, Tom Miller, Steve Wilson, Hiroshi Tanaka, Takeshi Suzuki, Carlos Garcia, Javier Martinez, Marco Rossi, Luca Bianchi. In classifica abbreviati, nome intero nella schermata di fine gara (nuovo riquadro RESULTS).
+- Nome del giocatore: la prima volta che si preme START (partita nuova o salvataggio senza nome) un riquadro ENTER YOUR NAME. Nome salvato nel salvataggio (campo nuovo `name`), usato in classifica, a fine gara e nel garage (DRIVER: ...).
+- Tasto B: non spostava davvero l'auto. Con Jolt un'auto ferma tornava dov'era al passo di fisica dopo. Ora `Car.place` rimette l'auto anche dentro `_integrate_forces`.
+- Distacchi senza checkpoint: tempo di passaggio di ogni auto al 33/66/100% di ogni giro (circuiti) o al 30/60/90% e all'arrivo (percorsi). Accanto al nome il distacco dal primo e la freccia verde (guadagnato) o rossa (perso) rispetto al punto prima. Il primo non ha distacco (Stefano).
+- Danni per ogni auto (anche il traffico):
+  - oggetto distruttibile (guardrail): 5%;
+  - oggetto fisso: 0 sotto 20 km/h, da 0 a 15% fra 20 e 60 km/h, poi 15% + 3% ogni 20 km/h, sulla velocità contro l'ostacolo (non lo strisciamento);
+  - tra due auto: stessa formula sulla velocità relativa, metà a testa (proposta, da confermare);
+  - dal 90% non più di 40 km/h; al 100% ritiro: per il giocatore WRECKED senza premio, per gli avversari DNF in classifica;
+  - nel cruscotto DAMAGE in %; il tasto B non ripara.
+- Campanelle del conto alla rovescia: La, Do#, Mi e il La sopra al via, sintetizzate da `tools/suoni/campanelle_partenza.py` (`assets/audio/conto_*.wav`).
+- Le prove automatiche non scrivono più il salvataggio vero: usano `user://partita-prove.cfg`, oppure `--partita=`.
+
+**Verifica (PC a corrente):**
+- Scandinavian Road:
+  - terreno sopra la strada in 3 punti su 3391, al massimo 2 cm (vuoti sotto 0);
+  - gara con 6 auto finita senza errori in 3:17.9, 35,1 FPS medi a 720p (minimo 17);
+  - con 10 auto 3:21.9, 42,3 FPS (minimo 21).
+- 10 auto contro 6, gare complete senza errori:
+
+  | Gara | 6 auto: FPS medi (min) | 10 auto: FPS medi (min) |
+  |---|---|---|
+  | USA City | 34,3 (18) | 26,1 (11) |
+  | New Delhi (con 36 auto di traffico) | 34,9 (24) | 24,8 (9) |
+
+- Urti contro un muro di prova, danno misurato contro quello atteso:
+
+  | Velocità di lancio | Danno misurato (velocità all'urto) | Atteso |
+  |---|---|---|
+  | 30 km/h | 2,4% (26 km/h) | 3,8% |
+  | 40 km/h | 6,2% (37 km/h) | 7,5% |
+  | 60 km/h | 13,2% (55 km/h) | 15% |
+  | 80 km/h | 17,3% (76 km/h) | 18% |
+  | 100 km/h | 20,6% (97 km/h) | 21% |
+  | 120 km/h | 23,8% (119 km/h) | 24% |
+  | 160 km/h | 29,9% (159 km/h) | 30% |
+  | 200 km/h | 35,9% (199 km/h) | 36% |
+
+  La differenza viene dall'attrito tra il lancio e il muro.
+- Al 90% e gas a fondo per 8 s: massimo 41 km/h. Al 100%: WRECKED, premio 0.
+- Tasto B con l'auto ribaltata 13 m fuori strada: rimessa a 1,6 m dal centro, dritta, nel senso di gara.
+- Nome: vuoto rifiutato (Please type a name), "Sam Taylor" salvato e mostrato come S. TAYLOR in classifica e intero a fine gara.
+- Campanelle: a 3, 2, 1 secondi e al via.
+- Non provato a mano.
+
+## 11 dicembre: danni visibili, avversari che schivano, trombe da stadio, nuovi sfondi
+
+**Richiesta:** Stefano ha chiesto danni visibili su tutte le auto ("ammaccature, graffi, fumo... che si staccano magari solamente il cofano"). Provando il gioco ha poi chiesto danni meno pesanti ("non sono riuscito a finire nemmeno una gara su 3"), niente danni dai coni, un urto che conti di nuovo a ogni giro, trombe da stadio al posto delle campanelle e un secondo esatto tra 3, 2, 1 e il via. Poi: "aumentiamo la IA che governa gli avversari per fargli evitare gli ostacoli e traffico", su tutte le gare. In giornata ha portato i nuovi sfondi: START, dealer, una pagina a parte per l'officina, la scelta del circuito e 14 pagine di caricamento, una per circuito.
+
+**Come è stato costruito:**
+- Danni visibili (`scripts/danni_visivi.gd`, `arte/shader/danni_auto.gdshaderinc`): le ammaccature spostano i vertici del modello nello shader (fino a 8 per auto, più profonde a ogni colpo vicino), con graffi, lamiera nuda e sporco. Fumo grigio dal 50%, nero dal 90%. Il cofano viene trovato da solo nel modello e dopo urti frontali forti vola via e lascia il vano motore scuro. I materiali dell'auto vengono copiati solo al primo urto.
+- Danni (`scripts/car.gd`): niente sotto i 30 km/h, 7% a 60 km/h più 1,5% ogni 20 km/h, guardrail 2%, tra auto un quarto per ciascuna. Coni e oggetti che volano non contano. Un oggetto conta di nuovo appena ci si stacca. Ogni urto va nel registro `registro_danni.log`.
+- Avversari: tre "baffi" (raggi) davanti e due dagli angoli del muso guardano pali, muri e auto ferme fino a 60 m. L'avversario si sposta verso il lato libero e frena se non passa. Gli ostacoli oltre 3 m dal bordo strada non contano.
+- Trombe del via (`tools/suoni/campanelle_partenza.py`): suono di ottoni sintetizzato da noi, note si-sol#-mi e accordo finale. Il conto alla rovescia segue l'orologio vero.
+- Sfondi (`assets/ui/`): nuova pagina START, nuovo dealer (`dealer_bg_1112.jpg`), nuova pagina WORKSHOP (`scenes/workshop.tscn`, lo stesso `dealer.gd` con TUNING e PAINT; il dealer tiene MY CARS e FOR SALE e i due si collegano con un pulsante). Il mappamondo copre il garage mentre si sceglie il circuito.
+- Caricamento (`scripts/hud.gd`): una foto per circuito. La serranda, ricavata dall'immagine dell'officina, sale con la percentuale e passa dietro la trave e il baule (ritagli `loading/<id>_front.png`). La barra disegnata nell'immagine si riempie di tacche giallo acceso, con la percentuale nel cerchio. Tradotti in inglese gli ultimi passi di caricamento rimasti in italiano.
+
+**Verifica ed esito:**
+- Muro di prova, danno all'urto:
+
+  | Velocità all'urto | Danno |
+  |---|---|
+  | 37 km/h | 1,5% |
+  | 55 km/h | 5,8% |
+  | 97 km/h | 9,8% |
+  | 159 km/h | 14,5% |
+  | 199 km/h | 17,4% |
+
+- Avversari, urti contro oggetti fissi in una gara, prima → dopo:
+
+  | Gara | Urti contro oggetti fissi | Ritirati |
+  |---|---|---|
+  | New Delhi | da 78 a 32 | da 3 auto al 100% a nessuna (massimo 61%) |
+  | USA City | da 5 a 2 | — |
+  | Alpine | da 2 a 1 | — |
+  | Scandinavian Road | — | — |
+
+  - Scandinavian Road: i tempi restano uguali, 189-198 s.
+  - New Delhi: gli avversari arrivano più avanti, 7 punti invece di 5-8.
+  - USA City: tre avversari sono un po' più lenti (270 s invece di 240-250).
+- USA City, 10 auto, alimentatore, 720p:
+  - con danni visibili 37,3 FPS medi (minimo 26);
+  - senza 38,9 (minimo 28).
+- Le 14 pagine di caricamento fotografate a 0, 37 e 100%.
+- Gare vere (Caribbean, Tokyo, New Delhi): serranda e tacche fino al 100%, senza errori.
+- Pagine START, dealer, officina e scelta del circuito fotografate.
+- Non ancora provato da Stefano.
+
+**Nome e pulizia (11/12, Stefano):** "va bene il più corretto Nitro-Racers": il gioco ora si chiama Nitro-Racers, come nelle nuove immagini (titolo del progetto e della finestra, README). Le insegne in altre lingue nelle pagine di caricamento restano: "sono illustrazioni di ambiente non indicazioni reali di percorso". Tolte le immagini dell'interfaccia non più usate (vecchio titolo, vecchio dealer, vecchio caricamento con la sua serranda, vecchio menù Route 66 e le quattro foto dei circuiti del vecchio menù).
+
+**Scelta delle gare sul mappamondo (11/12, Stefano: "WORLD MAP RACE SELECTION"):**
+
+- La fila delle carte è sostituita dal planisfero al neon (`scripts/mappa_circuiti.gd`).
+- Ogni gara ha un punto luminoso dove si trova nel mondo, una linea sottile spezzata e un'etichetta col nome. Punto ed etichetta sono tutti e due pulsanti.
+- Dove sono i punti:
+  - Caribbean: Porto Rico;
+  - USA City: Chicago;
+  - Road 66: Arizona;
+  - Alpine: Svizzera;
+  - Autobahn: Foresta Nera;
+  - Italian Lakes: Nord Italia;
+  - Scandinavian Road: Finlandia;
+  - French Riviera: Costa Azzurra;
+  - Isle of Man: Mare d'Irlanda;
+  - Greece: Atene;
+  - New Delhi, Dubai e Tokyo: le loro città;
+  - la gara australiana: Melbourne.
+- Le etichette sono state messe a mano negli spazi liberi, quelle europee attorno al continente, e controllate sulle foto perché nulla si sovrapponga.
+- Stati:
+
+  | Stato | Aspetto |
+  |---|---|
+  | bloccata | grigia, con il lucchetto; cliccandola dice come aprirla |
+  | aperta | azzurro elettrico |
+  | vinta | verde |
+  | scelta | arancione che pulsa |
+  | col mouse sopra | tutto si accende |
+
+- Le posizioni sono in pixel dell'immagine e seguono lo stesso adattamento dello sfondo. Sugli schermi più stretti di 16:9 le etichette ai bordi rientrano.
+- Sblocchi, salvataggi, scelta dell'ora e partenza sono rimasti quelli di prima.
+- La gara australiana si chiama ora KANGAROO CANYON.
+- Tolte le vecchie foto delle carte (`assets/carte_circuiti`) e lo strumento che le faceva.
+
+**Prova di una nuova direzione artistica, "fumetto americano moderno" (11/12 pomeriggio, solo sul circuito Alpine, spenta di base):**
+
+- Stefano vuole lasciare i colori tenui e pastello dello stile B2 per un fumetto moderno: colori pieni, ombre nette, contorni neri, punti luce. Riferimento: le nuove pagine di caricamento.
+- Si cambia solo la resa (shader, luce, cielo, regolazioni dell'immagine), mai geometrie, fisica o gameplay. Tutto in `scripts/stile_fumetto.gd`, acceso solo con `-- --fumetto`.
+- Cosa fa:
+  - colori più saturi e contrasto sulla luminosità (i bianchi restano bianchi), ombre più profonde con una tinta blu fredda, bordo luce/ombra più netto;
+  - punti luce netti e riflessi del cielo sulle superfici lucide (carrozzerie, metalli);
+  - contorni un filo più marcati e un passaggio d'inchiostro a tutto schermo (`shaders/inchiostro.gdshader`) che disegna le sagome di montagne, colline, alberi e case, che prima non avevano contorno;
+  - cielo blu cobalto, luce bianca piena, meno foschia, verdi più vivi;
+  - una palette per ogni ambientazione (per ora solo Alpine).
+- FPS a 720p, Alpine, 10 auto, alla corrente: due gare per tipo, prima 41,1 e 34,1 di media, dopo 37,9 e 35,2. La differenza sta dentro la variazione fra una gara e l'altra.
+- Si estende agli altri circuiti solo dopo l'approvazione di Stefano.
+
+**Contagiri a 20 tacche (11/12):** di nuovo 20 tacche (8 verdi, 6 gialle, 6 rosse) invece di 10, con un leggero bagliore dietro quelle accese.
+
+**Fumetto americano moderno su tutti i 14 circuiti (11/12, Stefano: "perfetto cosi come l'hai lavorato... puoi realizzare le stesse modifiche anche su tutto il resto dei circuiti"):**
+
+- Lo stile provato sull'Alpine ora è **acceso di base** su tutte le gare, ognuna con la sua tavolozza (ombre, cielo, chiome, terreno, sole) in `scripts/stile_fumetto.gd`. Per tornare al vecchio stile B2 basta `ATTIVO = false` nello stesso file, oppure `-- --stileb2` all'avvio.
+- Ritocchi dopo le foto: New Delhi con facciate più pulite, Grecia con l'erba secca più chiara (con le ombre nuove diventava marrone scuro), Tokyo con ombre meno viola (le case bianche diventavano lilla) e chiome neutre (i ciliegi restano rosa), Dubai con ombre meno viola.
+- FPS misurati a 720p in finestra, 10 auto, 75 s per gara, prima e dopo: tutte le differenze stanno nel rumore della misura (due gare uguali differiscono di ±4 FPS), tranne l'Autobahn alla prima misura (34 → 25); rifatta tre volte: 32,2 con lo stile, 34,1 senza, 34,9 senza il ripasso a inchiostro.
+- Provati anche pioggia, neve, notte, alba e tramonto: lo stile cambia il cielo solo col sereno di giorno, di notte tocca solo i materiali.
+
+**Anteprima del circuito sotto il mappamondo (11/12, Stefano: "NITRO RACERS — Dynamic Circuit Preview System"):**
+
+- Sotto il mappamondo, largo l'88% dello schermo, un pannello mostra il banner 3:1 del circuito sotto il mouse o di quello scelto con tastiera e pad. Cornice da display futuristico: angoli tagliati, luce blu e ciano, due tocchi arancio, bagliore leggero. Niente filtri né scritte sui banner.
+- Apertura in circa 0,55 s: un punto, una linea che si allarga, l'immagine che si apre in verticale senza deformarsi, un lampo sulla cornice. Al cambio di circuito si richiude in una linea, cambia immagine e si riapre (0,28 s). Con tanti cambi veloci finisce sempre sull'ultimo. Lo stesso circuito non riparte. Senza circuito, o su uno bloccato, il pannello resta chiuso.
+- I 14 banner di Stefano sono in `assets/ui/banners/<id>.jpg`, uno per identificativo interno (Australia = `sydney`), letti in anticipo. Il pannello è `scripts/anteprima_circuito.gd`, riusabile; il mappamondo (`scripts/mappa_circuiti.gd`) gli dice solo quale circuito mostrare. Il pulsante BACK è passato in alto a destra, perché in basso avrebbe coperto il pannello o la scritta KANGAROO CANYON.
+- Prova automatica: `tools/foto_anteprima.tscn` (14 abbinamenti giusti su 14, cambi veloci, animazione fotogramma per fotogramma, formati 16:9, 16:10, 21:9 e 4:3). Sugli schermi 21:9 il pannello è basso e il banner viene tagliato molto, al centro.
+
+**Cruscotto digitale V3 (11/12, Stefano: "NR-HUD-001 V3"):**
+
+- Nuovo cruscotto `scripts/cruscotto_v3.gd`, tutto disegnato a vettori (nessuna immagine): contagiri a 36 segmenti con scala 0-8, velocità, marcia (R/N/1-6), SHIFT!, danni in percentuale con barra, esagoni ABS e TCS, nitro a 24 segmenti. Si mette da solo fra minimappa e classifica.
+- Dopo le prime foto, su richiesta di Stefano, tutte le scritte sono dritte (niente corsivo) e "RPM x1000" è rientrata nella cornice.
+- Il vecchio cruscotto resta nel codice: `-- --cruscotto-vecchio` per riaverlo. `-- --cruscotto-demo=...` mostra valori fissi per le foto.
+- FPS, Costa, 75 s, due gare per tipo: vecchio 29,7 e 31,5 di media, nuovo 28,4 e 29,1. La differenza sta dentro la variazione fra una gara e l'altra.
+
+**Suoni del via di Stefano (11/12):** `countdown_tick.wav` su 3, 2 e 1, `countdown_go.wav` al GO (dal suo NR_Countdown_V2.zip, copiati senza modifiche). Ogni suono parte quando cambia il numero sullo schermo (in gara: 2,95 / 1,99 / 0,98 / 0,00 s prima del via). Le vecchie trombe sono state spostate fuori dal progetto.
+
+**Restyling NR-UI-002 (11/12, Stefano: "procedi con l'implementazione del restyling grafico approvato"):**
+
+- I pulsanti disegnati da Stefano al posto delle scritte neon, sugli stessi comandi: EXIT, YOUR CAR, GARAGE, DEALER, START RACE, FOR SALE, WORKSHOP, PAINT, frecce, upgrade, moneta, MY CARS, BUY A NEW ONE, TUNING, badge del pilota. Ritagliati dalle sue tavole in `assets/ui/navigation/` (512×512, fondo trasparente).
+- Garage: nuovo sfondo con la serranda chiusa; il nome del giocatore ora sta nella targhetta del badge pilota, senza "DRIVER:", e si rimpicciolisce se è lungo.
+- Al passaggio del mouse il pulsante si schiarisce e cresce un poco, alla pressione si abbassa, la sezione attiva ha il bordo ciano, quelli non disponibili sono spenti.
+- Tuning: icone nuove per motore, centralina, scarico, nitro e sospensioni. L'icona dei freni (NR-TUN-005) mancava nelle tavole: Stefano l'ha mandata la sera stessa ed è entrata anche lei.
+- Restano neon i pulsanti che non hanno un disegno: SELECT/CONFIRM? prima della scelta dell'auto, BUY … $, DRIVE THIS ONE, SELL, ORIGINAL e OK dei colori.
+- Prova automatica `tools/prova_negozi.tscn` su un salvataggio di prova: 30 controlli su 30 (pulsanti collegati, acquisto valido e rifiutato, stage massimo, vernice, salvataggio scritto). `tools/foto_negozi_formati.tscn` apre la finestra a 960×540, 1024×768, 1280×800 e 1680×720.
+
+**Scelta dell'ora con i disegni di Stefano (11/12 sera, NR-TOD):**
+
+- Dalla sua tavola NR-TOD_Source.png ho ritagliato (`tools/taglia_tod.py`, finestre controllate sulla trasparenza) cinque pulsanti DAY, DAWN, SUNSET, NIGHT, RANDOM su tele uguali 640×360 e l'intestazione TIME OF DAY, in `assets/ui/time_of_day/`.
+- Sotto il mappamondo: l'intestazione disegnata al posto della scritta, i cinque pulsanti in fila, tutti della stessa misura; via le scritte sotto le foto (sono già nei disegni). Restano la frase di aiuto e BACK.
+- Gli stessi comandi di prima: clic su una foto = quell'ora, RANDOM = la stessa ruota, frecce/Invio/Esc come prima. Mouse sopra: un po' più luminoso e più grande; premuto: più piccolo; acceso: un sottile contorno dorato che pulsa e segue la cornice smussata.
+- Prove: clic vero su ognuna delle 4 ore e gara partita con quella luce, RANDOM 5 volte, tastiera fino alla gara, BACK ed Esc, finestra a 960×540, 1024×768 e 1680×720 (`tools/prova_ore.tscn`, 15 controlli su 15).

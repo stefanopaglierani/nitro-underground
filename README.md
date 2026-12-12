@@ -1,6 +1,6 @@
-# Nitro-Races
+# Nitro-Racers
 
-_Dal 4 dicembre 2026 il gioco si chiama **Nitro-Races** (prima Nitro Underground, poi Tropical Race)._
+_Dall'11 dicembre 2026 il gioco si chiama **Nitro-Racers** (prima Nitro Underground, poi Tropical Race, poi Nitro-Races dal 4 dicembre)._
 
 **Gioco di corse clandestine in 3D per PC (Windows), con grafica realistica.**
 Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come mappe di testo.
@@ -26,7 +26,9 @@ Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come
   circuiti, auto, comandi e ogni scelta di prodotto, provando ogni build sul suo telefono e poi sul PC.
   Il codice è stato scritto da **Claude** (l'assistente AI di Anthropic) sulle sue indicazioni.
 - **In quanto tempo:** 13 giorni, dal 27 ottobre all'8 novembre 2026: **33 versioni** dal primo prototipo
-  alla v0.30, ognuna provata su telefono o PC e migliorata in base alle prove.
+  alla v0.30, ognuna provata su telefono o PC e migliorata in base alle prove. Poi, dal 22 novembre
+  all'11 dicembre, il passaggio al PC, 14 circuiti dal mondo, lo stile "fumetto americano moderno",
+  10 auto in gara con danni visibili e la nuova interfaccia disegnata da Stefano.
 - **Cosa dimostra:** direzione di prodotto e game design su un progetto reale, ciclo rapido
   prova → feedback → nuova versione, uso dell'intelligenza artificiale come squadra di sviluppo,
   attenzione alle licenze degli asset e alle prestazioni su hardware modesto.
@@ -50,15 +52,15 @@ Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come
 |---|---|
 | 🏠 **Garage** | Dopo la pagina START: scelta definitiva fra 3 auto, denaro (5.000 a gara) e reputazione (vittorie, derapate in combo, polizia seminata); le gare si susseguono: Isola tropicale, Isola X5, Costa, Città, Deserto, Montagna, Costa X5, Isola piccola |
 | 🏪 **Dealer** | Tutte le 51 auto del progetto in vendita su un piatto girevole (v0.28, per la cernita di Stefano), colore RGB, elaborazioni di motore, centralina, scarico, nitro, freni e sospensioni |
-| 🏁 **14 gare** | Circuiti a 3 giri: Caribbean, USA City, Alpine Circuit, Italian Lakes, New Delhi, Isle of Man, Greece, Tokyo, Sydney, Dubai. Percorsi da un punto a un altro: Road 66, Autobahn Black Forest, Rally Finland, French Riviera. Ognuno col suo kit di case, piante e monumenti fatti da noi (dicembre 2026); su diversi circuiti tagli e strade interne che valgono come giro (USA City, Alpine Circuit con due fattorie, Italian Lakes sul lungolago) |
+| 🏁 **14 gare** | Circuiti a 3 giri: Caribbean, USA City, Alpine Circuit, Italian Lakes, New Delhi, Isle of Man, Greece, Tokyo, Sydney, Dubai. Percorsi da un punto a un altro: Road 66, Autobahn Black Forest, Scandinavian Road (ex Rally Finland), French Riviera. Ognuno col suo kit di case, piante e monumenti fatti da noi (dicembre 2026); su diversi circuiti tagli e strade interne che valgono come giro (USA City, Alpine Circuit con due fattorie, Italian Lakes sul lungolago, New Delhi con la città fitta, le vie e due tagli) |
 | 🚗 **14 auto** | Tutte con licenza commerciale (CC BY), con nomi inventati: le guidano anche i rivali; 4 volanti e 13 mezzi nel traffico, autobus compreso |
-| ⏱️ **Gare** | 5 avversari guidati dal computer, vince chi taglia per primo il traguardo (niente piu' checkpoint dal 6/12/2026), meteo tirato a dado per ogni gara; l'ora del giorno si sceglie cliccando la sua foto oppure si lascia alla ruota (RANDOM) |
+| ⏱️ **Gare** | 10 auto: il giocatore (col nome scritto a inizio partita) e 9 avversari con nomi inventati (dal 10/12/2026). Si parte in griglia dietro la linea del traguardo. Premi 8000/5000/3000/1000 $ ai primi quattro. In classifica il distacco dal primo, aggiornato al 33/66/100% di ogni giro o al 30/60/90% e all'arrivo nei percorsi, con la freccia verde o rossa. Danni per ogni auto: oltre il 90% al massimo 40 km/h, al 100% ritiro. Conto alla rovescia coi suoni preparati da Stefano (11/12/2026), tasto B per tornare in strada. Danni visibili (ammaccature, graffi, fumo, il cofano che vola via) e avversari che schivano pali, muri e auto ferme (11/12/2026). Pagine di caricamento con la foto del circuito, la serranda che sale e le tacche gialle; dealer e officina (tuning e vernice) su due pagine. Le gare si scelgono su un mappamondo al neon con i 14 circuiti (la gara australiana ora si chiama Kangaroo Canyon), con l'anteprima animata del circuito sotto la mappa. Vince chi taglia per primo il traguardo (niente piu' checkpoint dal 6/12/2026), meteo tirato a dado per ogni gara; l'ora del giorno si sceglie cliccando la sua foto oppure si lascia alla ruota (RANDOM). Garage, dealer, officina e scelta dell'ora con i pulsanti disegnati da Stefano (11/12/2026) |
 | 🚓 **Polizia** | Gli incidenti alzano il livello di allerta e arrivano le volanti |
 | 💥 **Fisica vera** | Corpo rigido su 4 ruote con sospensioni, salti, derapate, traffico che si urta |
 | 🔊 **Audio** | Motore V8 sintetizzato che segue i giri, cambiate, turbo, gomme, urti, sirena |
-| 🎨 **Grafica realistica** | Modelli 3D realistici con le impostazioni grafiche di base (lo stile a fumetto 2.5D è stato abbandonato nella v0.13) |
+| 🎨 **Grafica** | Modelli 3D con lo stile "fumetto americano moderno" (11/12/2026): colori pieni, ombre nette, contorni a inchiostro, punti luce, una tavolozza per ogni circuito |
 | 🗺️ **Circuiti in testo** | Ogni pista è un file che si legge come un navigatore: chiunque può disegnarne una |
-| 🎮 **Comandi** | Tastiera (WASD, Spazio, Shift sinistro), ABS e TCS inseribili con R e T con spia di intervento, quattro viste della telecamera col tasto V (base, ravvicinata, cofano, a terra davanti al paraurti), cruscotto digitale, minimappa con le frecce delle auto, traiettoria ideale colorata a terra |
+| 🎮 **Comandi** | Tastiera (WASD, Spazio, Shift sinistro), ABS e TCS inseribili con R e T con spia di intervento, quattro viste della telecamera col tasto V (base, ravvicinata, cofano, a terra davanti al paraurti), cruscotto digitale V3 (contagiri a segmenti, velocità, marcia, SHIFT, danni, ABS/TCS, nitro), minimappa con le frecce delle auto, traiettoria ideale colorata a terra |
 
 ## Come è costruito, in breve
 
@@ -126,6 +128,7 @@ cosa è stato chiesto e come è stato costruito.
 | v0.29 | Avversari più bravi: partenza senza spinte al giocatore, spazio a chi è affiancato, frenate dosate; traffico che si sposta e 25% di auto in meno |
 | v0.30 | L'isola tropicale (8×8 km, 250.000 piante) a tessere come prima gara; campagna con tutti i circuiti |
 | v0.31 | Telecamera: via la vista dall'abitacolo e le frecce; un solo tasto V scorre 4 viste, la nuova è a terra davanti al paraurti |
+| 11/12/2026 | Cruscotto digitale V3, suoni del via di Stefano, garage, dealer, workshop e scelta dell'ora con i pulsanti disegnati da Stefano (NR-UI-002, NR-TOD) |
 
 ## Provarlo
 
@@ -155,7 +158,7 @@ la versione Android non esiste più.
 | Percorso | Contenuto |
 |---|---|
 | `scripts/` | Tutto il gioco: menu, gara, auto, circuiti, traffico, audio, stile, interfaccia |
-| `shaders/` | Stile a fumetto (spento), cielo, terreno, mare, facciate illuminate |
+| `shaders/` | Passaggio a inchiostro dello stile fumetto, cielo, terreno, mare, facciate illuminate |
 | `tracks/` | Le mappe dei circuiti in testo e la guida [`COME_FARE.md`](tracks/COME_FARE.md) |
 | `assets/` | Modelli, texture e suoni, con il registro [`LICENSES.md`](assets/LICENSES.md) |
 | `tests/` | Banco prova della fisica |
@@ -181,9 +184,10 @@ diritti sono riservati all'autore.
 
 ## English
 
-**Nitro Underground** is a 3D arcade street-racing game for Windows PC with realistic graphics (the 2.5D comic look was dropped in v0.13;
-the Android version was dropped on 22 November 2026), built with **Godot 4.7** (GDScript, Mobile/Vulkan renderer, Jolt physics). Current version:
-**v0.30**, a playable prototype (stabilisation phase).
+**Nitro-Racers** (formerly Nitro Underground) is a 3D arcade street-racing game for Windows PC. Since 11 December 2026 it uses a
+"modern American comic" look (bold colours, crisp shadows, ink outlines; the Android version was dropped on 22 November 2026), built with **Godot 4.7** (GDScript, Compatibility/OpenGL renderer, Jolt physics). Current version:
+**v0.31** plus the December 2026 work (14 world circuits, 10-car races with visible damage, a digital V3 dashboard,
+new menus and buttons drawn by Stefano), a playable prototype.
 
 **Who made it.** **Stefano Paglierani** conceived and directed the game: concept, art direction,
 circuits, cars, controls and every product decision, testing each build on his phone and later on PC.
@@ -198,8 +202,8 @@ designed, built and play-tested in 13 days (27 October - 8 November 2026).
 - **A tiny track-description language** (`tracks/*.txt`, Italian keywords such as `DRITTO`,
   `TORNANTE`, `CHICANE`) that auto-closes the loop and generates road, terrain, a
   racing line with a speed profile for the AI, and checkpoint times.
-- **Realistic rendering** with Godot's base settings since v0.13; the earlier 2.5D comic shaders
-  (toon materials, full-screen ink/halftone pass) are kept in the code but switched off, as they were too heavy for the phone.
+- **Comic-book rendering** (`scripts/stile_fumetto.gd`, `shaders/inchiostro.gdshader`): one palette per circuit, crisp
+  light/shadow edges, highlights and a full-screen ink pass; the plain look can still be switched back.
 - **Synthesized V8 engine audio**, crossfaded and pitched to RPM in real time.
 - **Lightweight** (born on the phone): staged, threaded loading; models merged into one mesh per material
   (a 123-part model went from 1,000+ draw calls to a handful); GPU-compressed textures.

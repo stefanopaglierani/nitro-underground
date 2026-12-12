@@ -311,13 +311,14 @@ Scaricati l'8/11/2026 (libreria nei file di progetto: `libreria-3d/ambientazione
 
 | File | Cosa è | Fonte | Licenza | Modifiche |
 |---|---|---|---|---|
-| `route66_menu.jpg` | Sfondo del vecchio menù (non più usato dalla v0.17) | Disegnato da noi (`tools/art/route66.svg`) | Nostro | — |
-| `circuit_*.jpg` | Immagini dei circuiti del vecchio menù | Render del gioco | Nostro | — |
-| `loading_garage.jpg` | Sfondo della pagina di caricamento (garage visto dal cofano, serranda) | Immagine fornita da Stefano Paglierani il 07/11/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG (`tools/art/garage_images.py`) |
-| `loading_door.png` | La serranda allungata fino a terra, che sale durante il caricamento | Ricavata da `loading_garage.jpg` | Come sopra | Ritagliata, lamelle ripetute |
-| `garage_bg.jpg` | Sfondo del garage iniziale | Ricavata da `loading_garage.jpg` | Come sopra | Ritagliata senza il cofano |
-| `title.jpg` | Pagina d'attesa (titolo, auto sulla costa) | Immagine fornita da Stefano Paglierani il 07/11/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG |
-| `dealer_bg.jpg` | Sfondo del dealer (showroom con piatto girevole) | Immagine fornita da Stefano Paglierani l'08/11/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG |
+| `garage_bg.jpg` | Sfondo del garage iniziale | Ricavata da un'immagine fornita da Stefano Paglierani il 07/11/2026 (il vecchio caricamento, tolto l'11/12/2026) | Come sopra | Ritagliata senza il cofano |
+| `start_bg.jpg` | Sfondo della pagina START (scritta NITRO RACERS, auto in derapata al tramonto) | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG 1672×941 |
+| `dealer_bg_1112.jpg` | Sfondo del dealer dall'11/12 (showroom futuristico con pedana) | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG |
+| `workshop_bg.jpg` | Sfondo della nuova pagina WORKSHOP (tuning e verniciatura) | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG |
+| `circuits_bg.jpg` | Sfondo della scelta del circuito (mappamondo al neon), provvisorio | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG |
+| `loading/<circuito>.jpg` | Le 14 pagine di caricamento gara, una per circuito. Contengono cartelli e insegne anche in greco, giapponese, hindi e arabo (con l'inglese accanto), bandiere nazionali, lo scudo della Route 66 e il logo NR | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertite in JPG |
+| `loading/<circuito>_front.png` | Trave in alto e baule a destra di ogni pagina di caricamento, messi sopra la serranda perché scorra dietro | Ricavata dalle immagini di Stefano dell'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Ritagliate, trasparenti fuori dal ritaglio |
+| `loading_door_1112.png` | La serranda delle nuove pagine di caricamento | Ricavata dalle immagini di Stefano dell'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Da `workshop_bg.jpg`: lamelle ripetute, bordo basso con la maniglia |
 
 ## Font — `assets/fonts/`
 
@@ -391,8 +392,8 @@ cartella Asset-3D\Fab **non** sono usati (la loro licenza non permette di metter
 | `addons/road-generator/` | Plugin [Godot Road Generator](https://github.com/TheDuckCow/godot-road-generator) v0.9.5 di Moo-Ack! Productions (TheDuckCow) | MIT (testo in `addons/road-generator/LICENSE`) |
 | `assets/strade/<circuito>.scn` | Strade degli 8 circuiti (l'Interstate con due carreggiate) generate col plugin dal nostro tracciato (`tools/cuoci_strada.tscn`) e salvate come mesh, con il nostro materiale `arte/stile/asfalto_manga.tres` | nostre |
 | `assets/minimappe/<circuito>.png/.json` | Foto dall'alto dei circuiti fatte dal gioco stesso (`tools/fotografa_circuito.tscn`) | nostre |
-| `assets/carte_circuiti/<circuito>.png` | Immagini delle carte del menu: foto da terra fatte dal gioco stesso (`tools/foto_carta.tscn`); il cartello ROUTE 66 sulla carta del deserto e' disegnato da noi (scudo stradale generico, carattere Chakra Petch) | nostre |
 
+| `banners/<circuito>.jpg` | I 14 banner panoramici 3:1 dell'anteprima del circuito sotto il mappamondo (uno per circuito, abbinati all'identificativo interno). Contengono cartelli e insegne anche in hindi e giapponese (con l'inglese accanto), bandiere nazionali, lo scudo della Route 66 | Immagini fornite da Stefano Paglierani l'11/12/2026 (cartella Nuovi Background/Banners) | Opere fornite da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertite da PNG a JPG (qualità 92), stessa misura 2172×724, nessun ritocco |
 ## Kit ambientali dei circuiti (Nitro-Races, 04/12/2026)
 
 Fatti da zero da noi, niente modelli o foto scaricati: licenza nostra, nessun credito di terzi.
@@ -421,3 +422,10 @@ Fatti da zero da noi, niente modelli o foto scaricati: licenza nostra, nessun cr
 - 2026-12-06 (notte): `assets/ore/ora_*.png` (screenshots of our own Greece track), `assets/audio/ruota_tick.wav` and `assets/audio/ruota_fine.wav` (synthesised by our own script) are original work of this project.
 - 2026-12-08: `scripts/paesino.gd` (villages inside a boundary: streets, access roads, gardens) is original work of this project; it only uses models already listed here (our own building and plant libraries).
 - 2026-12-08 (evening): the city parks in `scripts/night_city.gd` (lawn, iron railings, paths) are procedural geometry made in this project; trees, lamps and fountain are our own models already listed.
+- 2026-12-10: `assets/audio/conto_3.wav`, `conto_2.wav`, `conto_1.wav` and `conto_via.wav` (countdown bells) are synthesised by our own script `tools/suoni/campanelle_partenza.py`: original work of this project. The rival driver names in `scripts/main.gd` (RIVAL_NAMES) are invented, common first and last names, not real racing drivers.
+- 2026-12-11: the countdown sounds (`conto_*.wav`) are now stadium air horns, still synthesised by our own `tools/suoni/campanelle_partenza.py` (brass-like harmonics, no samples): original work of this project. The new UI pictures in `assets/ui/` (start, dealer, workshop, world map, 14 loading pages) were supplied by Stefano Paglierani; origin and rights to be confirmed before publishing.
+
+- 2026-12-11 (evening): the countdown sounds are now `assets/audio/countdown_tick.wav` (on 3, 2 and 1) and `countdown_go.wav` (at GO), Stefano Paglierani's own audio (NR_Tick_V2.wav and NR_Go_V2.wav from NR_Countdown_V2.zip, copied unchanged); origin and rights to be confirmed before publishing. The old horns (`conto_*.wav`) were removed from the game.
+- 2026-12-11 (night): NR-UI-002 restyling. `assets/ui/navigation/nr_btn_001_exit.png` … `nr_btn_016_driver.png` (16 buttons), `assets/ui/tuning/nr_tun_001_engine.png`, `002_ecu`, `003_exhaust`, `004_nitro`, `006_suspension` and `assets/ui/backgrounds/nr_personal_garage.png` are cut, unchanged in their drawing, from Stefano Paglierani's own images (folder "Nuovi Background/Graphics"); origin and rights to be confirmed before publishing. `scripts/cruscotto_v3.gd` (digital dashboard V3) is vector drawing written in this project from Stefano's design NR-HUD-001 V3; it uses the Chakra Petch font already listed here.
+- 2026-12-11 (night): `assets/ui/tuning/nr_tun_005_brakes.png` (brakes, NR-TUN-005) is cut, unchanged in its drawing, from Stefano Paglierani's own image "Gruppo Freno Sportivo Rosso e Oro.png"; origin and rights to be confirmed before publishing.
+- 2026-12-11 (night): NR-TOD. `assets/ui/time_of_day/NR-TOD-001_Day.png` … `NR-TOD-006_Header.png` are cut, unchanged in their drawing, from Stefano Paglierani's own image NR-TOD_Source.png (NR-TOD_Claude_Pack.zip) by our script `tools/taglia_tod.py`; origin and rights to be confirmed before publishing.

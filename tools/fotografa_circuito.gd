@@ -46,6 +46,8 @@ func _ready() -> void:
 		if lato > largo:
 			lato = largo
 			centro = mo._min + Vector2.ONE * largo / 2.0
+		# 10/12 (Scandinavian Road): nemmeno spostato da una parte (fascia nera su un lato)
+		centro = centro.clamp(mo._min + Vector2.ONE * lato / 2.0, mo._min + Vector2.ONE * (largo - lato / 2.0))
 	# 4/12 (Stefano: "le immagini della minimappa si sovrappongono"): la foto si fa in un riquadro QUADRATO tutto suo.
 	# Prima si fotografava la finestra: se Windows la apriva non quadrata, ogni riquadro copriva piu' terreno in
 	# larghezza di quanto dovesse e i pezzi si ripetevano uno sopra l'altro.

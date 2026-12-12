@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_back, specular_disabled;
+render_mode cull_back;   // 11/12: senza specular_disabled, per i punti luce del fumetto (spenti di base)
 // Materiale "manga" per oggetti (auto, edifici, rocce, tronchi). Colore e texture vengono copiati dal materiale
 // originale (arte/stile_manga.gd). Saturazione piu' alta, dettagli fotografici attenuati, filo di luce sui bordi
 // (rim) e luce a fasce (toon_luce.gdshaderinc).
@@ -7,6 +7,7 @@ render_mode cull_back, specular_disabled;
 global uniform float manga_saturazione;
 global uniform float manga_semplifica;
 global uniform float manga_rim;
+global uniform float manga_contrasto;   // 11/12 fumetto: colori piu' decisi (1 = come prima)
 
 uniform vec4 colore : source_color = vec4(1.0);
 uniform sampler2D tex_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -32,8 +33,14 @@ void fragment() {
 		}
 	}
 	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-	ALBEDO = clamp(mix(vec3(l), c.rgb, manga_saturazione), 0.0, 1.0);
-	ROUGHNESS = 1.0;
+	vec3 colore_s = mix(vec3(l), c.rgb, manga_saturazione);
+	// contrasto sulla sola luminosita' (la tinta resta): i bianchi non virano al giallo
+	float l_s = max(dot(colore_s, vec3(0.299, 0.587, 0.114)), 0.001);
+	colore_s *= max((l_s - 0.42) * manga_contrasto + 0.42, 0.0) / l_s;
+	if (manga_contrasto != 1.0) colore_s /= max(1.0, max(colore_s.r, max(colore_s.g, colore_s.b)));   // spento: come prima
+	ALBEDO = clamp(colore_s, 0.0, 1.0);
+	// lucido (carrozzerie, metalli) solo col fumetto acceso: da' riflessi del cielo e punti luce netti
+	ROUGHNESS = manga_spec > 0.0 ? 1.0 - lucido * 0.75 : 1.0;
 	float fr = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	EMISSION = vec3(1.0, 0.97, 0.9) * pow(fr, 4.0) * manga_rim * ALBEDO;
 	if (lucido > 0.0) {

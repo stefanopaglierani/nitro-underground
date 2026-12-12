@@ -51,7 +51,7 @@ func build_steps() -> Array:
 		["Town", _build_town],
 		["Cacti and rocks", _build_desert_plants],
 		["Signs", _build_rocks],
-		["Ambiente", func(): Roadside.dress(self, "desert")],
+		["Scenery", func(): Roadside.dress(self, "desert")],
 		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
 		["Racing line", _build_racing_line],
 	]

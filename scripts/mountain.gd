@@ -102,6 +102,8 @@ var layout: TrackLayout
 var checkpoints := CHECKPOINTS
 ## Lato delle celle del terreno (CELL); l'autostrada, enorme, le ha piu' grandi.
 var cella := CELL
+## 10/12/2026: metri di terreno piano oltre la banchina prima della scarpata (Rally Finland ne vuole di piu')
+var spalla := 4.0
 ## 4/12 (autostrada, Stefano): seconda carreggiata parallela, a questa distanza a destra (+) o a sinistra (-) del
 ## centro della strada di gara; 0 = nessuna. Ha il suo asfalto del Road Generator, i suoi guardrail e il traffico
 ## in senso opposto; il terreno e' spianato anche sotto di lei.
@@ -137,8 +139,8 @@ func build_steps() -> Array:
 		["Grass", _build_grass],
 		["Rocks and signs", _build_rocks],
 		# 4/12 sera (kit Alpine nostro): niente piu' lo chalet scaricato, le case nostre le mette Roadside
-		["Case, coni e segnali", func(): Scenery.dress_road(self, false)],
-		["Ambiente", func(): Roadside.dress(self, "mountain")],
+		["Houses, cones and signs", func(): Scenery.dress_road(self, false)],
+		["Scenery", func(): Roadside.dress(self, "mountain")],
 		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
 		["Racing line", _build_racing_line],
 	]
@@ -333,7 +335,7 @@ func _build_terrain() -> void:
 						road_h[i] = p.y
 						_road_k[i] = k % pts.size()
 	# 4/12: flat shoulder wide enough for the guardrail and a car that runs off.
-	var flat_r := rail_offset + 4.0
+	var flat_r := rail_offset + spalla
 	for gz in _gw:
 		for gx in _gw:
 			var i := gz * _gw + gx
@@ -1296,12 +1298,17 @@ func race_checkpoints() -> Array[Vector3]:
 
 
 func start_grid(count: int) -> Array:
-	# Two by two just past the start line, so the start line is also the finish line.
+	# 10/12/2026 (Stefano: "il primo in griglia sta sulla linea di partenza/arrivo, gli altri dietro"): prima le auto
+	# partivano davanti alla linea. Ora il muso del primo e' sulla linea e gli altri sono dietro, sfalsati a destra
+	# e a sinistra, uno ogni 6 m (12 m tra le file).
 	var out := []
-	var n := pts.size()
-	var rows: Array[int] = [11, 11, 6, 6, 1, 1]
+	var k := start_i
+	var dietro := 0.0
 	for c in count:
-		var k := _k(start_i + rows[c % rows.size()])
+		var voglio := 2.2 + 6.0 * c
+		while dietro < voglio and _k(k - 1) != k:
+			dietro += pts[k].distance_to(pts[_k(k - 1)])
+			k = _k(k - 1)
 		var side := -2.8 if c % 2 == 0 else 2.8
 		out.append([pts[k] + _right(k) * side, tangents[k]])
 	return out

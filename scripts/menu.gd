@@ -9,7 +9,14 @@ extends Control
 
 const RACE_SCENE := "res://scenes/main.tscn"
 const DEALER_SCENE := "res://scenes/dealer.tscn"
-const BACKGROUND := "res://assets/ui/garage_bg.jpg"
+## NR-UI-002 (11/12/2026): the personal garage NR-UI-006, shutter closed, no car drawn (was garage_bg.jpg)
+const BACKGROUND := "res://assets/ui/backgrounds/nr_personal_garage.png"
+## NR-UI-002 sizes on the 720-row screen (the pictures carry their own lettering, so a bit above the document's
+## starting values to keep it readable): main buttons, the driver badge.
+const NR_PRINCIPALE := 112.0
+const NR_BADGE := 150.0
+const CIRCUITS_BG := "res://assets/ui/circuits_bg.jpg"
+var _mappa: TextureRect
 const GREEN := Color(0.25, 0.8, 0.35)
 
 ## Position of the car on show in the list (kept when coming back from a race).
@@ -60,16 +67,74 @@ func _ready() -> void:
 	add_child(bg)
 
 	_build_car_window()
+	# 11/12/2026 (Stefano): while the track (and then the time of day) is chosen, the neon world map
+	# covers the garage; for now the picture as it is, the page will be redone.
+	_mappa = TextureRect.new()
+	_mappa.texture = load(CIRCUITS_BG)
+	_mappa.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mappa.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_mappa.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_mappa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mappa.visible = false
+	add_child(_mappa)
 	_build_top_bar()
 	_build_buttons()
 	_set_locked(SaveGame.car != "" and not CarCatalog.available([SaveGame.car]).is_empty())
 
 	for a in args:
 		if a.begins_with("--menushot="):
-			# Test aid: picture of the garage screen.
+			# Test aid: picture of the garage screen (--circuiti: with the track choice open).
+			if args.has("--circuiti"):
+				for b in args:
+					# test aids for pictures of the map, only in memory (the save is not written)
+					if b.begins_with("--vinti="):
+						SaveGame.wins = Array(b.substr(8).split(","))
+					if b.begins_with("--scelto="):
+						(_barra_circuiti as MappaCircuiti).selezionato = b.substr(9)
+				_mostra_circuiti(true)
+				for b in args:
+					if b.begins_with("--mappa-clic="):
+						# test aid: a click on a circuit of the map (locked ones are refused)
+						var ev := InputEventMouseButton.new()
+						ev.pressed = true
+						ev.button_index = MOUSE_BUTTON_LEFT
+						(_barra_circuiti as MappaCircuiti)._clic(ev, b.substr(13))
+				for b in args:
+					# test aid (11/12, NR-TOD): the time-of-day choice open, the cursor on card N (4 = RANDOM)
+					if b.begins_with("--ore"):
+						_vai_al_circuito((_barra_circuiti as MappaCircuiti).selezionato if (_barra_circuiti as MappaCircuiti).selezionato != "" else "coast")
+						if b.begins_with("--ore="):
+							_cursore_ore = int(b.substr(6)); _evidenzia_cursore()
 			await get_tree().create_timer(5.0).timeout
 			get_viewport().get_texture().get_image().save_png(a.substr(11))
 			get_tree().quit()
+		if a.begins_with("--ore-premi="):
+			# test aid (11/12, NR-TOD): circuit -> time of day -> a real mouse click on card N (4 = RANDOM), or "tasti":
+			# right, right, Enter with the keyboard (cursor starts on RANDOM -> DAY -> DAWN), then the race starts
+			await get_tree().create_timer(1.5).timeout
+			_mostra_circuiti(true)
+			_vai_al_circuito("coast")
+			await get_tree().create_timer(1.0).timeout
+			var cosa := a.substr(12)
+			if cosa == "tasti":
+				for azione in ["ui_right", "ui_right", "ui_accept"]:
+					var ev := InputEventAction.new(); ev.action = azione; ev.pressed = true
+					Input.parse_input_event(ev)
+					await get_tree().create_timer(0.3).timeout
+					var su := InputEventAction.new(); su.action = azione; su.pressed = false
+					Input.parse_input_event(su)
+					print("[ore] dopo %s cursore %d" % [azione, _cursore_ore])
+			else:
+				var n := int(cosa)
+				var tasto: Control = _tasto_ruota if n == 4 else _carte_ore[n][0]
+				var dove := tasto.get_global_rect().get_center()
+				for giu in [true, false]:
+					var ev := InputEventMouseButton.new(); ev.button_index = MOUSE_BUTTON_LEFT; ev.pressed = giu
+					ev.position = get_viewport().get_final_transform() * dove
+					ev.global_position = ev.position
+					Input.parse_input_event(ev)
+					await get_tree().process_frame
+				print("[ore] clic su %s" % ("RANDOM" if n == 4 else Ora.ORE[n]))
 		if a == "--menutest":
 			# Test aid: next car, choose it (two taps), start the race.
 			await get_tree().create_timer(1.5).timeout
@@ -132,19 +197,52 @@ func _build_car_window() -> void:
 
 
 ## Money and reputation (top right), the map button (top left), the message in the middle.
+## The empty name plate inside the driver badge (nr_btn_016_driver.png), as shares of the picture.
+const TARGHETTA := Rect2(0.234, 0.727, 0.537, 0.10)
+
 func _build_top_bar() -> void:
 	UiKit.money_and_rep(self)
 
 	# EXIT (v0.28, Stefano 22/11/2026): closes the game. 4/12 sera (Stefano): il pulsante MAP non serve piu',
 	# EXIT va al suo posto in alto a sinistra.
-	var quit := Neon.NeonButton.new().setup("EXIT", "", Neon.RED, false, 26)
+	var quit := Neon.NeonButton.new().setup("EXIT", "", Neon.RED, false, 26).con_immagine(Neon.nr_button("001_exit"))
 	quit.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	quit.offset_left = 14
-	quit.offset_top = 40
-	quit.offset_right = 134
-	quit.offset_bottom = 100
+	quit.offset_top = 10
+	quit.offset_right = 14 + NR_PRINCIPALE
+	quit.offset_bottom = 10 + NR_PRINCIPALE
 	quit.pressed.connect(func(): if not _leaving: get_tree().quit())
 	add_child(quit)
+
+	# 10/12/2026 (Stefano): il nome del giocatore, sotto EXIT. NR-UI-002: dentro la targhetta vuota del badge pilota
+	# (NR-BTN-016), senza "DRIVER:"; non cliccabile (non c'e' una pagina del profilo).
+	var badge := TextureRect.new()
+	badge.texture = Neon.nr_button("016_driver")
+	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	badge.offset_left = 14 + (NR_PRINCIPALE - NR_BADGE) * 0.5 + 6
+	badge.offset_top = 10 + NR_PRINCIPALE + 2
+	badge.offset_right = badge.offset_left + NR_BADGE
+	badge.offset_bottom = badge.offset_top + NR_BADGE
+	add_child(badge)
+	var pilota := UiKit.label(18, Color.WHITE, 4)
+	pilota.text = SaveGame.nome_giocatore(true).to_upper()
+	pilota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pilota.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pilota.clip_text = true
+	pilota.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	pilota.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# the empty plate of the badge picture (share of the 512 px picture)
+	UiKit.anchor(pilota, TARGHETTA.position.x, TARGHETTA.position.y, TARGHETTA.end.x, TARGHETTA.end.y)
+	badge.add_child(pilota)
+	# long names: the letters get smaller (down to 11) before the "..." appears
+	var f: Font = pilota.get_theme_font("font")
+	var fs := 18
+	while fs > 11 and f.get_string_size(pilota.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > NR_BADGE * TARGHETTA.size.x - 6:
+		fs -= 1
+	pilota.add_theme_font_size_override("font_size", fs)
 
 	_toast = UiKit.label(34, Color.WHITE, 12)
 	_toast.set_anchors_preset(Control.PRESET_CENTER)
@@ -160,7 +258,7 @@ func _build_top_bar() -> void:
 ## SELEZIONA above the car, DEALER bottom left, INIZIO GARA bottom right: since v0.20.4 a
 ## coloured picture and a caption, no box (Neon, like the dealer).
 func _build_buttons() -> void:
-	_select_button = Neon.NeonButton.new().setup("SELECT", "confirm", Neon.GREEN, false, 32)
+	_select_button = Neon.NeonButton.new().setup("SELECT", "confirm", Neon.GREEN, false, 32).con_immagine(null)
 	_select_button.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_select_button.offset_left = -190
 	_select_button.offset_right = 190
@@ -169,20 +267,20 @@ func _build_buttons() -> void:
 	_select_button.pressed.connect(_on_select)
 	add_child(_select_button)
 
-	_dealer_button = Neon.NeonButton.new().setup("DEALER", "dealer", Neon.CYAN, true, 26)
+	_dealer_button = Neon.NeonButton.new().setup("DEALER", "dealer", Neon.CYAN, true, 26).con_immagine(Neon.nr_button("004_dealer"))
 	_dealer_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_dealer_button.offset_left = 18
-	_dealer_button.offset_right = 178
-	_dealer_button.offset_top = -168
+	_dealer_button.offset_right = 18 + NR_PRINCIPALE
+	_dealer_button.offset_top = -12 - NR_PRINCIPALE
 	_dealer_button.offset_bottom = -12
 	_dealer_button.pressed.connect(_open_dealer)
 	add_child(_dealer_button)
 
-	_go_button = Neon.NeonButton.new().setup("START RACE", "race_start", Neon.RED, true, 26)
+	_go_button = Neon.NeonButton.new().setup("START RACE", "race_start", Neon.RED, true, 26).con_immagine(Neon.nr_button("005_start_race"))
 	_go_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_go_button.offset_left = -218
+	_go_button.offset_left = -18 - NR_PRINCIPALE
 	_go_button.offset_right = -18
-	_go_button.offset_top = -190
+	_go_button.offset_top = -12 - NR_PRINCIPALE
 	_go_button.offset_bottom = -12
 	_go_button.pressed.connect(_start_race)
 	add_child(_go_button)
@@ -196,95 +294,15 @@ const BLU_ELETTRICO := Color(0.08, 0.38, 1.0)
 const FONDO_SCURO := Color(0.01, 0.015, 0.05, 0.94)
 
 func _crea_barra_circuiti() -> void:
-	_barra_circuiti = Control.new()
-	_barra_circuiti.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_barra_circuiti.offset_top = -340
-	_barra_circuiti.offset_bottom = 0
-	_barra_circuiti.visible = false
-	add_child(_barra_circuiti)
-	# 4/12 sera (Stefano): niente fondo nero pieno, ma una fascia velata che stacca la fila come sezione a parte
-	var fondo := Panel.new()
-	var sf := StyleBoxFlat.new(); sf.bg_color = Color(0.0, 0.01, 0.05, 0.45); sf.border_color = BLU_ELETTRICO; sf.border_width_top = 3
-	fondo.add_theme_stylebox_override("panel", sf)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_barra_circuiti.add_child(fondo)
-	var titolo := Label.new(); titolo.text = "CHOOSE YOUR TRACK"
-	titolo.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); titolo.add_theme_font_size_override("font_size", 26)
-	titolo.add_theme_color_override("font_color", Color.WHITE)
-	titolo.add_theme_color_override("font_outline_color", Color.BLACK); titolo.add_theme_constant_override("outline_size", 8)
-	titolo.position = Vector2(28, 10)
-	_barra_circuiti.add_child(titolo)
-	var chiudi := Button.new(); chiudi.text = "BACK"; chiudi.focus_mode = Control.FOCUS_NONE
-	chiudi.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); chiudi.add_theme_font_size_override("font_size", 22)
-	chiudi.add_theme_stylebox_override("normal", _stile_carta(false)); chiudi.add_theme_stylebox_override("hover", _stile_carta(true))
-	chiudi.add_theme_stylebox_override("pressed", _stile_carta(true))
-	chiudi.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	chiudi.offset_left = -150; chiudi.offset_right = -24; chiudi.offset_top = 8; chiudi.offset_bottom = 48
-	chiudi.pressed.connect(func(): _mostra_circuiti(false))
-	_barra_circuiti.add_child(chiudi)
-	# 4/12 sera (Stefano): con 8 circuiti la fila scorre di lato (rotella del mouse, barra in basso o frecce < >)
-	var scorri := ScrollContainer.new()
-	scorri.set_anchors_preset(Control.PRESET_FULL_RECT)
-	scorri.offset_left = 70; scorri.offset_right = -70; scorri.offset_top = 58; scorri.offset_bottom = -6
-	scorri.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scorri.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	var barra_h := scorri.get_h_scroll_bar()
-	var binario := StyleBoxFlat.new(); binario.bg_color = Color(0.0, 0.01, 0.05, 0.5); binario.content_margin_top = 6; binario.content_margin_bottom = 6
-	var cursore := StyleBoxFlat.new(); cursore.bg_color = BLU_ELETTRICO; cursore.set_corner_radius_all(3); cursore.content_margin_top = 6; cursore.content_margin_bottom = 6
-	var cursore_su := cursore.duplicate() as StyleBoxFlat; cursore_su.bg_color = Color(0.35, 0.65, 1.0)
-	barra_h.add_theme_stylebox_override("scroll", binario)
-	barra_h.add_theme_stylebox_override("grabber", cursore)
-	barra_h.add_theme_stylebox_override("grabber_highlight", cursore_su)
-	barra_h.add_theme_stylebox_override("grabber_pressed", cursore_su)
-	_barra_circuiti.add_child(scorri)
-	var fila := HBoxContainer.new()
-	fila.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	fila.add_theme_constant_override("separation", 24)
-	scorri.add_child(fila)
-	for i in Main.CAMPAIGN.size():
-		var c: Array = Main.CAMPAIGN[i]
-		var carta := _carta_circuito(c[0], c[1]) as CartaDodecagono
-		if not Main.unlocked(i):
-			# 4/12 sera (Stefano): bloccato finche' non si vince il circuito prima (i primi 3 per il 4o): velato, non si sceglie
-			carta.disabled = true
-			carta.velata = true
-			(carta.get_child(0) as Label).modulate = Color(1, 1, 1, 0.55)   # nome del circuito spento
-			carta.mouse_default_cursor_shape = Control.CURSOR_FORBIDDEN
-			var serr := Label.new(); serr.text = "LOCKED"
-			serr.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); serr.add_theme_font_size_override("font_size", 30)
-			serr.add_theme_color_override("font_color", Color.WHITE)
-			serr.add_theme_color_override("font_outline_color", Color.BLACK); serr.add_theme_constant_override("outline_size", 8)
-			serr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; serr.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			serr.set_anchors_preset(Control.PRESET_FULL_RECT); serr.offset_bottom = -40
-			serr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			carta.add_child(serr)
-			var come := Label.new(); come.text = "WIN ALL 3 FIRST TRACKS" if i == 3 else "WIN %s" % Main.CAMPAIGN[i - 1][1]
-			come.add_theme_font_override("font", HudGuida.font_spigoloso(false, false)); come.add_theme_font_size_override("font_size", 15)
-			come.add_theme_color_override("font_color", Color.WHITE)
-			come.add_theme_color_override("font_outline_color", Color.BLACK); come.add_theme_constant_override("outline_size", 6)
-			come.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			come.set_anchors_preset(Control.PRESET_FULL_RECT); come.offset_top = 40; come.offset_bottom = -40
-			come.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			come.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			carta.add_child(come)
-		carta.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		carta.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		carta.custom_minimum_size = Vector2(270, 0)
-		fila.add_child(carta)
-	for lato: int in [-1, 1]:
-		var freccia := Button.new(); freccia.text = "<" if lato < 0 else ">"; freccia.focus_mode = Control.FOCUS_NONE
-		freccia.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); freccia.add_theme_font_size_override("font_size", 34)
-		freccia.add_theme_stylebox_override("normal", _stile_carta(false)); freccia.add_theme_stylebox_override("hover", _stile_carta(true))
-		freccia.add_theme_stylebox_override("pressed", _stile_carta(true))
-		freccia.anchor_top = 0.0; freccia.anchor_bottom = 1.0
-		freccia.anchor_left = 0.0 if lato < 0 else 1.0; freccia.anchor_right = freccia.anchor_left
-		freccia.offset_top = 120; freccia.offset_bottom = -70
-		freccia.offset_left = 12 if lato < 0 else -58; freccia.offset_right = freccia.offset_left + 46
-		freccia.pressed.connect(func():
-			var tw := create_tween()
-			tw.tween_property(scorri, "scroll_horizontal", scorri.scroll_horizontal + lato * (270 + 24) * 2, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT))
-		_barra_circuiti.add_child(freccia)
+	# 11/12/2026 (Stefano): WORLD MAP RACE SELECTION. The row of cards becomes the neon world map
+	# with the 14 circuits (scripts/mappa_circuiti.gd); same unlocking, then the time of day as before.
+	var mappa := MappaCircuiti.new()
+	mappa.selezionato = Main.level
+	mappa.visible = false
+	mappa.scelto.connect(_vai_al_circuito)
+	mappa.indietro.connect(func(): _mostra_circuiti(false))
+	add_child(mappa)
+	_barra_circuiti = mappa
 
 
 func _stile_carta(acceso: bool) -> StyleBoxFlat:
@@ -296,67 +314,14 @@ func _stile_carta(acceso: bool) -> StyleBoxFlat:
 	return s
 
 
-## 4/12 sera (Stefano): carte a dodecagono (12 lati), a tema con la minimappa esagonale della gara.
-class CartaDodecagono extends Button:
-	var tex: Texture2D
-	var regione := Rect2(0, 0, 1, 1)   # parte della foto da mostrare, in coordinate 0..1
-	var velata := false                # circuito bloccato: un velo scuro sopra l'immagine
-	func _init() -> void:
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		for s in ["normal", "hover", "pressed", "focus", "disabled"]:
-			add_theme_stylebox_override(s, StyleBoxEmpty.new())
-		mouse_entered.connect(queue_redraw); mouse_exited.connect(queue_redraw)
-	func _forma(r: float) -> PackedVector2Array:
-		var c := Vector2(size.x / 2.0, (size.y - 40.0) / 2.0)
-		var pts := PackedVector2Array()
-		for i in 12:
-			var a := TAU * (i + 0.5) / 12.0
-			pts.append(c + Vector2(cos(a), sin(a)) * r)
-		return pts
-	func _raggio() -> float: return minf(size.x, size.y - 40.0) / 2.0 - 6.0
-	func _has_point(p: Vector2) -> bool:
-		return Geometry2D.is_point_in_polygon(p, _forma(_raggio() + 4.0)) or p.y > size.y - 40.0 and absf(p.x - size.x / 2.0) < _raggio()
-	func _draw() -> void:
-		var su := is_hovered() or button_pressed
-		var r := _raggio() * (1.04 if su else 1.0)
-		var pts := _forma(r)
-		if tex:
-			var c := Vector2(size.x / 2.0, (size.y - 40.0) / 2.0)
-			var uv := PackedVector2Array()
-			for p in pts:
-				var k := (p - c) / (2.0 * r) + Vector2(0.5, 0.5)
-				uv.append(regione.position + k * regione.size)
-			draw_colored_polygon(pts, Color.WHITE if su and not velata else Color(0.85, 0.85, 0.9), uv, tex)
-		if velata:
-			draw_colored_polygon(pts, Color(0.0, 0.01, 0.05, 0.68))
-		var chiuso := pts.duplicate(); chiuso.append(pts[0])
-		HudGuida.bordo(self, chiuso, Color(0.35, 0.65, 1.0) if su else HudGuida.BLU_ELETTRICO, 4.0 if su else 3.0)
-
-
-func _carta_circuito(id: String, nome: String) -> Button:
-	var b := CartaDodecagono.new()
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.focus_mode = Control.FOCUS_NONE
-	# 4/12 sera (Stefano): sulle carte un'immagine rappresentativa del circuito, vista da terra ad altezza uomo
-	# (tools/foto_carta.tscn -> assets/carte_circuiti/<id>.png), non piu' la minimappa dall'alto
-	var png := "res://assets/carte_circuiti/%s.png" % id
-	if ResourceLoader.exists(png):
-		b.tex = load(png)
-		b.regione = Rect2(0.275, 0.12, 0.45, 0.8)   # un quadrato al centro della foto 16:9, un po' alto (meno asfalto)
-	var l := Label.new(); l.text = nome
-	l.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); l.add_theme_font_size_override("font_size", 22)
-	l.add_theme_color_override("font_color", Color.WHITE)
-	l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 6)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -42; l.offset_bottom = -6
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(l)
-	b.pressed.connect(func(): _vai_al_circuito(id))
-	return b
+func _aggiorna_mappa() -> void:
+	if _mappa:
+		_mappa.visible = _barra_circuiti.visible or (_barra_ore != null and _barra_ore.visible)
 
 
 func _mostra_circuiti(si: bool) -> void:
 	_barra_circuiti.visible = si
+	_aggiorna_mappa.call_deferred()
 	_go_button.visible = not si
 	_dealer_button.visible = not si
 	# 4/12 sera: la barra ora e' trasparente, quindi nome e dati dell'auto e frecce si nascondono mentre e' aperta
@@ -378,12 +343,16 @@ func _vai_al_circuito(id: String) -> void:
 ## 6/12 notte (Stefano: "una seconda scelta dopo la scelta del circuito, prima di iniziare la gara: giorno, notte,
 ## tramonto e alba... per il momento manuale, cosi' facciamo i nostri test"). Quattro carte nella stessa fascia in basso.
 var _barra_ore: Control
-var _carte_ore: Array = []       # [PanelContainer, Label] nell'ordine di Ora.ORE
-var _tasto_ruota: Button
+var _carte_ore: Array = []       # [TastoOra] nell'ordine di Ora.ORE (NR-TOD: prima [PanelContainer, Label])
+var _tasto_ruota: TastoOra
 var _ruota_gira := false
 var _cursore_ore := 4            # tastiera/pad: 0-3 le carte, 4 il tasto RANDOM
 var _suono_tick: AudioStreamPlayer
 var _suono_fine: AudioStreamPlayer
+## NR-TOD (11/12/2026): i disegni della scelta dell'ora (assets/ui/time_of_day, tela 640x360, intestazione a parte)
+const TOD := "res://assets/ui/time_of_day/NR-TOD-%s.png"
+const TOD_FILE := {Ora.GIORNO: "001_Day", Ora.ALBA: "002_Dawn", Ora.TRAMONTO: "003_Sunset", Ora.NOTTE: "004_Night"}
+const TOD_TITOLO_H := 44.0
 
 ## 6/12 notte, seconda versione (Stefano: "invece delle scritte mettiamo delle fotografie di tramonti, di alba... e lo
 ## facciamo fare in automatico... un tasto select, e poi sembrera' tipo la ruota della fortuna che fa il clic clic clic
@@ -401,12 +370,14 @@ func _stile_ora(acceso: bool) -> StyleBoxFlat:
 func _accendi_ora(quale: int) -> void:
 	for i in _carte_ore.size():
 		var acceso := i == quale
-		(_carte_ore[i][0] as PanelContainer).add_theme_stylebox_override("panel", _stile_ora(acceso))
-		(_carte_ore[i][0] as Control).modulate = Color.WHITE if (acceso or quale < 0) else Color(0.42, 0.42, 0.5)
-		(_carte_ore[i][1] as Label).add_theme_color_override("font_color", Color(1.0, 0.85, 0.2) if acceso else Color.WHITE)
+		# NR-TOD: la carta accesa ha il contorno dorato; le altre si spengono come prima (la ruota resta la stessa)
+		var carta: TastoOra = _carte_ore[i][0]
+		carta.scelto = acceso
+		carta.modulate = Color.WHITE if (acceso or quale < 0) else Color(0.42, 0.42, 0.5)
 
 
 func _mostra_ore(si: bool) -> void:
+	_aggiorna_mappa.call_deferred()
 	if _barra_ore == null:
 		_barra_ore = Control.new()
 		_barra_ore.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -420,11 +391,15 @@ func _mostra_ore(si: bool) -> void:
 		fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 		fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_barra_ore.add_child(fondo)
-		var titolo := Label.new(); titolo.text = "TIME OF DAY"
-		titolo.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); titolo.add_theme_font_size_override("font_size", 26)
-		titolo.add_theme_color_override("font_color", Color.WHITE)
-		titolo.add_theme_color_override("font_outline_color", Color.BLACK); titolo.add_theme_constant_override("outline_size", 8)
-		titolo.position = Vector2(28, 10)
+		# NR-TOD (11/12/2026, Stefano): l'intestazione disegnata NR-TOD-006 al posto della scritta TIME OF DAY
+		var titolo := TextureRect.new()
+		titolo.texture = load(TOD % "006_Header")
+		titolo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		titolo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		titolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		titolo.position = Vector2(18, 4)
+		titolo.size = Vector2(TOD_TITOLO_H * titolo.texture.get_width() / titolo.texture.get_height(), TOD_TITOLO_H)
+		titolo.set("accessibility_name", "TIME OF DAY")
 		_barra_ore.add_child(titolo)
 		var indietro := Button.new(); indietro.text = "BACK"; indietro.focus_mode = Control.FOCUS_NONE
 		indietro.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); indietro.add_theme_font_size_override("font_size", 22)
@@ -438,48 +413,22 @@ func _mostra_ore(si: bool) -> void:
 		_barra_ore.add_child(indietro)
 		var fila := HBoxContainer.new()
 		fila.set_anchors_preset(Control.PRESET_FULL_RECT)
-		fila.offset_left = 40; fila.offset_right = -40; fila.offset_top = 58; fila.offset_bottom = -16
+		fila.offset_left = 24; fila.offset_right = -24; fila.offset_top = 58; fila.offset_bottom = -16
 		fila.alignment = BoxContainer.ALIGNMENT_CENTER
 		fila.add_theme_constant_override("separation", 14)
 		_barra_ore.add_child(fila)
+		# NR-TOD: cinque pulsanti disegnati, uguali per misura e linea di base (DAY, DAWN, SUNSET, NIGHT, RANDOM),
+		# sugli stessi comandi di prima; via le scritte sotto le foto (sono gia' nei disegni)
 		for ora: String in Ora.ORE:
-			var colonna := VBoxContainer.new()
-			colonna.add_theme_constant_override("separation", 4)
-			colonna.alignment = BoxContainer.ALIGNMENT_CENTER
-			var cornice := PanelContainer.new()
-			cornice.custom_minimum_size = Vector2(228, 128)
 			# 9/12 (Stefano: "il giocatore deve poter scegliere direttamente l'ora cliccando la foto"; la ruota resta)
 			var quale := _carte_ore.size()
-			cornice.mouse_filter = Control.MOUSE_FILTER_STOP
-			cornice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			cornice.gui_input.connect(func(e: InputEvent):
-				if e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-					_scegli_ora(quale))
-			cornice.mouse_entered.connect(func():
+			var carta := TastoOra.new(load(TOD % TOD_FILE[ora]), Ora.NOMI[ora])
+			carta.pressed.connect(func(): _scegli_ora(quale))
+			carta.mouse_entered.connect(func():
 				if not _ruota_gira: _cursore_ore = quale; _evidenzia_cursore())
-			var foto := TextureRect.new()
-			foto.texture = load("res://assets/ore/ora_%s.png" % ora)
-			foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			foto.custom_minimum_size = Vector2(214, 114)
-			foto.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			cornice.add_child(foto)
-			colonna.add_child(cornice)
-			var nome := Label.new(); nome.text = Ora.NOMI[ora]
-			nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			nome.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); nome.add_theme_font_size_override("font_size", 24)
-			nome.add_theme_color_override("font_outline_color", Color.BLACK); nome.add_theme_constant_override("outline_size", 8)
-			colonna.add_child(nome)
-			fila.add_child(colonna)
-			_carte_ore.append([cornice, nome])
-		_tasto_ruota = Button.new(); _tasto_ruota.text = "RANDOM"; _tasto_ruota.focus_mode = Control.FOCUS_NONE
-		_tasto_ruota.custom_minimum_size = Vector2(150, 100)
-		_tasto_ruota.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		_tasto_ruota.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); _tasto_ruota.add_theme_font_size_override("font_size", 28)
-		_tasto_ruota.add_theme_color_override("font_color", Color(0.4, 1.0, 0.5)); _tasto_ruota.add_theme_color_override("font_hover_color", Color.WHITE)
-		_tasto_ruota.add_theme_color_override("font_outline_color", Color.BLACK); _tasto_ruota.add_theme_constant_override("outline_size", 8)
-		_tasto_ruota.add_theme_stylebox_override("normal", _stile_carta(false)); _tasto_ruota.add_theme_stylebox_override("hover", _stile_carta(true))
-		_tasto_ruota.add_theme_stylebox_override("pressed", _stile_carta(true)); _tasto_ruota.add_theme_stylebox_override("disabled", _stile_carta(false))
+			fila.add_child(carta)
+			_carte_ore.append([carta])
+		_tasto_ruota = TastoOra.new(load(TOD % "005_Random"), "RANDOM")
 		_tasto_ruota.pressed.connect(_gira_ruota)
 		_tasto_ruota.mouse_entered.connect(func():
 			if not _ruota_gira: _cursore_ore = 4; _evidenzia_cursore())
@@ -488,7 +437,7 @@ func _mostra_ore(si: bool) -> void:
 		aiuto.add_theme_font_override("font", HudGuida.font_spigoloso(true, false)); aiuto.add_theme_font_size_override("font_size", 18)
 		aiuto.add_theme_color_override("font_color", Color(0.75, 0.8, 1.0))
 		aiuto.add_theme_color_override("font_outline_color", Color.BLACK); aiuto.add_theme_constant_override("outline_size", 6)
-		aiuto.position = Vector2(270, 16)
+		aiuto.position = Vector2(18 + TOD_TITOLO_H * 1285.0 / 179.0 + 22, 16)
 		_barra_ore.add_child(aiuto)
 	_barra_ore.visible = si
 	if si:
@@ -501,7 +450,7 @@ func _mostra_ore(si: bool) -> void:
 ## Tastiera/pad e mouse: accende la carta sotto il cursore, o il tasto RANDOM.
 func _evidenzia_cursore() -> void:
 	_accendi_ora(_cursore_ore if _cursore_ore < 4 else -1)
-	_tasto_ruota.add_theme_stylebox_override("normal", _stile_carta(_cursore_ore == 4))
+	_tasto_ruota.scelto = _cursore_ore == 4
 
 
 ## Scelta diretta: l'ora cliccata lampeggia due volte (col suono della ruota che si ferma) e si parte.
@@ -577,6 +526,15 @@ func _set_locked(on: bool) -> void:
 	_select_button.set_caption("YOUR CAR" if on else "SELECT")
 	_select_button.icon_kind = "my_cars" if on else "confirm"
 	_select_button.disabled = on
+	# NR-UI-002: with the car chosen it is only the heading YOUR CAR (NR-BTN-002, not clickable, as before);
+	# before the first choice SELECT / CONFIRM? stay as they were (the document has no picture for them)
+	_select_button.immagine = Neon.nr_button("002_your_car") if on else null
+	_select_button.solo_titolo = on
+	_select_button.offset_left = -NR_PRINCIPALE * 0.5 if on else -190.0
+	_select_button.offset_right = NR_PRINCIPALE * 0.5 if on else 190.0
+	_select_button.offset_top = 10 if on else 18
+	_select_button.offset_bottom = 10 + NR_PRINCIPALE if on else 92
+	_select_button.queue_redraw()
 	_go_button.disabled = not on
 	_dealer_button.disabled = not on
 	_show_car()
@@ -696,6 +654,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _ruota_gira:
 			_cursore_ore = wrapi(_cursore_ore + (-1 if event.is_action_pressed("ui_left") else 1), 0, 5)
 			_evidenzia_cursore()
+	elif _barra_circuiti.visible and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+		(_barra_circuiti as MappaCircuiti).scorri(-1 if event.is_action_pressed("ui_left") else 1)
+	elif _barra_circuiti.visible and event.is_action_pressed("ui_accept"):
+		(_barra_circuiti as MappaCircuiti).conferma()
 	elif event.is_action_pressed("ui_left"):
 		_step_car(-1)
 	elif event.is_action_pressed("ui_right"):
@@ -751,3 +713,66 @@ func _start_race() -> void:
 		_say("Choose your car first")
 		return
 	_mostra_circuiti(true)
+
+
+## NR-TOD (11/12/2026, Stefano): un pulsante della scelta dell'ora. Il disegno resta com'e' (proporzioni intatte);
+## mouse sopra: un po' piu' luminoso e 1.03; premuto: 0.97; scelto: un sottile contorno dorato che pulsa e segue la
+## cornice smussata (disegnato sopra, il PNG non cambia). Scatta alla pressione del tasto, come le carte di prima.
+class TastoOra extends TextureButton:
+	const TELA := Vector2(640, 360)
+	const ORO := Color(1.0, 0.8, 0.25)
+	var scelto := false:
+		set(v):
+			scelto = v
+			set_process(v)
+			queue_redraw()
+	var _vista := Rect2()      # la parte disegnata del PNG (senza i margini trasparenti), in pixel della tela
+	var _tw: Tween
+	var _t := 0.0
+
+	func _init(tex: Texture2D, nome: String) -> void:
+		texture_normal = tex
+		ignore_texture_size = true
+		stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		custom_minimum_size = Vector2(232, 130.5)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		focus_mode = Control.FOCUS_NONE          # tastiera e pad passano dal cursore della pagina, come prima
+		action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		set("accessibility_name", nome)
+		_vista = Rect2(tex.get_image().get_used_rect())
+		set_process(false)
+		mouse_entered.connect(_anima)
+		mouse_exited.connect(_anima)
+		button_down.connect(_anima)
+		button_up.connect(_anima)
+		resized.connect(func(): pivot_offset = size * 0.5)
+
+	func _anima() -> void:
+		var s := 0.97 if is_pressed() else (1.03 if is_hovered() else 1.0)
+		if _tw: _tw.kill()
+		_tw = create_tween().set_parallel()
+		_tw.tween_property(self, "scale", Vector2(s, s), 0.12)
+		_tw.tween_property(self, "self_modulate", Color(1.15, 1.15, 1.15) if is_hovered() else Color.WHITE, 0.12)
+
+	func _process(d: float) -> void:
+		_t += d
+		queue_redraw()
+
+	func _draw() -> void:
+		if not scelto:
+			return
+		var k := minf(size.x / TELA.x, size.y / TELA.y)
+		var o := (size - TELA * k) * 0.5
+		var r := Rect2(o + _vista.position * k, _vista.size * k)
+		r = r.grow(-r.size.y * 0.025)   # the soft glow around the metal frame stays outside
+		var c := r.size.y * 0.13
+		var p := PackedVector2Array([Vector2(r.position.x + c, r.position.y), Vector2(r.end.x - c, r.position.y),
+				Vector2(r.end.x, r.position.y + c), Vector2(r.end.x, r.end.y - c), Vector2(r.end.x - c, r.end.y),
+				Vector2(r.position.x + c, r.end.y), Vector2(r.position.x, r.end.y - c), Vector2(r.position.x, r.position.y + c),
+				Vector2(r.position.x + c, r.position.y)])
+		var a := 0.8 + 0.2 * sin(_t * 6.0)
+		draw_polyline(p, Color(ORO, 0.18 * a), 9.0, true)
+		draw_polyline(p, Color(ORO, 0.35 * a), 5.0, true)
+		draw_polyline(p, Color(1.0, 0.92, 0.55, a), 2.0, true)
+
