@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_front, depth_draw_opaque, shadows_disabled, fog_disabled;
-// Contorno a guscio rovesciato per i monumenti grandi (templi, 6/12/2026): come contorno.gdshader ma lo spessore non
-// supera `spessore_max` metri, cosi' da lontano le colonne non diventano una macchia nera, e si vede fino a dist_fine.
+// Inverted hull outline for the big monuments (temples, 6/12/2026): like contorno.gdshader but the thickness does not
+// exceed `spessore_max` metres, so from afar the columns do not turn into a black blot, and it is visible up to dist_fine.
 global uniform vec4 manga_linea;
 global uniform float manga_spessore;
 

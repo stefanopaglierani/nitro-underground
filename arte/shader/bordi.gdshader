@@ -1,15 +1,15 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled;
-// fog_disabled (24/11): senza, la nebbia colorava le linee di azzurro-grigio (il quadrato a tutto schermo e' lontano dalla telecamera).
-// Contorni a tutto schermo dalla profondita' (silhouette di colline, alberi, case) - OpenGL/Compatibility.
-// Verificato 24/11/2026: in Compatibility la depth texture si legge SOLO da un materiale opaco: i pixel senza
-// bordo sono scartati con discard. Si usa su un quadrato che copre lo schermo (arte/stile_manga.gd).
+// fog_disabled (24/11): without it the fog tinted the lines blue-grey (the full-screen quad is far from the camera).
+// Full-screen outlines from depth (silhouettes of hills, trees, houses) - OpenGL/Compatibility.
+// Verified 24/11/2026: in Compatibility the depth texture can ONLY be read from an opaque material: the pixels with no
+// edge are thrown away with discard. Used on a quad that covers the screen (arte/stile_manga.gd).
 global uniform vec4 manga_linea;
 global uniform float manga_bordi;           // 0 = spenti
 uniform sampler2D tex_prof : hint_depth_texture, filter_nearest;
 uniform float soglia = 0.05;
 uniform float dist_fine = 900.0;
-uniform bool solo_lato_vicino = false;   // true = linea larga 1 pixel invece di 2 (solo sul lato dell'oggetto piu' vicino)
+uniform bool solo_lato_vicino = false;   // true = line 1 pixel wide instead of 2 (only on the side of the nearer object)
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -27,7 +27,7 @@ void fragment() {
 	float c = lin(SCREEN_UV, INV_PROJECTION_MATRIX);
 	float ex = lin(SCREEN_UV - vec2(px.x, 0.0), INV_PROJECTION_MATRIX) + lin(SCREEN_UV + vec2(px.x, 0.0), INV_PROJECTION_MATRIX) - 2.0 * c;
 	float ey = lin(SCREEN_UV - vec2(0.0, px.y), INV_PROJECTION_MATRIX) + lin(SCREEN_UV + vec2(0.0, px.y), INV_PROJECTION_MATRIX) - 2.0 * c;
-	// differenza positiva = i vicini sono piu' lontani: questo pixel e' il bordo dell'oggetto davanti
+	// positive difference = the neighbours are farther away: this pixel is the edge of the object in front
 	float e = solo_lato_vicino ? max(ex, 0.0) + max(ey, 0.0) : abs(ex) + abs(ey);
 	float k = (1.0 - smoothstep(dist_fine * 0.5, dist_fine, c)) * manga_bordi;
 	if (e / max(c, 0.1) < soglia || k < 0.5) discard;

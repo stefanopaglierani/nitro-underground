@@ -1,8 +1,8 @@
 extends Node
-## CHI C'E' QUI? (4/12/2026) Costruisce il circuito e, attorno a --punto=x,y,z, elenca le forme di collisione (con
-## misura e corpo) e le cose visibili (mesh e multimesh) che ci passano entro --raggio metri. Serve a capire se un
-## ostacolo trovato da tools/sonda_strada.gd ha qualcosa da vedere oppure e' invisibile.
-## Uso: Godot_console.exe --headless --path <progetto> res://tools/chi_ce.tscn -- --level=coast --punto=339,14,-52
+## WHO IS HERE? (4/12/2026) Builds the circuit and, around --punto=x,y,z, lists the collision shapes (with
+## size and body) and the visible things (meshes and multimeshes) that pass within --raggio metres. It helps to tell whether an
+## obstacle found by tools/sonda_strada.gd has something to see or is invisible.
+## Use: Godot_console.exe --headless --path <project> res://tools/chi_ce.tscn -- --level=coast --punto=339,14,-52
 func _v(t: String) -> Vector3:
 	var p := t.split(","); return Vector3(float(p[0]), float(p[1]), float(p[2]))
 
@@ -45,7 +45,7 @@ func _ready() -> void:
 			if b2.grow(1.0).has_point(punto):
 				print("[VISTO] %s (%s) aabb %s" % [gi.get_path(), gi.get_class(), b2])
 	if OS.get_cmdline_user_args().has("--colonna"):
-		# cosa c'e' sulla verticale del punto: triangoli delle mesh della strada e delle forme di collisione della strada
+		# what is on the vertical of the point: triangles of the road meshes and of the road's collision shapes
 		var dall_alto := punto + Vector3(0, 50, 0)
 		for mi in city.find_children("*", "MeshInstance3D", true, false):
 			if mi.get_parent().name != "StradaCotta": continue
@@ -61,11 +61,11 @@ func _ready() -> void:
 			var f2: PackedVector3Array = (sh as ConcavePolygonShape3D).get_faces()
 			for i in range(0, f2.size(), 3):
 				var r2 = Geometry3D.ray_intersects_triangle(dall_alto, Vector3.DOWN, xf2 * f2[i], xf2 * f2[i + 1], xf2 * f2[i + 2])
-				if r2 != null: print("[COLONNA] forma %s/%s y=%.2f" % [cs.get_parent().get_parent().name, cs.get_parent().name, (r2 as Vector3).y])
+				if r2 != null: print("[COLONNA] shape %s/%s y=%.2f" % [cs.get_parent().get_parent().name, cs.get_parent().name, (r2 as Vector3).y])
 		var rq := PhysicsRayQueryParameters3D.create(dall_alto, punto - Vector3(0, 50, 0))
-		print("[COLONNA] raggio fisico: %s" % get_viewport().world_3d.direct_space_state.intersect_ray(rq))
+		print("[COLONNA] physics ray: %s" % get_viewport().world_3d.direct_space_state.intersect_ray(rq))
 	if OS.get_cmdline_user_args().has("--case"):
-		# per ogni scatola-casa: la mesh visibile piu' vicina (per vedere se la casa c'e' davvero)
+		# for every house box: the nearest visible mesh (to see whether the house is really there)
 		var mesh_tutte := city.find_children("*", "MeshInstance3D", true, false)
 		for cs in city.find_children("*", "CollisionShape3D", true, false):
 			var sh: Shape3D = (cs as CollisionShape3D).shape
@@ -77,5 +77,5 @@ func _ready() -> void:
 				var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
 				var d := Vector2(b.get_center().x - c.x, b.get_center().z - c.z).length()
 				if d < best: best = d; chi = "%s vis=%s" % [mi.get_path(), (mi as MeshInstance3D).is_visible_in_tree()]
-			print("[CASA] scatola a %s misura %s: mesh piu' vicina a %.1f m: %s" % [c.round(), (sh as BoxShape3D).size.round(), best, chi])
+			print("[CASA] box at %s size %s: nearest mesh at %.1f m: %s" % [c.round(), (sh as BoxShape3D).size.round(), best, chi])
 	get_tree().quit()

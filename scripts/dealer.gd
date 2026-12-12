@@ -1,7 +1,7 @@
 extends Control
 ## The dealer (v0.19, redone in v0.20 on Stefano's notes): the car turns on the platform of his
 ## showroom picture, big and right on its centre. Three sections, chosen with the tabs at the top:
-## LE MIE AUTO (the cars owned: drive one, paint it, sell it if it isn't the last), IN VENDITA (the
+## MY CARS (the cars owned: drive one, paint it, sell it if it isn't the last), FOR SALE (the
 ## cars to buy) and TUNING (six parts, five stages each, as big cards scrolling sideways). The
 ## buttons are neon icons with marker-font captions (Neon). Everything is kept in SaveGame.
 ## Opened from the garage (menu.gd), GARAGE goes back.

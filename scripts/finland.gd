@@ -1,31 +1,31 @@
 class_name FinlandRally
 extends Mountain
-## RALLY DI FINLANDIA (4/12/2026, Stefano: "l'ottavo circuito, Finlandia, rally di Finlandia: ambientazione
-## completamente innevata, poche case attorno, molti boschi, una vegetazione fitta... curve ce ne possono essere un
-## bel po'"). Mappa tracks/finlandia.txt, prende il posto del circuito quadrato. Terreno tutto neve (anche in piano),
-## boschi fitti di conifere, qualche casa di legno, luce bassa e fredda.
+## RALLY FINLAND (4/12/2026, Stefano: "the eighth circuit, Finland, Rally Finland: a completely snowy
+## setting, few houses around, many woods, dense vegetation... there can be quite a lot of
+## corners"). Map tracks/finlandia.txt, it replaces the square circuit. Terrain all snow (even on the flat),
+## dense conifer woods, a few wooden houses, low, cold light.
 
 func _init() -> void:
 	super()
-	usura = 0.6; tinta_crepe = Color(0.88, 0.9, 0.95)   # 6/12: erosione del gelo, neve dentro le crepe
+	usura = 0.6; tinta_crepe = Color(0.88, 0.9, 0.95)   # 6/12: frost erosion, snow in the cracks
 	layout_id = "finlandia"
 	rng_seed = 1952
 	noise_seed = 52
 	road_floor = 6.0
-	snow_line = 100000.0      # per gli alberi: crescono dappertutto (la neve del terreno la mette _terrain_material)
+	snow_line = 100000.0      # for the trees: they grow everywhere (_terrain_material puts the snow on the terrain)
 	tree_tries = 16000        # bosco fitto
 	extent = 1400.0
-	# 6/12/2026: percorso di 13 km (2,5 km di lato): terreno a celle da 8 m come l'Interstate
+	# 6/12/2026: 13 km route (2.5 km side): terrain in 8 m cells like the Interstate
 	cella = 8.0
-	# 6/12: strada di rally a 2 corsie, non un'autostrada. 10/12 (Stefano: "sembra molto stretta... una sola corsia per
-	# senso di marcia, pero' piu' larga. Almeno una meta' in piu'"): da 7,2 a 10,8 m d'asfalto
+	# 6/12: a two-lane rally road, not a motorway. 10/12 (Stefano: "it looks very narrow... one lane per
+	# direction, but wider. At least half as much again"): from 7.2 to 10.8 m of asphalt
 	strada_stretta(5.4, 1.4)
-	# 10/12 (Stefano: "appianare un bel pezzo di terreno di fianco alla strada... un pochettino di pianura di fianco
-	# all'asfalto"): 14 m di piano oltre la banchina, poi il terreno riprende come prima
+	# 10/12 (Stefano: "level a good piece of ground beside the road... a little bit of flat land beside
+	# the asphalt"): 14 m of flat ground beyond the shoulder, then the terrain carries on as before
 	spalla = 14.0
-	senza_dossi = true        # 10/12: con le celle da 8 m il terreno sfiorava l'asfalto in 5 punti (3 cm)
+	senza_dossi = true        # 10/12: with 8 m cells the terrain grazed the asphalt at 5 points (3 cm)
 	extent = 2600.0
-	# Nitro-Races 4/12 (kit Rally Finland): abeti innevati dappertutto, betulle d'inverno lungo la strada
+	# Nitro-Races 4/12 (Rally Finland kit): snowy firs everywhere, winter birches along the road
 	scenery_trees = ["nostro_abete_neve", "nostro_abete_neve", "nostro_betulla_neve", "nostro_abete_neve"]
 
 
@@ -34,7 +34,7 @@ func build_steps() -> Array:
 		["Track", _make_road_line],
 		["Snow", _build_terrain],
 		["Asphalt", _build_road],
-		# 10/12 (Stefano: "assolutamente toglierei i guardrail"): niente guardrail
+		# 10/12 (Stefano: "I would absolutely remove the guardrails"): no guardrails
 		["Forest", _build_trees],
 		["Rocks and signs", _build_rocks],
 		["Scenery", func(): Roadside.dress(self, "finland")],
@@ -42,21 +42,21 @@ func build_steps() -> Array:
 	]
 
 
-## Colline basse e boscose, che salgono un po' allontanandosi dal giro.
+## Low, wooded hills that rise a little moving away from the lap.
 func _natural(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
 	var colli := maxf(0.0, r - _reach - 60.0) * 0.3 * (0.7 + 0.5 * _noise.get_noise_2d(x * 2.0 + 500.0, z * 2.0))
 	return 12.0 + _noise.get_noise_2d(x, z) * 24.0 + colli
 
 
-## 10/12: niente alberi sulla fascia piana accanto alla strada
+## 10/12: no trees on the flat strip next to the road
 func _plant_ok(x: float, z: float, _h: float) -> bool:
 	return _road_dist_at(x, z) > rail_offset + spalla - 2.0
 
 
 func _terrain_material() -> Material:
 	var mat := super()
-	mat.set_shader_parameter("snow_line", -1000.0)   # neve dappertutto, meno sui pendii ripidi
+	mat.set_shader_parameter("snow_line", -1000.0)   # snow everywhere, less on the steep slopes
 	return mat
 
 

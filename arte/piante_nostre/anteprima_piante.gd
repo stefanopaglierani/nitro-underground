@@ -1,5 +1,5 @@
 extends Node3D
-## Anteprima delle piante nostre (vecchie a sinistra, nuove a destra) con lo stile B2. Salva anteprima_piante.png ed esce.
+## Preview of our own plants (old ones on the left, new ones on the right) in style B2. Saves anteprima_piante.png and quits.
 const StileManga := preload("res://arte/stile_manga.gd")
 var f := 0
 func _ready():
@@ -17,8 +17,8 @@ func _ready():
 			n.position = Vector3(-26 + i * 6.5 + (0 if not nuovo else 0), 0, -6 if not nuovo else 6)
 			if specie[i] in ["cespuglio", "felce", "roccia"]: n.scale = Vector3.ONE * 2.0
 	var cam := Camera3D.new(); cam.position = Vector3(-13, 5, 22); add_child(cam); cam.look_at(Vector3(-13, 3.5, 3)); cam.fov = 60
-	var l := Label3D.new(); l.text = "prova (scaricate)"; l.position = Vector3(-30, 1, -6); l.font_size = 96; l.pixel_size = 0.02; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; add_child(l)
-	var l2 := Label3D.new(); l2.text = "NOSTRE"; l2.position = Vector3(-30, 1, 6); l2.font_size = 96; l2.pixel_size = 0.02; l2.billboard = BaseMaterial3D.BILLBOARD_ENABLED; add_child(l2)
+	var l := Label3D.new(); l.text = "test (downloaded)"; l.position = Vector3(-30, 1, -6); l.font_size = 96; l.pixel_size = 0.02; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; add_child(l)
+	var l2 := Label3D.new(); l2.text = "OUR OWN"; l2.position = Vector3(-30, 1, 6); l2.font_size = 96; l2.pixel_size = 0.02; l2.billboard = BaseMaterial3D.BILLBOARD_ENABLED; add_child(l2)
 func _process(_d):
 	f += 1
 	if f == 30:

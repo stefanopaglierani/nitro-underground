@@ -1,14 +1,14 @@
 shader_type spatial;
 render_mode specular_disabled;
-// Tropical Race (4/12/2026): terreno in stile B2 "pennellato" (Stefano: "togliere quella patina di realismo e inserire
-// tanto di pennellato"): luce a fasce (toon_luce), texture dipinte semplificate (mipmap), colori a macchie larghe
-// come pennellate e leggermente posterizzati, saturazione e tinta della palette B2.
+// Tropical Race (4/12/2026): terrain in style B2 "brushed" (Stefano: "remove that layer of realism and add
+// lots of brushwork"): banded light (toon_luce), simplified painted textures (mipmap), colours in wide patches
+// like brushstrokes and slightly posterised, saturation and tint of the B2 palette.
 #include "res://arte/shader/toon_luce.gdshaderinc"
 global uniform float manga_saturazione;
 global uniform float manga_semplifica;
 global uniform vec4 manga_tinta_terreno;
 global uniform float manga_verde;
-global uniform float manga_contrasto;   // 11/12 prova fumetto (1 = come prima)
+global uniform float manga_contrasto;   // 11/12 comic test (1 = as before)
 // Mountain terrain: grass on gentle ground, rock on steep slopes (cuttings, cliffs).
 // Grass is mapped from above at two scales to hide tiling; rock is triplanar so cliffs do not
 // stretch. Textures: see assets/LICENSES.md.
@@ -39,7 +39,7 @@ void vertex() {
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	// COLOR.r is 1 next to the road (gravel verge) and 0 away from it.
 	road_near = COLOR.r;
-	// COLOR.g: terreno pavimentato (citta'): lastre di cemento al posto del prato (6/12/2026)
+	// COLOR.g: paved terrain (city): concrete slabs instead of the lawn (6/12/2026)
 	cemento = COLOR.g;
 }
 
@@ -79,18 +79,18 @@ void fragment() {
 	float ragged = texture(rock_albedo, world_pos.xz * 0.013).r * 22.0;
 	float snow_w = smoothstep(snow_line - 6.0, snow_line + 6.0, world_pos.y + ragged) * (1.0 - smoothstep(0.3, 0.55, slope) * 0.85);
 	col = mix(col, vec3(0.8, 0.85, 0.95), snow_w);
-	// pennellate: macchie larghe di luce e ombra (da una mipmap molto alta della texture del prato, a grande scala)
+	// brushstrokes: wide patches of light and shade (from a very high mipmap of the lawn texture, at a large scale)
 	float macchia = textureLod(grass_albedo, world_pos.xz * 0.004, 6.0).g * 2.0 - 0.9;
 	col *= 1.0 + 0.18 * clamp(macchia, -1.0, 1.0);
-	// colori un po' posterizzati (a fasce morbide) e saturati come nella palette B2
+	// slightly posterised colours (in soft bands) and saturated as in the B2 palette
 	col = mix(col, floor(col * 9.0 + 0.5) / 9.0, 0.45);
 	float l = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(vec3(l), col, manga_saturazione * 0.95);
 	col.g *= mix(1.0, manga_verde, 1.0 - rock_w);
-	// 11/12 fumetto: contrasto sulla sola luminosita' (1 = come prima)
+	// 11/12 comic: contrast on brightness only (1 = as before)
 	float l_c = max(dot(col, vec3(0.299, 0.587, 0.114)), 0.001);
 	col *= max((l_c - 0.35) * manga_contrasto + 0.35, 0.0) / l_c;
-	if (manga_contrasto != 1.0) col /= max(1.0, max(col.r, max(col.g, col.b)));   // spento: come prima
+	if (manga_contrasto != 1.0) col /= max(1.0, max(col.r, max(col.g, col.b)));   // off: as before
 	ALBEDO = clamp(col * manga_tinta_terreno.rgb, 0.0, 1.0);
 	ROUGHNESS = 1.0;
 }

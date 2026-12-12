@@ -1,31 +1,31 @@
-# TOKYO - CIRCUITO (Stefano 6/12/2026: "Tokyo e Giappone antico a circuito"). Circa 3,2 km: un viale fra le
-# palazzine di Tokyo, curve a gomito fra le machiya, la salita a tornanti verso la collina della pagoda, la strada
-# lungo la baia (il mare e' a sud) e un lungo rettilineo fra i ciliegi in fiore. Curve nostre, disegnate a mano.
-PARTENZA
-DRITTO 260            # il viale del via fra le palazzine
-DESTRA 90 40
-DRITTO 180
-SINISTRA 90 35
-DRITTO 140
-DESTRA 90 40
-SALITA 5
-DRITTO 160            # si sale verso il tempio
-TORNANTE SINISTRA 24
-DRITTO 140
-TORNANTE DESTRA 24
-PIANO
-DRITTO 200
-DESTRA 45 80
-DISCESA 5
-DRITTO 180
-DESTRA 45 80
-PIANO
-DRITTO 300            # la strada lungo la baia
-ESSE SINISTRA 30 70
-DRITTO 160
-DESTRA 90 45
-DISCESA 2
-DRITTO 640           # il lungo rettilineo verso nord, fra i ciliegi
-PIANO
-DESTRA 90 50
-DRITTO 120
+# TOKYO - CIRCUIT (Stefano 6/12/2026: "Tokyo and ancient Japan as a circuit"). About 3.2 km: an avenue between
+# Tokyo's apartment blocks, elbow corners between the machiya, the hairpin climb to the pagoda hill, the road
+# along the bay (the sea is to the south) and a long straight between the cherry trees in blossom. Our own corners, drawn by hand.
+START
+STRAIGHT 260            # the start avenue between the apartment blocks
+RIGHT 90 40
+STRAIGHT 180
+LEFT 90 35
+STRAIGHT 140
+RIGHT 90 40
+CLIMB 5
+STRAIGHT 160            # climbing to the temple
+HAIRPIN LEFT 24
+STRAIGHT 140
+HAIRPIN RIGHT 24
+FLAT
+STRAIGHT 200
+RIGHT 45 80
+DESCENT 5
+STRAIGHT 180
+RIGHT 45 80
+FLAT
+STRAIGHT 300            # the road along the bay
+S-BEND LEFT 30 70
+STRAIGHT 160
+RIGHT 90 45
+DESCENT 2
+STRAIGHT 640           # the long straight to the north, between the cherry trees
+FLAT
+RIGHT 90 50
+STRAIGHT 120

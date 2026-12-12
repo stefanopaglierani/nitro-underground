@@ -1,7 +1,7 @@
 extends Node
-## CHI PESA DI PIU' NELLA SCENA? (4/12/2026, lavoro sugli FPS). Costruisce un circuito come in gara e somma i
-## triangoli di tutto quello che si disegna (mesh e MultiMesh, copie comprese), raggruppati per nodo padre e per mesh,
-## con il numero di superfici (= draw call) e la distanza di vista. Stampa i 30 gruppi piu' pesanti.
+## WHAT WEIGHS MOST IN THE SCENE? (4/12/2026, FPS work). Builds a circuit as in the race and adds up the
+## triangles of everything that is drawn (meshes and MultiMeshes, copies included), grouped by parent node and by mesh,
+## with the number of surfaces (= draw calls) and the view distance. Prints the 30 heaviest groups.
 ## Uso: Godot_console.exe --headless --path <progetto> res://tools/conta_scena.tscn -- --level=night
 var livello := "night"
 var gruppi := {}
@@ -42,7 +42,7 @@ func _ready() -> void:
 	lista.sort_custom(func(a, b): return gruppi[a][0] > gruppi[b][0])
 	var tot := 0
 	for k in gruppi: tot += gruppi[k][0]
-	print("[CONTA] %s: %d triangoli in tutto, %d gruppi" % [livello, tot, gruppi.size()])
+	print("[CONTA] %s: %d triangles in all, %d groups" % [livello, tot, gruppi.size()])
 	for k in lista.slice(0, 30):
 		var e: Array = gruppi[k]
 		print("[CONTA] %9d tri  %4d nodi  %4d superfici  vista %4.0f  %s" % [e[0], e[1], e[2], e[3], k])

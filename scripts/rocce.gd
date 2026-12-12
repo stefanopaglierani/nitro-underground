@@ -1,17 +1,17 @@
 class_name Rocce
 extends RefCounted
-## ROCCE NOSTRE IN 3D (8/12/2026, Stefano: "rocce e sassi che sono piatti, in 2D, vanno sostituiti con rocce 3D... lo sto
-## rilevando su tutti i circuiti"). I modelli scaricati di pareti e scogliere erano lastre scansionate aperte dietro:
-## di taglio o da dietro sembravano cartone. Qui ogni roccia e' una sfera deformata col rumore, chiusa da tutti i lati,
-## a facce piatte. 8 forme: da 0 a 4 sassi e massi, da 5 a 7 rocce grandi con la cima piatta. Raggio circa 1, appoggiate
-## a terra e un po' piantate dentro.
-## Uso: var per_forma := {}; Rocce.aggiungi(per_forma, forma, xf); ...; Rocce.semina(livello, per_forma, tinta)
+## OUR OWN 3D ROCKS (8/12/2026, Stefano: "rocks and stones that are flat, in 2D, must be replaced with 3D rocks... I am
+## noticing it on all the circuits"). The downloaded wall and cliff models were scanned slabs open at the back:
+## edge-on or from behind they looked like cardboard. Here each rock is a sphere deformed by noise, closed on all sides,
+## with flat faces. 8 shapes: 0 to 4 stones and boulders, 5 to 7 big rocks with a flat top. Radius about 1, set on
+## the ground and sunk in a little.
+## Use: var per_forma := {}; Rocce.aggiungi(per_forma, forma, xf); ...; Rocce.semina(livello, per_forma, tinta)
 const PICCOLE := 5
 const GRANDI := 3
-## I modelli dei kit di bordo strada (roadside.gd) che diventano rocce nostre: nome -> grande?
+## The models of the roadside kits (roadside.gd) that become our own rocks: name -> big?
 const KIT := {"rock_face": true, "rock_scan": true, "cliff_rock": true, "cliffs": true,
 	"boulders": false, "rock_moss": false, "stump": false}
-const PEZZO := 256.0      # le rocce si disegnano a pezzi di mappa, cosi' quelle lontane non costano
+const PEZZO := 256.0      # the rocks are drawn in map pieces, so the distant ones cost nothing
 
 static var _forme := {}
 static var _materiali := {}
@@ -53,7 +53,7 @@ static func _fai(seme: int, piatta: float, allunga: Vector3) -> ArrayMesh:
 		var r := 1.0 + rumore.get_noise_3d(d.x, d.y, d.z) * 0.38 + fine.get_noise_3d(d.x, d.y, d.z) * 0.12
 		var p := d * r * allunga
 		p.y = minf(p.y, piatta * allunga.y * (0.9 + fine.get_noise_2d(d.x * 2.0, d.z * 2.0) * 0.1))
-		p.y = maxf(p.y, -0.35 * allunga.y)      # sotto e' tagliata: sta piantata nel terreno
+		p.y = maxf(p.y, -0.35 * allunga.y)      # cut off underneath: it sits sunk in the ground
 		punti[i] = p + Vector3(0, 0.25 * allunga.y, 0)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -86,7 +86,7 @@ static func aggiungi(per_forma: Dictionary, i: int, xf: Transform3D) -> void:
 	per_forma[chiave].append(xf)
 
 
-## Disegna le rocce raccolte con aggiungi(); torna quante sono.
+## Draws the rocks collected with aggiungi(); returns how many there are.
 static func semina(t: Node3D, per_forma: Dictionary, tinta: Color, vista_piccole := 420.0, vista_grandi := 900.0) -> int:
 	var tot := 0
 	for chiave in per_forma:

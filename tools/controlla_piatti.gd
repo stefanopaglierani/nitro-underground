@@ -1,14 +1,14 @@
 extends SceneTree
-## Quali modelli di roccia sono lastre aperte (piatte o senza retro)? Per ogni mesh: quanto e' sottile (lato minimo /
-## lato massimo) e quanti spigoli sono aperti (di un solo triangolo). Uso:
-##   Godot --headless --path . -s tools/controlla_piatti.gd -- nome1,nome2 (nomi di Scenery, o percorsi res://)
+## Which rock models are open slabs (flat or without a back)? For each mesh: how thin it is (smallest side /
+## largest side) and how many edges are open (of a single triangle). Use:
+##   Godot --headless --path . -s tools/controlla_piatti.gd -- name1,name2 (Scenery names, or res:// paths)
 func _init() -> void:
 	var nomi: PackedStringArray = []
 	for a in OS.get_cmdline_user_args(): nomi.append_array(a.split(","))
 	for nome in nomi:
 		var path: String = nome if nome.begins_with("res://") else Scenery._path(nome)
 		if not ResourceLoader.exists(path):
-			print("[PIATTI] %s: non trovato (%s)" % [nome, path]); continue
+			print("[PIATTI] %s: not found (%s)" % [nome, path]); continue
 		var scena: Node = (load(path) as PackedScene).instantiate()
 		var i := 0
 		for mi in scena.find_children("*", "MeshInstance3D", true, false) + ([scena] if scena is MeshInstance3D else []):
@@ -36,7 +36,7 @@ func _init() -> void:
 			var aperti := 0
 			for c in spigoli:
 				if spigoli[c] == 1: aperti += 1
-			print("[PIATTI] %s #%d: %d triangoli, sottile %.2f, spigoli aperti %.1f%%" % [nome, i, tri, lati[0] / maxf(lati[2], 0.001), 100.0 * aperti / maxf(spigoli.size(), 1)])
+			print("[PIATTI] %s #%d: %d triangles, thinness %.2f, open edges %.1f%%" % [nome, i, tri, lati[0] / maxf(lati[2], 0.001), 100.0 * aperti / maxf(spigoli.size(), 1)])
 			i += 1
 		scena.free()
 	quit()

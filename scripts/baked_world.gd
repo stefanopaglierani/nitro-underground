@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
 	_stats_wait = 0.5
 	if racing and _race_time > 2.0:
 		_lowest_fps = minf(_lowest_fps, fps)
-	_stats.text = "FPS %d  min %d\nRAM %d MB  video %d MB\n%d mila triangoli  %d draw\n%s" % [fps, _lowest_fps,
+	_stats.text = "FPS %d  min %d\nRAM %d MB  video %d MB\n%d thousand triangles  %d draws\n%s" % [fps, _lowest_fps,
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0,
@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 
 ## One more line for the numbers on the screen.
 func stats_extra() -> String:
-	return "Peggior frame %d ms" % worst_frame_ms
+	return "Worst frame %d ms" % worst_frame_ms
 
 
 ## Radius of the circle through three points, on the ground plane.

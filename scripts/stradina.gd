@@ -1,11 +1,11 @@
 extends RefCounted
-## 9/12/2026: strade secondarie dei circuiti (tagli, stradine dei paesi) costruite su una linea qualunque, appoggiate
-## sul terreno gia' sagomato: nastro d'asfalto con banchine di ghiaia, segnaletica bianca facoltativa, collisione a
-## due facce. Dove la linea entra nell'asfalto del circuito non si disegna. Usata da Italian Lakes (il taglio sul
-## lungolago e le stradine del paese); Alpine ha la sua copia (scripts/alpine.gd), fatta prima.
+## 9/12/2026: secondary roads of the circuits (shortcuts, village streets) built on any line, laid
+## on the already shaped terrain: an asphalt ribbon with gravel shoulders, optional white markings, two-sided
+## collision. Where the line enters the circuit's asphalt it is not drawn. Used by Italian Lakes (the lakefront
+## shortcut and the village streets); Alpine has its own copy (scripts/alpine.gd), made earlier.
 
-## Costruisce la strada lungo `linea` (punti ogni 2 m circa), larga 2 x `mezza` m. Con `mezzeria` disegna la riga
-## tratteggiata in mezzo e le righe continue ai bordi (due corsie, una per senso). Torna il corpo della collisione.
+## Builds the road along `linea` (points about every 2 m), 2 x `mezza` m wide. With `mezzeria` it draws the dashed
+## line in the middle and the solid lines at the edges (two lanes, one each way). Returns the collision body.
 static func costruisci(t: Mountain, linea: PackedVector3Array, mezza: float, nome: String, mezzeria := false, tinta := Color.WHITE) -> StaticBody3D:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var bordo := SurfaceTool.new(); bordo.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -33,20 +33,20 @@ static func costruisci(t: Mountain, linea: PackedVector3Array, mezza: float, nom
 		var mezzo := c + su + Vector3(0, 0.02, 0)
 		if not prima.is_empty():
 			var u0 := lungo / 6.0; var l0 := lungo; lungo += 2.0; var u1 := lungo / 6.0
-			# tutte e due le facce: l'asfalto manga taglia il retro, e il verso dei triangoli cambia col verso della linea
+			# both faces: the manga asphalt culls the back, and the winding of the triangles changes with the direction of the line
 			for v in [[prima[0][0], 0.0, u0], [prima[0][1], 1.0, u0], [riga[1], 1.0, u1], [prima[0][0], 0.0, u0], [riga[1], 1.0, u1], [riga[0], 0.0, u1],
 					[prima[0][0], 0.0, u0], [riga[1], 1.0, u1], [prima[0][1], 1.0, u0], [prima[0][0], 0.0, u0], [riga[0], 0.0, u1], [riga[1], 1.0, u1]]:
 				st.set_normal(Vector3.UP); st.set_uv(Vector2(v[1], v[2])); st.add_vertex(v[0])
 			for lato in 2:
 				var a0: Vector3 = prima[0][lato]; var a1: Vector3 = riga[lato]; var b0: Vector3 = prima[1][lato]; var b1: Vector3 = erba[lato]
-				for v in [a0, b0, b1, a0, b1, a1, a0, b1, b0, a0, a1, b1]:   # due versi: lo stile B2 rifa' il materiale a una faccia
+				for v in [a0, b0, b1, a0, b1, a1, a0, b1, b0, a0, a1, b1]:   # two windings: style B2 remakes the material single-sided
 					bordo.set_normal(Vector3.UP); bordo.add_vertex(v)
 			if mezzeria:
 				var dx0: Vector3 = prima[3]
-				# bordi continui (larghi 15 cm, 25 cm dentro l'asfalto)
+				# solid edge lines (15 cm wide, 25 cm inside the asphalt)
 				for s: float in [-1.0, 1.0]:
 					_riga(righe, prima[2] + dx0 * s * (mezza - 0.25), mezzo + dx * s * (mezza - 0.25), dx0, dx, 0.15)
-				# mezzeria tratteggiata: 3 m si', 3 m no
+				# dashed centre line: 3 m on, 3 m off
 				if fmod(l0, 6.0) < 2.9:
 					_riga(righe, prima[2], mezzo, dx0, dx, 0.15)
 		prima = [riga, erba, mezzo, dx]
@@ -69,7 +69,7 @@ static func costruisci(t: Mountain, linea: PackedVector3Array, mezza: float, nom
 	if mesh.get_surface_count() > 0:
 		var forma := mesh.create_trimesh_shape(); forma.backface_collision = true
 		var col := CollisionShape3D.new(); col.shape = forma; corpo.add_child(col)
-	# Segnaposto senza urti (strato 0): Roadside li vede come "occupato" e non ci pianta niente sopra.
+	# Collision-free placeholders (layer 0): Roadside sees them as "occupied" and plants nothing on them.
 	var posto := StaticBody3D.new(); posto.name = "Segnaposto" + nome; posto.collision_layer = 0; posto.collision_mask = 0
 	t.add_child(posto)
 	for i in range(0, n - 4, 4):
@@ -83,8 +83,8 @@ static func costruisci(t: Mountain, linea: PackedVector3Array, mezza: float, nom
 	return corpo
 
 
-## L'asfalto "manga" della strada del circuito (arte/stile/asfalto_manga.tres), senza le righe del Road Generator
-## (la texture delle righe e' un grigio uniforme): stessa grana, stesso colore, stessa luce a fasce.
+## The "manga" asphalt of the circuit road (arte/stile/asfalto_manga.tres), without the Road Generator lines
+## (the lines texture is a uniform grey): same grain, same colour, same banded light.
 static func materiale_asfalto(tinta := Color.WHITE) -> ShaderMaterial:
 	var m := (load("res://arte/stile/asfalto_manga.tres") as ShaderMaterial).duplicate() as ShaderMaterial
 	var img := Image.create(4, 4, false, Image.FORMAT_RGB8); img.fill(Color(0.1, 0.1, 0.1))
@@ -96,15 +96,15 @@ static func materiale_asfalto(tinta := Color.WHITE) -> ShaderMaterial:
 
 static func _riga(st: SurfaceTool, a: Vector3, b: Vector3, dxa: Vector3, dxb: Vector3, largo: float) -> void:
 	var h := largo / 2.0
-	# due versi: lo stile B2 rifa' il materiale bianco a una faccia, e il verso cambia col verso della linea
+	# two windings: style B2 remakes the white material single-sided, and the winding changes with the direction of the line
 	for v in [a - dxa * h, a + dxa * h, b + dxb * h, a - dxa * h, b + dxb * h, b - dxb * h,
 			a - dxa * h, b + dxb * h, a + dxa * h, a - dxa * h, b - dxb * h, b + dxb * h]:
 		st.set_normal(Vector3.UP); st.add_vertex(v)
 
 
-## Il guardrail del circuito con le aperture dove `salta.call(k, lato)` e' vero. Alle aperture non finisce di testa:
-## negli ultimi 16 m prima e dopo si allarga verso l'esterno fino a 2,5 m (terminale svasato), cosi' un'auto che lo
-## tocca scivola via invece di incastrarsi.
+## The circuit's guardrail with openings where `salta.call(k, lato)` is true. At the openings it does not end head-on:
+## in the last 16 m before and after it flares outwards up to 2.5 m (flared terminal), so a car that
+## touches it slides away instead of getting stuck.
 static func guardrail_svasati(t: Mountain, salta: Callable) -> void:
 	var steel := CarModel.mat(Color(0.72, 0.74, 0.76), Color.BLACK, 0.0, 0.85, 0.35)
 	var n := t.pts.size()

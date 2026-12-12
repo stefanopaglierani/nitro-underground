@@ -17,7 +17,7 @@ func _init() -> void:
 		var id := f.get_basename()
 		var l := TrackLayout.load_id(id)
 		var cross := l.min_crossing_distance()
-		print("%s: %.0f m, distanza minima tra due tratti %.0f m %s" % [id, l.length(), cross, "OK" if cross > 32.0 else "TROPPO VICINI!"])
+		print("%s: %.0f m, minimum distance between two stretches %.0f m %s" % [id, l.length(), cross, "OK" if cross > 32.0 else "TOO CLOSE!"])
 		for w in l.warnings:
 			print("   attenzione: ", w)
 		_draw(l, "%s/%s.png" % [out, id])

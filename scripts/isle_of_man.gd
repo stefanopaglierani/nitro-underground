@@ -1,20 +1,20 @@
 class_name IsleOfMan
 extends Coast
-## ISLE OF MAN (6/12/2026, Stefano: "Isola di Man / Irlanda a circuito... ognuna deve avere le sue particolarita',
-## le sue texture, e rispecchiare il piu' fedelmente possibile l'ambientazione reale").
-## Circuito chiuso (tracks/isola_man.txt, circa 3,9 km) sulla falsariga del Tourist Trophy: strada stretta a due
-## corsie tra muretti a secco grigi e siepi, colline verdi e basse, il Mare d'Irlanda a sud (verso +z, come Puerto
-## Rico), il tornante vicino alla riva. Luce del nord, cielo chiaro e un po' di foschia.
-## Kit nostro (Roadside.ISLE_OF_MAN): cottage imbiancati col tetto d'ardesia, case di pietra grigia, pub colorati,
-## frassini, ginestrone giallo, siepi, muretti, pecore e balle di fieno.
+## ISLE OF MAN (6/12/2026, Stefano: "Isle of Man / Ireland as a circuit... each one must have its own features,
+## its own textures, and reflect the real setting as faithfully as possible").
+## Closed circuit (tracks/isola_man.txt, about 3.9 km) along the lines of the Tourist Trophy: a narrow two-lane
+## road between grey dry-stone walls and hedges, low green hills, the Irish Sea to the south (towards +z, like Puerto
+## Rico), the hairpin near the shore. Northern light, a clear sky and a little haze.
+## Our own kit (Roadside.ISLE_OF_MAN): whitewashed cottages with slate roofs, grey stone houses, colourful pubs,
+## ash trees, yellow gorse, hedges, low walls, sheep and hay bales.
 
-## 6/12 sera (Stefano dopo la prova: "la prima meta' di circuito all'interno del paesino, che e' abbastanza caratteristico
-## del Tourist Trophy... pieno di case, con le viuzze che si incrociano con il circuito, il marciapiedino di sassi senza
-## il guardrail, le case che fanno proprio da confine della strada"): dal via a meta' giro si corre dentro il paese.
+## 6/12 evening (Stefano after the test: "the first half of the circuit inside the village, which is quite typical
+## of the Tourist Trophy... full of houses, with the little streets crossing the circuit, the little stone pavement without
+## the guardrail, the houses that really make the edge of the road"): from the start to half a lap you race through the village.
 const PAESE := 0.5
 const CASE_PAESE := ["casa_pietra_manx", "casa_pietra_manx", "casa_pietra_manx", "cottage_irlandese", "cottage_irlandese", "pub_irlandese"]   # pochi pub
-const ISOLATO := 0.03      # un isolato di case: questa parte del giro (circa 115 m), poi una viuzza
-const VIUZZA := 9.0        # larghezza del varco fra due isolati (m)
+const ISOLATO := 0.03      # a block of houses: this part of the lap (about 115 m), then a little street
+const VIUZZA := 9.0        # width of the gap between two blocks (m)
 
 func in_paese(k: int) -> bool:
 	return float(posmod(k - start_i, pts.size())) / pts.size() < PAESE
@@ -23,15 +23,15 @@ func in_paese(k: int) -> bool:
 func _init() -> void:
 	super()
 	layout_id = "isola_man"
-	rng_seed = 1907            # il primo Tourist Trophy
+	rng_seed = 1907            # the first Tourist Trophy
 	noise_seed = 77
 	road_floor = SEA + 8.0
 	tree_tries = 6000
-	strada_stretta(3.6, 1.6)   # strada di campagna a 2 corsie
+	strada_stretta(3.6, 1.6)   # two-lane country road
 	usura = 0.4
 	palme = false
 	scenery_trees = ["nostro_frassino", "nostro_frassino", "nostro_frassino", "nostro_frassino"]
-	grass_color = Color(0.85, 1.05, 0.8)   # erba verde e grassa d'Irlanda
+	grass_color = Color(0.85, 1.05, 0.8)   # lush green Irish grass
 
 
 func build_steps() -> Array:
@@ -50,11 +50,11 @@ func build_steps() -> Array:
 	]
 
 
-## Colline verdi e morbide che salgono piano verso l'interno, scogli bassi sulla riva.
+## Soft green hills that rise slowly inland, low rocks on the shore.
 func _natural(x: float, z: float) -> float:
-	var s := z - _shore_z(x)  # metri oltre la riva (negativo: verso l'interno)
+	var s := z - _shore_z(x)  # metres beyond the shore (negative: inland)
 	var inland := 20.0 + _noise.get_noise_2d(x, z) * 12.0 + maxf(0.0, -s - 250.0) * 0.02
-	# in paese il terreno segue la quota della strada (le case stanno a filo strada, senza scarpate)
+	# in the village the terrain follows the road's height (the houses are flush with the road, no embankments)
 	var k := nearest(Vector3(x, 0, z))
 	if k >= 0 and in_paese(k):
 		var d := Vector2(x, z).distance_to(Vector2(pts[k].x, pts[k].z))
@@ -62,7 +62,7 @@ func _natural(x: float, z: float) -> float:
 	return lerpf(inland, SEA - 3.0 - s * 0.08, smoothstep(-40.0, 20.0, s))
 
 
-## Prati verdi e scuri, roccia grigia.
+## Dark green meadows, grey rock.
 func _terrain_material() -> Material:
 	var mat := super()
 	mat.set_shader_parameter("grass_tint", Vector3(0.5, 0.72, 0.42))
@@ -70,24 +70,24 @@ func _terrain_material() -> Material:
 	return mat
 
 
-## Alberi sulle colline, non sulla spiaggia.
+## Trees on the hills, not on the beach.
 func _plant_ok(x: float, z: float, h: float) -> bool:
 	if _road_dist_at(x, z) < 40.0 and in_paese(nearest(Vector3(x, 0, z))):
-		return false   # niente alberi fra le case
+		return false   # no trees between the houses
 	return h > SEA + 3.0 and z < _shore_z(x) - 8.0
 
 
-## Per Roadside: muretti, siepi, pecore e case sparse solo fuori dal paese.
+## For Roadside: walls, hedges, sheep and scattered houses only outside the village.
 func _zona_ok(_model: String, k: int) -> bool:
 	return not in_paese(k)
 
 
-## In paese niente guardrail: il confine della strada sono le case.
+## In the village no guardrails: the edge of the road is the houses.
 func _rail_skip(k: int, _side: float) -> bool:
 	return in_paese(k)
 
 
-## Il paese: marciapiedino di sassi, isolati di case a filo strada sui due lati e una viuzza fra un isolato e l'altro.
+## The village: a little stone pavement, blocks of houses flush with the road on both sides and a little street between one block and the next.
 func _build_paese() -> void:
 	_marciapiedi(func(k: int, _lato: float) -> bool: return in_paese(k), 3.0, 0.12, Color(0.95, 0.93, 0.9),
 		"gray_rocks_alb_ht.png", 2.0)
@@ -99,14 +99,14 @@ func _build_paese() -> void:
 	var case := 0
 	while f + ISOLATO < PAESE:
 		case += _paese(f, f + ISOLATO, CASE_PAESE, [-1.0, 1.0], 1, 3.2, Vector2(0.0, 0.5), 170.0)
-		# la viuzza: una striscia d'asfalto che attraversa il circuito nel varco, 45 m per parte
+		# the little street: a strip of asphalt that crosses the circuit in the gap, 45 m on each side
 		_viuzza(st, _k(start_i + int((f + ISOLATO + varco * 0.5) * n)))
 		f += ISOLATO + varco
 	_viuzze_fine(st)
-	print("[isleofman] case del paese: ", case)
+	print("[isleofman] village houses: ", case)
 
 
-## Luce del nord: sole piu' basso e freddo, un velo di foschia grigio-azzurra.
+## Northern light: a lower, colder sun, a veil of grey-blue haze.
 func setup_environment(parent: Node) -> void:
 	super(parent)
 	for c in parent.get_children():

@@ -12,16 +12,16 @@ const SIDEWALK := 5.0  # from the guardrail to the building fronts
 const LAMP_STEP := 13  # samples between street lamps (26 m), alternating sides
 const LIVE_LIGHTS := 8  # real lights moved to the lamps nearest the camera
 const BUILD_CHUNK := 80.0  # buildings are grouped in squares this big, so far ones are culled
-const VICINO := 150.0  # 4/12 sera (FPS): oltre questa distanza i palazzi veri diventano scatole con le finestre disegnate
+const VICINO := 150.0  # 4/12 evening (FPS): beyond this distance the real buildings become boxes with painted windows
 const NEON := [Color(1, 0.15, 0.6), Color(0.1, 0.85, 1), Color(0.7, 0.3, 1), Color(1, 0.55, 0.1), Color(0.3, 1, 0.45), Color(1, 0.95, 0.3)]
 ## Buildings along the streets: [pack, piece, scale, weight]. Piece indexes as shown by
 ## tools/pack_sheet.gd; the fronts of these models face +z.
-## Tropical Race (4/12/2026, Stefano: "Citta' notte, vai con tutti i nostri edifici"): i palazzi sono quelli della
-## nostra libreria modulare (assets/edifici_nostri). [modello, pezzo, scala, peso]
-## 4/12 pomeriggio (Stefano: "troppe case piccole... utilizzerei piu' gli edifici piu' grandi"): i negozi piccoli
-## diventano rari, palazzi, torri, banca e casino' molto piu' frequenti.
-## Nitro-Races 4/12/2026 (kit Chicago Night): al posto delle case tropicali (negozietti, palazzi pastello, ristoranti con
-## veranda) palazzine e magazzini in mattoni e diner; restano torri, banca, casino' e supermercato.
+## Tropical Race (4/12/2026, Stefano: "Night city, go with all our buildings"): the buildings are those of
+## our modular library (assets/edifici_nostri). [model, piece, scale, weight]
+## 4/12 afternoon (Stefano: "too many small houses... I would use the bigger buildings more"): the small shops
+## become rare, apartment blocks, towers, bank and casino much more frequent.
+## Nitro-Races 4/12/2026 (Chicago Night kit): instead of the tropical houses (little shops, pastel buildings, restaurants with
+## verandas) brick apartment blocks and warehouses and diners; towers, bank, casino and supermarket stay.
 const STREET_BUILDINGS := [
 	["nostro_palazzina_mattoni_001", 0, 1.0, 3], ["nostro_palazzina_mattoni_002", 0, 1.0, 3], ["nostro_palazzina_mattoni_003", 0, 1.0, 3],
 	["nostro_palazzina_mattoni_004", 0, 1.0, 3], ["nostro_palazzina_mattoni_005", 0, 1.0, 3], ["nostro_palazzina_mattoni_006", 0, 1.0, 3],
@@ -70,13 +70,13 @@ func build_steps() -> Array:
 		["Asphalt", _build_road],
 		["Side streets", _build_side_streets],
 		["Parks", _build_parks],
-		["Guardrail", _build_rails],  # 4/12 (Stefano): guardrail di nuovo, a pezzi da 4 m che si staccano negli urti forti
+		["Guardrail", _build_rails],  # 4/12 (Stefano): guardrail again, in 4 m pieces that break off in hard hits
 		["Buildings", _build_buildings],
 		["Skyscrapers", _build_skyline],
 		["Street lights and traffic lights", _build_lamps],
 		["Signs", _build_neon],
 		["Scenery", func(): Roadside.dress(self, "night")],
-		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
+		# ["Ramps", _build_ramps],  # 4/12 evening (Stefano): jumps removed, they were only for testing the physics
 		["Racing line", _build_racing_line],
 	]
 
@@ -92,7 +92,7 @@ func _natural(_x: float, _z: float) -> float:
 func _terrain_material() -> Material:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/terrain.gdshader")
-	# 4/12 (Stefano: "quella pavimentazione a scacchi e' veramente oscena"): cemento uniforme al posto degli scacchi
+	# 4/12 (Stefano: "that chequered paving is really obscene"): uniform concrete instead of the chequers
 	mat.set_shader_parameter("grass_albedo", _tex("brushed_concrete", "diff"))
 	mat.set_shader_parameter("rock_albedo", _tex("brushed_concrete", "diff"))
 	mat.set_shader_parameter("gravel_albedo", _tex("brushed_concrete", "diff"))
@@ -103,26 +103,26 @@ func _terrain_material() -> Material:
 
 # ---------- Side streets (only to look at) ----------
 
-## 4/12 (Stefano: "creare anche solo per effetto estetico i collegamenti stradali dei vari viali"): strade laterali
-## che partono dal circuito e si infilano fra i palazzi, con la riga di mezzeria e le strisce pedonali all'incrocio.
-## Solo da vedere: niente collisione (il circuito resta quello), e i palazzi non ci vengono costruiti sopra.
-const SIDE_STEP := 55          # campioni fra una strada laterale e l'altra (circa 110 m)
-const SIDE_HALF := 5.5         # meta' larghezza della strada laterale
+## 4/12 (Stefano: "create, even just for looks, the road links of the various avenues"): side streets
+## that leave the circuit and slip between the buildings, with the centre line and the zebra crossings at the junction.
+## Only to look at: no collision (the circuit stays as it is), and no buildings are built on them.
+const SIDE_STEP := 55          # samples between one side street and the next (about 110 m)
+const SIDE_HALF := 5.5         # half the width of the side street
 const SIDE_LEN := 150.0
 
-var _side_k: Array = []  # [campione, lato] di ogni strada laterale: li' il guardrail si apre
-var _vie: Array = []     # [a, b] in pianta (x, z): tutte le strade interne, tagli compresi
-var _incroci: Array = [] # [punto, direzione] dove una strada interna esce dal circuito (strisce pedonali)
+var _side_k: Array = []  # [sample, side] of each side street: there the guardrail opens
+var _vie: Array = []     # [a, b] in plan (x, z): all the inner roads, shortcuts included
+var _incroci: Array = [] # [point, direction] where an inner road leaves the circuit (zebra crossings)
 
-## 8/12 sera (Stefano, mappa segnata, segni arancioni: "strade interne che si chiudono nel nulla, le possiamo collegare
-## con il resto del circuito... dei piccoli tagli di percorso"): tre strade che attraversano gli isolati da un punto del
-## circuito a un altro. Metri del mondo (x, z); i due capi si agganciano da soli al bordo del circuito.
+## 8/12 evening (Stefano, marked map, orange marks: "inner roads that end in nothing, we can connect them
+## with the rest of the circuit... small shortcuts of the route"): three roads that cross the blocks from one point of the
+## circuit to another. World metres (x, z); the two ends snap onto the edge of the circuit by themselves.
 const TAGLI := [
 	[Vector2(-246, -287), Vector2(-246, -150), Vector2(-390, -25)],
 	[Vector2(180, -42), Vector2(-75, 90)],
 	[Vector2(388, -2), Vector2(308, 127), Vector2(274, 213), Vector2(277, 299)],
 ]
-## Segni verdi: parchi veri (prato, recinto, vialetti, alberi) al posto degli alberi isolati sul cemento. [centro, meta' lati]
+## Green marks: real parks (lawn, fence, paths, trees) instead of the isolated trees on the concrete. [centre, half sides]
 const PARCHI := [
 	[Vector2(-385, 88), Vector2(50, 22)], [Vector2(63, 324), Vector2(70, 22)],
 	[Vector2(470, 300), Vector2(30, 35)], [Vector2(378, 128), Vector2(26, 24)],
@@ -136,7 +136,7 @@ func _rail_skip(k: int, side: float) -> bool:
 	return false
 
 
-## Il tratto a-b resta lontano dal circuito (non lo attraversa e non gli corre addosso)?
+## Does the stretch a-b stay away from the circuit (it does not cross it and does not run right next to it)?
 func _libera(a: Vector2, b: Vector2) -> bool:
 	var passi := maxi(1, int(a.distance_to(b) / 6.0))
 	for j in passi + 1:
@@ -148,7 +148,7 @@ func _libera(a: Vector2, b: Vector2) -> bool:
 
 func _build_side_streets() -> void:
 	var n := pts.size()
-	var ciechi: Array = []   # capi rimasti senza sbocco
+	var ciechi: Array = []   # ends left without an outlet
 	# 1. i tagli
 	for t in TAGLI:
 		var pl: Array = (t as Array).duplicate()
@@ -164,7 +164,7 @@ func _build_side_streets() -> void:
 			_incroci.append([pl[capo], r2 * lato])
 		for j in pl.size() - 1:
 			_vie.append([pl[j], pl[j + 1]])
-	# 2. le strade laterali: dritte dal circuito fin dove incontrano un'altra strada (o 150 m)
+	# 2. the side streets: straight from the circuit up to where they meet another road (or 150 m)
 	var i := 0
 	for k in range(SIDE_STEP / 2, n, SIDE_STEP):
 		var side := 1.0 if i % 2 == 0 else -1.0
@@ -196,8 +196,8 @@ func _build_side_streets() -> void:
 		_incroci.append([start, dir])
 		_vie.append([start, fine])
 		if not chiusa: ciechi.append(fine)
-	# 3. niente strade che finiscono nel nulla: ogni capo cieco si collega al capo cieco piu' vicino, o alla strada
-	# piu' vicina, senza mai attraversare il circuito
+	# 3. no roads that end in nothing: each dead end connects to the nearest dead end, or to the nearest
+	# road, without ever crossing the circuit
 	var fatti := {}
 	for ai in ciechi.size():
 		if fatti.has(ai): continue
@@ -217,8 +217,8 @@ func _build_side_streets() -> void:
 		if arrivo != Vector2.INF:
 			_vie.append([a, arrivo])
 			fatti[ai] = true
-	print("[night] strade interne: %d tratti, %d aperture sul circuito" % [_vie.size(), _side_k.size()])
-	# 4. si disegnano: asfalto, mezzeria, tondi ai gomiti, strisce pedonali dove escono sul circuito
+	print("[night] inner roads: %d stretches, %d openings on the circuit" % [_vie.size(), _side_k.size()])
+	# 4. they are drawn: asphalt, centre line, round patches at the corners, zebra crossings where they leave the circuit
 	var asfalto: Material = load("res://arte/stile/asfalto_manga.tres")
 	var bianco := StandardMaterial3D.new(); bianco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	bianco.albedo_color = Color(0.85, 0.86, 0.9)
@@ -242,14 +242,14 @@ func _build_side_streets() -> void:
 			if j % 2 == 0 and j * passo >= 12.0 and (j + 1) * passo <= lungo - 12.0:
 				var su := Vector3(0, ground_height(a.x, a.z) + 0.085, 0)
 				_quad(righe, a + su - lat * 0.12, a + su + lat * 0.12, b + su - lat * 0.12, b + su + lat * 0.12)
-		for e: Vector2 in [a2, b2]:   # tondo d'asfalto: raccorda i gomiti e gli innesti
+		for e: Vector2 in [a2, b2]:   # round patch of asphalt: blends the corners and the joins
 			if _road_dist_at(e.x, e.y) < rail_offset + 2.0: continue
 			var y := ground_height(e.x, e.y) + 0.06
 			for o in 12:
 				var q0 := e + Vector2.from_angle(TAU * o / 12.0) * SIDE_HALF; var q1 := e + Vector2.from_angle(TAU * (o + 1) / 12.0) * SIDE_HALF
 				for vv in [Vector3(e.x, y, e.y), Vector3(q1.x, y, q1.y), Vector3(q0.x, y, q0.y)]:
 					st.set_normal(Vector3.UP); st.set_uv(Vector2(vv.x, vv.z) / 8.0); st.add_vertex(vv)
-		# i palazzi stanno fuori dalla strada (+ marciapiede)
+		# the buildings stay off the road (+ pavement)
 		var w := SIDE_HALF + 3.0
 		var l2 := Vector2(lat.x, lat.z)
 		_placed.append(PackedVector2Array([a2 - d2 * 2.0 - l2 * w, b2 + d2 * w - l2 * w, b2 + d2 * w + l2 * w, a2 - d2 * 2.0 + l2 * w]))
@@ -273,9 +273,9 @@ func _cassa(st: SurfaceTool, centro: Vector3, misure: Vector3, gira := 0.0) -> v
 	st.append_from(bm, 0, Transform3D(Basis(Vector3.UP, gira), centro))
 
 
-## 8/12 sera (Stefano: "alberi singoli in mezzo al cemento... zone di parco realistiche, gli mettiamo l'erba per terra,
-## gli mettiamo un recinto"): un rettangolo di prato con cordolo, cancellata di ferro con quattro cancelli aperti,
-## due vialetti in croce, fontana in mezzo, alberi, cespugli e lampioni.
+## 8/12 evening (Stefano: "single trees in the middle of the concrete... realistic park areas, we put grass on the ground,
+## we put a fence"): a rectangle of lawn with a kerb, iron railings with four open gates,
+## two crossing paths, a fountain in the middle, trees, bushes and street lamps.
 func _build_parks() -> void:
 	var prato := SurfaceTool.new(); prato.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var ghiaia := SurfaceTool.new(); ghiaia.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -285,7 +285,7 @@ func _build_parks() -> void:
 	var alberi := []; var cespugli := []; var lampioni := []; var fontane := []; var fiori := []
 	for pk in PARCHI:
 		var c: Vector2 = pk[0]; var m: Vector2 = pk[1]
-		# si stringe finche' sta tutto fuori dal circuito e dalle strade interne
+		# it shrinks until it is entirely off the circuit and the inner roads
 		for giro in 10:
 			var ok := true
 			for o: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(0, 1), Vector2(-1, 0), Vector2(1, 0)]:
@@ -301,13 +301,13 @@ func _build_parks() -> void:
 		prato.set_normal(Vector3.UP)
 		for o: Vector2 in [Vector2(-1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 			prato.set_normal(Vector3.UP); prato.add_vertex(Vector3(c.x + o.x * m.x, y, c.y + o.y * m.y))
-		# vialetti in croce e piazzola tonda
+		# crossing paths and a round little square
 		_cassa(ghiaia, Vector3(c.x, y + 0.01, c.y), Vector3(m.x * 2.0, 0.04, 3.0))
 		_cassa(ghiaia, Vector3(c.x, y + 0.012, c.y), Vector3(3.0, 0.04, m.y * 2.0))
 		var cm := CylinderMesh.new(); cm.top_radius = 6.0; cm.bottom_radius = 6.0; cm.height = 0.05; cm.radial_segments = 20
 		ghiaia.append_from(cm, 0, Transform3D(Basis.IDENTITY, Vector3(c.x, y + 0.02, c.y)))
 		fontane.append(Transform3D(Basis.IDENTITY, Vector3(c.x, y, c.y)))
-		# cordolo e cancellata, con un cancello aperto (5 m) in mezzo a ogni lato
+		# kerb and railings, with an open gate (5 m) in the middle of each side
 		for lato in 4:
 			var lungo_x := lato < 2
 			var segno := -1.0 if lato % 2 == 0 else 1.0
@@ -329,9 +329,9 @@ func _build_parks() -> void:
 					_cassa(ferro, Vector3(c.x + (t if lungo_x else fisso), 0.4 + (0.6 if h % 6 == 0 else 0.5), c.y + (fisso if lungo_x else t)), Vector3(grosso, 1.2 if h % 6 == 0 else 1.0, grosso))
 				var sh := BoxShape3D.new(); sh.size = Vector3(mis.x, 1.5, mis.z)
 				var col := CollisionShape3D.new(); col.shape = sh; col.position = cen + Vector3(0, 0.75, 0); body.add_child(col)
-			# lampione accanto a ogni cancello
+			# a street lamp next to each gate
 			lampioni.append(Transform3D(Basis.IDENTITY, Vector3(c.x + (3.4 if lungo_x else fisso * 0.94), y, c.y + (fisso * 0.94 if lungo_x else 3.4))))
-		# alberi a filari nei quattro quarti, cespugli e fiori lungo i vialetti
+		# trees in rows in the four quarters, bushes and flowers along the paths
 		for qx: float in [-1.0, 1.0]:
 			for qz: float in [-1.0, 1.0]:
 				var nx := maxi(1, int((m.x - 6.0) / 9.0)); var nz := maxi(1, int((m.y - 6.0) / 9.0))
@@ -423,10 +423,10 @@ func _pick(list: Array) -> Array:
 	return list[0]
 
 
-## 8/12 sera (Stefano: "molti edifici non hanno le collisioni e la macchina si infila dentro, altri hanno qualcosa di
-## invisibile davanti"; i neon "fluttuanti nell'aria"): i palazzi della nostra libreria hanno l'origine su uno spigolo
-## della facciata, non al centro. La collisione, l'ingombro e i neon erano calcolati come se fosse al centro, quindi
-## stavano spostati di mezzo palazzo. Questa funzione mette il modello col centro della sua scatola in `centro`.
+## 8/12 evening (Stefano: "many buildings have no collisions and the car slips inside, others have something
+## invisible in front"; the neon signs "floating in the air"): the buildings of our library have their origin on a corner
+## of the facade, not at the centre. The collision, the footprint and the neon signs were computed as if it were at the centre, so
+## they were shifted by half a building. This function places the model with the centre of its box at `centro`.
 func _xf_palazzo(basis: Basis, s: float, centro: Vector3, box: AABB) -> Transform3D:
 	var b := basis.scaled(Vector3.ONE * s)
 	var c := box.get_center()
@@ -476,9 +476,9 @@ func _build_buildings() -> void:
 			else:
 				fails += 1
 				k += 2 if fails < 6 else 6
-	# 8/12 sera (Stefano: "completare tutte le stradine interne... se un giocatore vuole andare a esplorare dobbiamo
-	# dargli un'ambientazione piu' realistica e completa"): anche le strade interne hanno i palazzi in fila sui due
-	# lati, con la facciata sulla strada.
+	# 8/12 evening (Stefano: "complete all the little inner streets... if a player wants to go exploring we must
+	# give them a more realistic and complete setting"): the inner roads too have buildings in a row on both
+	# sides, with the facade on the road.
 	var lato_via := SIDE_HALF + 3.0
 	for v in _vie:
 		var a2: Vector2 = v[0]; var b2: Vector2 = v[1]
@@ -509,7 +509,7 @@ func _build_buildings() -> void:
 	# Second row and gaps: taller buildings further back, facing the nearest road.
 	var size := (_gw - 1) * cella
 	var impostori: Array[Transform3D] = []
-	for i in 1500:   # 4/12: piu' palazzi dietro la prima fila (prima restavano grandi piazzali vuoti)
+	for i in 1500:   # 4/12: more buildings behind the first row (before, big empty squares remained)
 		var e := _pick(TOWERS if _rng.randf() < 0.75 else STREET_BUILDINGS)
 		var box: AABB = Scenery.pieces(e[0])[e[1]]["box"]
 		var s: float = e[2]
@@ -520,7 +520,7 @@ func _build_buildings() -> void:
 			continue
 		var k := nearest(Vector3(x, 0, z))
 		var dvera := Vector2(pts[k].x - x, pts[k].z - z).length()
-		if dvera > 190.0:   # la griglia delle distanze non arriva fin qui: distanza vera
+		if dvera > 190.0:   # the distance grid does not reach this far: real distance
 			continue
 		var to_road := Vector3(pts[k].x - x, 0, pts[k].z - z).normalized()
 		var basis := Basis.looking_at(-to_road, Vector3.UP)
@@ -529,7 +529,7 @@ func _build_buildings() -> void:
 		if _free(fp, front_off):
 			_placed.append(fp)
 			if dvera > 70.0:
-				# lontano dalla strada: palazzo "finto" (scatola con le finestre disegnate), stessa sagoma e collisione
+				# far from the road: a "fake" building (a box with painted windows), same outline and collision
 				var sz: Vector3 = box.size * s
 				impostori.append(Transform3D(basis.scaled(sz), centre + Vector3(0, sz.y / 2.0, 0)))
 				var sh := BoxShape3D.new(); sh.size = Vector3(sz.x, minf(sz.y, 30.0), sz.z)
@@ -537,10 +537,10 @@ func _build_buildings() -> void:
 				cs.transform = Transform3D(basis, centre + Vector3(0, sh.size.y / 2.0, 0)); body.add_child(cs)
 			else:
 				_add_building(e, _xf_palazzo(basis, s, centre, box), body, box.size * s, true, centre)
-	# le file dietro si vedono solo da vicino (4/12: con tutta la citta' piena gli FPS scendevano a 6-14)
-	# 4/12 sera (FPS, misurato con tools/conta_scena.tscn: le torri hotel da sole facevano 3,6 milioni di triangoli):
-	# ogni gruppo di palazzi vero si vede fino a VICINO metri; oltre, al suo posto, la stessa scatola con le finestre
-	# disegnate dei palazzi lontani.
+	# the back rows are seen only up close (4/12: with the whole city full the FPS dropped to 6-14)
+	# 4/12 evening (FPS, measured with tools/conta_scena.tscn: the hotel towers alone made 3.6 million triangles):
+	# each group of real buildings is seen up to VICINO metres; beyond that, in its place, the same box with the
+	# painted windows of the distant buildings.
 	var bm := BoxMesh.new()
 	var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/palazzo_lontano.gdshader")
 	bm.material = sm
@@ -567,7 +567,7 @@ func _scatter_night(pack: String, piece: int, xfs: Array, vis_end: float) -> voi
 	for part in p["parts"]:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		# le torri della nostra libreria hanno gia' le loro finestre: con le finestre accese "finte" venivano a scacchi
+		# the towers of our library already have their own windows: with the "fake" lit windows they came out chequered
 		mm.mesh = _night_mesh(part[0]) if (not pack.begins_with("nostro_") or "palazzo_residenziale" in pack or "mattoni" in pack) else part[0]
 		mm.instance_count = xfs.size()
 		for i in xfs.size():
@@ -618,7 +618,7 @@ func _build_lamps() -> void:
 		var r := _right(k) * side
 		var base := pts[k] + r * (rail_offset + 0.8)
 		if _road_dist_at(base.x, base.z) < rail_offset + 0.3:
-			continue   # Tropical Race (4/12): nell'interno delle curve il lampione finirebbe sull'asfalto
+			continue   # Tropical Race (4/12): on the inside of the corners the street lamp would end up on the asphalt
 		var lamp_col := Color(1.0, 0.8, 0.52) if i % 3 != 0 else Color(0.85, 0.92, 1.0)
 		# The model's arm points along -x: turn it over the road.
 		lamp_xf.append(Transform3D(Basis.looking_at(r.cross(Vector3.UP), Vector3.UP).scaled(Vector3.ONE * LAMP[2]), base))
@@ -722,9 +722,9 @@ func _neon_multimesh(mesh: Mesh, xfs: Array[Transform3D], cols: Array[Color], en
 ## Neon on the shop fronts: vertical blades sticking out of the walls and long strips over the
 ## shop windows, in pop colours.
 func _build_neon() -> void:
-	# 8/12 sera: i neon sono raggruppati a quadrati come i palazzi, e quelli dei palazzi delle strade interne spariscono
-	# alla stessa distanza dei loro palazzi (prima restavano accesi nel vuoto, da lontano)
-	var gruppi := {}   # [quadrato, lontano] -> [trasformazioni, colori]
+	# 8/12 evening: the neon signs are grouped in squares like the buildings, and those of the buildings on the inner roads disappear
+	# at the same distance as their buildings (before, they stayed lit in the void, from afar)
+	var gruppi := {}   # [square, far] -> [transforms, colours]
 	for f in _fronts:
 		var at: Vector3 = f[0]
 		var out: Vector3 = f[1]
@@ -741,8 +741,8 @@ func _build_neon() -> void:
 		# v0.21: about a third of the old neon (Stefano: too many lights, distracting).
 		if h > 5.0 and _rng.randf() < 0.25:
 			# Strip above the ground floor.
-			# 8/12 sera: le misure lungo gli assi del neon, non del mondo (con .scaled() sulle vie nord-sud la striscia
-			# usciva di traverso dal muro, lunga quanto il palazzo: i neon "appesi nel nulla" di Stefano)
+			# 8/12 evening: the sizes along the neon's axes, not the world's (with .scaled() on the north-south streets the strip
+			# came out of the wall sideways, as long as the building: Stefano's neon signs "hanging in nothing")
 			xfs.append(Transform3D(Basis(across * (w * 0.8), Vector3.UP * 0.22, out * 0.15), at + out * 0.1 + Vector3(0, 4.2, 0)))
 			cols.append(col)
 		if h > 12.0 and _rng.randf() < 0.18:
@@ -815,7 +815,7 @@ func setup_environment(parent: Node) -> void:
 	moon.shadow_enabled = true
 	moon.shadow_opacity = 0.6
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	moon.directional_shadow_max_distance = 70.0   # 4/12 (FPS): era 120
+	moon.directional_shadow_max_distance = 70.0   # 4/12 (FPS): it was 120
 	parent.add_child(moon)
 
 

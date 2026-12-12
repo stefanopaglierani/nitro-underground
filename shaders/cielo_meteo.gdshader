@@ -1,7 +1,7 @@
 shader_type sky;
-// Nitro-Races (5/12/2026): il cielo del METEO (scripts/meteo.gd), copiato dal cielo a fumetti (comic_sky) con in piu'
-// la forza del sole (0 = coperto, niente disco) e nuvole che possono coprire quasi tutto.
-// Sereno: azzurro deciso e poche nuvole bianche. Pioggia: grigio scuro con nuvole quasi nere. Neve: grigio con
+// Nitro-Races (5/12/2026): the WEATHER sky (scripts/meteo.gd), copied from the comic sky (comic_sky) with in addition
+// the strength of the sun (0 = overcast, no disc) and clouds that can cover almost everything.
+// Clear: bold blue and a few white clouds. Rain: dark grey with almost black clouds. Snow: grey with
 // nuvole grigie. I colori li sceglie Meteo.CIELI.
 
 uniform vec3 zenith : source_color = vec3(0.12, 0.38, 0.92);

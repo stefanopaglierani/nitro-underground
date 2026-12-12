@@ -12,11 +12,11 @@ const BIN := 10.0  # shore line: one point every BIN metres along x
 var _shore := PackedFloat32Array()  # z of the shore for each x bin (sea towards +z)
 var _shore_x0 := 0.0
 var _cape := Vector2.ZERO  # headland with the lighthouse
-var palme := true  # 6/12: l'Isola di Man non ha palme
+var palme := true  # 6/12: the Isle of Man has no palm trees
 
-## 8/12 (Stefano, mappa segnata di Puerto Rico). Tutto in metri del mondo (x, z), letto dai suoi segni:
-## ROSSO = i confini dei 4 paesini dove raccogliere le case; VERDE = due colline esagerate da lisciare;
-## ARGILLA = l'isolotto del faro (forma meno tonda) e due isolotti nuovi.
+## 8/12 (Stefano, marked map of Puerto Rico). Everything in world metres (x, z), read from his marks:
+## RED = the boundaries of the 4 villages where the houses are gathered; GREEN = two exaggerated hills to smooth;
+## CLAY = the lighthouse islet (a less round shape) and two new islets.
 const TIPI_CASE := ["casa_pescatori", "bungalow", "casa", "negozio", "ristorante_hotel"]
 const PAESI_COSTA := [
 	[Vector2(-136, -182), Vector2(-15, -151), Vector2(97, -126), Vector2(103, -70), Vector2(78, -46), Vector2(-40, -42), Vector2(-77, -58), Vector2(-121, -133)],
@@ -25,13 +25,13 @@ const PAESI_COSTA := [
 	[Vector2(-450, -52), Vector2(-431, -75), Vector2(-407, -52), Vector2(-388, 10), Vector2(-366, 85), Vector2(-372, 113), Vector2(-397, 104), Vector2(-425, 35)],
 ]
 const COLLINE_COSTA := [[Vector2(-357, -83), Vector2(70, 70)], [Vector2(116, -67), Vector2(93, 47)]]   # centro, semiassi
-## Isolotti a lobi [spostamento dal centro, raggio, altezza]: il primo e' quello del faro (centro = _cape).
+## Lobed islets [offset from the centre, radius, height]: the first is the lighthouse one (centre = _cape).
 const LOBI_FARO := [[Vector2(0, 0), 42.0, 9.0], [Vector2(40, -10), 30.0, 6.0], [Vector2(-34, 16), 25.0, 5.0], [Vector2(14, 36), 21.0, 4.0], [Vector2(-58, 34), 15.0, 3.0]]
 const ISOLOTTI_COSTA := [
 	[Vector2(-484, 195), 34.0, 7.5], [Vector2(-470, 236), 40.0, 9.0], [Vector2(-500, 264), 27.0, 5.0], [Vector2(-452, 270), 17.0, 3.5],
 	[Vector2(188, 322), 27.0, 5.0], [Vector2(243, 316), 31.0, 8.0], [Vector2(296, 311), 27.0, 6.0], [Vector2(270, 330), 19.0, 4.0], [Vector2(330, 318), 14.0, 3.0],
 ]
-var paesini := []    # [confine, scatola allargata, quota, piano delle vie]
+var paesini := []    # [boundary, enlarged box, height, plane of the streets]
 var colline := []
 var lobi := []       # [centro, raggio, altezza]
 
@@ -52,14 +52,14 @@ func build_steps() -> Array:
 		["Coast and hills", _build_terrain],
 		["Sea", _build_sea],
 		["Asphalt", _build_road],
-		["Guardrail", _build_rails],  # 4/12 (Stefano): guardrail di nuovo, a pezzi da 4 m che si staccano negli urti forti
+		["Guardrail", _build_rails],  # 4/12 (Stefano): guardrail again, in 4 m pieces that break off in hard hits
 		["Palms and pines", _build_trees],
 		["Houses and lighthouse", _build_village],
 		["Grass", _build_grass],
 		["Rocks and signs", _build_rocks],
 		["Cones and signs", func(): Scenery.dress_road(self, false)],
 		["Scenery", func(): Roadside.dress(self, "coast")],
-		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
+		# ["Ramps", _build_ramps],  # 4/12 evening (Stefano): jumps removed, they were only for testing the physics
 		["Racing line", _build_racing_line],
 	]
 
@@ -126,7 +126,7 @@ func _make_road_line() -> void:
 		_prepara_costa()
 
 
-## Solo Puerto Rico: i paesini, le colline da lisciare e gli isolotti della mappa segnata da Stefano.
+## Puerto Rico only: the villages, the hills to smooth and the islets of the map marked by Stefano.
 func _prepara_costa() -> void:
 	colline = COLLINE_COSTA
 	for l in LOBI_FARO:
@@ -135,7 +135,7 @@ func _prepara_costa() -> void:
 	for c in PAESI_COSTA:
 		var pol := PackedVector2Array(c)
 		var piano := Paesino.piano(self, pol)
-		# la quota del paese: quella del circuito dove arrivano gli accessi (o del punto piu' vicino)
+		# the village's height: that of the circuit where the access roads arrive (or of the nearest point)
 		var quota := 0.0
 		if (piano.accessi as Array).is_empty():
 			var bd := INF
@@ -147,10 +147,10 @@ func _prepara_costa() -> void:
 				quota += pts[int(a[0])].y / (piano.accessi as Array).size()
 		quota = maxf(quota - 0.1, SEA + 4.0)
 		paesini.append([pol, Paesino.scatola(pol).grow(48.0), quota, piano])
-		print("[coast] paesino: quota %.1f, vie %d, accessi %d" % [quota, (piano.strade as Array).size(), (piano.accessi as Array).size()])
+		print("[coast] village: height %.1f, streets %d, entrances %d" % [quota, (piano.strade as Array).size(), (piano.accessi as Array).size()])
 
 
-## Dentro un paesino (o su una sua via, accessi compresi)?
+## Inside a village (or on one of its streets, access roads included)?
 func _nel_paese(x: float, z: float, largo := 6.0) -> bool:
 	var p := Vector2(x, z)
 	for pa in paesini:
@@ -167,7 +167,7 @@ func _rail_skip(k: int, side: float) -> bool:
 	return super(k, side)
 
 
-## Le case del kit non stanno piu' sparse lungo il giro: a Puerto Rico vivono nei paesini.
+## The kit's houses are no longer scattered along the lap: in Puerto Rico they live in the villages.
 func _zona_ok(model: String, _k: int) -> bool:
 	return paesini.is_empty() or not ("casa" in model or "bungalow" in model or "house" in model)
 
@@ -186,10 +186,10 @@ func _natural(x: float, z: float) -> float:
 	var s := z - _shore_z(x)  # metres past the waterline (negative: inland)
 	var p := Vector2(x, z)
 	var rumore := _noise.get_noise_2d(x, z) * 34.0
-	for c in colline:   # 8/12: le colline segnate in verde tengono un terzo del loro rilievo
+	for c in colline:   # 8/12: the hills marked in green keep a third of their relief
 		rumore *= lerpf(0.3, 1.0, smoothstep(0.9, 1.8, ((p - (c[0] as Vector2)) / (c[1] as Vector2)).length()))
 	var inland := maxf(14.0 + rumore, 5.0) + maxf(0.0, -s - 260.0) * 0.35
-	for pa in paesini:  # 8/12: i paesini stanno su un ripiano quasi piatto alla quota del circuito
+	for pa in paesini:  # 8/12: the villages sit on an almost flat shelf at the circuit's height
 		if (pa[1] as Rect2).has_point(p):
 			inland = lerpf(inland, float(pa[2]) + _noise.get_noise_2d(x * 3.0, z * 3.0) * 1.2, Paesino.peso(pa[0], p, 42.0))
 	var h := lerpf(inland, SEA - 3.0 - s * 0.06, smoothstep(-45.0, 25.0, s))
@@ -197,8 +197,8 @@ func _natural(x: float, z: float) -> float:
 		# The headland: a rocky hump rising out of the water.
 		var dc := p.distance_to(_cape)
 		return maxf(h, SEA + 9.0 - dc * dc * 0.0045 + _noise.get_noise_2d(x * 4.0, z * 4.0) * 2.0)
-	# 8/12 (Stefano: "l'isolotto e' solo tondo, diamogli forme piu' astratte"): piu' gobbe fuse insieme, col bordo
-	# deformato dal rumore (insenature e punte), al posto dell'unica gobba tonda.
+	# 8/12 (Stefano: "the islet is just round, let's give it more abstract shapes"): more humps merged together, with the edge
+	# deformed by noise (inlets and points), instead of the single round hump.
 	var storto := 1.0 + 0.38 * _noise.get_noise_2d(x * 5.0 + 500.0, z * 5.0)
 	for l in lobi:
 		var q := p.distance_to(l[0]) * storto / float(l[1])
@@ -389,11 +389,11 @@ func _palm_xf(at: Vector3) -> Transform3D:
 
 func _build_village() -> void:
 	if not paesini.is_empty():
-		# 8/12: niente piu' case sparse, le case stanno nei paesini (vie, accessi, giardini: vedi Paesino)
+		# 8/12: no more scattered houses, the houses are in the villages (streets, access roads, gardens: see Paesino)
 		var case := 0
 		for pa in paesini:
 			case += Paesino.costruisci(self, pa[3], pa[0], TIPI_CASE, _rng)
-		print("[coast] case nei paesini: ", case)
+		print("[coast] houses in the villages: ", case)
 		_build_lighthouse()
 		_build_isolotti()
 		return
@@ -418,13 +418,13 @@ func _build_village() -> void:
 		var h := ground_height(p.x, p.z)
 		if h < SEA + 3.0 or _road_dist_at(p.x, p.z) < rail_offset + 9.0:
 			continue
-		# Tropical Race (4/12): le case sono le NOSTRE (libreria modulare), non piu' scatole colorate
+		# Tropical Race (4/12): the houses are OUR OWN (modular library), no longer coloured boxes
 		var mod := EdificiNostri.scegli(_rng, ["casa_pescatori", "bungalow", "casa", "negozio", "ristorante_hotel"])
 		if mod.is_empty(): break
 		var w: float = mod.misure.x
 		var dpt: float = mod.misure.z
 		var hgt: float = mod.misure.y
-		# Tropical Race (4/12): tutta la casa (non solo il centro) deve stare lontana dalla strada
+		# Tropical Race (4/12): the whole house (not just its centre) must stay away from the road
 		if _road_dist_at(p.x, p.z) < rail_offset + 4.0 + Vector2(w, dpt).length() / 2.0:
 			(mod.nodo as Node).free()
 			continue
@@ -443,7 +443,7 @@ func _build_village() -> void:
 		add_child(house)
 		house.transform = Transform3D(basis, Vector3(p.x, lo, p.z))
 		var base := hi - lo
-		if base > 0.15: CarModel.box(house, Vector3(w, base + 0.3, dpt), Vector3(0, (base + 0.3) / 2.0, 0), walls[0])   # zoccolo sul pendio
+		if base > 0.15: CarModel.box(house, Vector3(w, base + 0.3, dpt), Vector3(0, (base + 0.3) / 2.0, 0), walls[0])   # plinth on the slope
 		var casa: Node3D = mod.nodo; casa.position = Vector3(0, base, 0); house.add_child(casa)
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(w, hgt + base, dpt)
@@ -452,7 +452,7 @@ func _build_village() -> void:
 		col.transform = Transform3D(basis, Vector3(p.x, lo + (hgt + base) / 2.0, p.z))
 		body.add_child(col)
 		for g in house.find_children("*", "GeometryInstance3D", true, false):
-			(g as GeometryInstance3D).visibility_range_end = 320.0   # 4/12 (FPS): era 700
+			(g as GeometryInstance3D).visibility_range_end = 320.0   # 4/12 (FPS): it was 700
 		placed += 1
 	_build_lighthouse()
 
@@ -510,7 +510,7 @@ func _build_lighthouse() -> void:
 	lh.add_child(cmi)
 
 
-## Palme e scogli sugli isolotti (quello del faro e i due nuovi).
+## Palms and rocks on the islets (the lighthouse one and the two new ones).
 func _build_isolotti() -> void:
 	var palme_qui := []
 	var scogli := []

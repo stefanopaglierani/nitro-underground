@@ -1,27 +1,27 @@
-# RIVIERA - mappa del circuito "Costa"
-# 4/12/2026: stesse curve di prima ma tutte larghe (niente tornanti stretti), pendenze dolci
-PARTENZA
-DRITTO 220            # strada in collina, il mare e' a sud
-DESTRA 30 260
-SINISTRA 30 260
-DRITTO 100
-DESTRA 90 90          # era un gomito
-DISCESA 3             # si scende verso il mare
-DRITTO 110
-SINISTRA 180 55       # era un tornante
-DRITTO 90
-DESTRA 180 55         # era un tornante
-DRITTO 150
-PIANO
-DESTRA 90 100
-DRITTO 260            # lungomare
-ESSE SINISTRA 20 160  # era la chicane in mezzo al paese
-DRITTO 200
-DESTRA 60 130
-SALITA 3              # risalita verso la collina
-DRITTO 120
-DESTRA 30 150
-DRITTO 100
-DESTRA 90 90          # era un gomito
-PIANO
-DRITTO 40
+# RIVIERA - map of the "Coast" circuit
+# 4/12/2026: same corners as before but all wide (no tight hairpins), gentle grades
+START
+STRAIGHT 220            # hill road, the sea is to the south
+RIGHT 30 260
+LEFT 30 260
+STRAIGHT 100
+RIGHT 90 90          # was an elbow corner
+DESCENT 3             # down towards the sea
+STRAIGHT 110
+LEFT 180 55       # was a hairpin
+STRAIGHT 90
+RIGHT 180 55         # was a hairpin
+STRAIGHT 150
+FLAT
+RIGHT 90 100
+STRAIGHT 260            # seafront
+S-BEND LEFT 20 160  # was the chicane in the middle of the village
+STRAIGHT 200
+RIGHT 60 130
+CLIMB 3              # climbing back towards the hill
+STRAIGHT 120
+RIGHT 30 150
+STRAIGHT 100
+RIGHT 90 90          # was an elbow corner
+FLAT
+STRAIGHT 40

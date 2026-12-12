@@ -47,40 +47,40 @@ func _ready() -> void:
 	carte.append(m._tasto_ruota)
 	# same size and baseline
 	var r0: Rect2 = carte[0].get_global_rect()
-	_ok("5 pulsanti di misura e linea di base uguali (%s)" % r0.size, carte.all(func(c): return c.get_global_rect().size.is_equal_approx(r0.size) and is_equal_approx(c.get_global_rect().position.y, r0.position.y)))
+	_ok("5 buttons of equal size and baseline (%s)" % r0.size, carte.all(func(c): return c.get_global_rect().size.is_equal_approx(r0.size) and is_equal_approx(c.get_global_rect().position.y, r0.position.y)))
 	var schermo := Rect2(Vector2.ZERO, m.get_viewport_rect().size)
-	_ok("tutti dentro lo schermo (%s)" % schermo.size, carte.all(func(c): return schermo.encloses(c.get_global_rect())))
+	_ok("all inside the screen (%s)" % schermo.size, carte.all(func(c): return schermo.encloses(c.get_global_rect())))
 	var back: Control = null
 	for b in m._barra_ore.get_children():
 		if b is Button and (b as Button).text == "BACK": back = b
-	_ok("BACK non tocca i pulsanti", carte.all(func(c): return not c.get_global_rect().intersects(back.get_global_rect())))
+	_ok("BACK does not touch the buttons", carte.all(func(c): return not c.get_global_rect().intersects(back.get_global_rect())))
 	var titolo: TextureRect = null
 	for b in m._barra_ore.get_children():
 		if b is TextureRect: titolo = b
-	_ok("intestazione disegnata, non cliccabile", titolo != null and titolo.mouse_filter == Control.MOUSE_FILTER_IGNORE)
+	_ok("drawn header, not clickable", titolo != null and titolo.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 	var testi := []
 	for l in m._barra_ore.find_children("*", "Label", true, false): testi.append((l as Label).text)
-	_ok("niente scritte doppie (DAY, NIGHT, TIME OF DAY...) rimaste: %s" % [testi], not testi.any(func(t): return t in ["DAY", "DAWN", "SUNSET", "NIGHT", "TIME OF DAY"]))
+	_ok("no duplicate labels (DAY, NIGHT, TIME OF DAY...) left: %s" % [testi], not testi.any(func(t): return t in ["DAY", "DAWN", "SUNSET", "NIGHT", "TIME OF DAY"]))
 	_ok("all'apertura acceso RANDOM", m._cursore_ore == 4 and m._tasto_ruota.scelto)
 	await _foto(m, "tod_random" + suffisso)
 	# keyboard
 	await _tasto("ui_right")
-	_ok("freccia destra: DAY acceso col bordo dorato", m._cursore_ore == 0 and carte[0].scelto and not m._tasto_ruota.scelto)
+	_ok("right arrow: DAY lit with the golden border", m._cursore_ore == 0 and carte[0].scelto and not m._tasto_ruota.scelto)
 	await _tasto("ui_left")
-	_ok("freccia sinistra: torna su RANDOM", m._cursore_ore == 4 and m._tasto_ruota.scelto)
+	_ok("left arrow: back on RANDOM", m._cursore_ore == 4 and m._tasto_ruota.scelto)
 	# mouse hover
 	for i in 4:
 		carte[i].mouse_entered.emit()
-		_ok("mouse sopra %s: acceso solo lui" % Ora.NOMI[Ora.ORE[i]], m._cursore_ore == i and carte.filter(func(c): return c.scelto).size() == 1 and carte[i].scelto)
+		_ok("mouse over %s: only it is lit" % Ora.NOMI[Ora.ORE[i]], m._cursore_ore == i and carte.filter(func(c): return c.scelto).size() == 1 and carte[i].scelto)
 	await _foto(m, "tod_night" + suffisso)
 	# BACK button
 	back.pressed.emit()
 	await get_tree().process_frame
-	_ok("BACK: torna al mappamondo", not m._barra_ore.visible and m._barra_circuiti.visible)
+	_ok("BACK: back to the world map", not m._barra_ore.visible and m._barra_circuiti.visible)
 	m._vai_al_circuito("coast")
 	await get_tree().process_frame
 	await _tasto("ui_cancel")
-	_ok("Esc: torna al mappamondo", not m._barra_ore.visible and m._barra_circuiti.visible)
-	_ok("soldi e badge pilota ancora al loro posto", m.find_children("*", "TextureRect", true, false).size() > 0)
-	print("[prova-ore] controlli falliti: %d" % errori)
+	_ok("Esc: back to the world map", not m._barra_ore.visible and m._barra_circuiti.visible)
+	_ok("money and driver badge still in their place", m.find_children("*", "TextureRect", true, false).size() > 0)
+	print("[prova-ore] failed checks: %d" % errori)
 	get_tree().quit()

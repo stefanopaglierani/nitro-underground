@@ -1,7 +1,7 @@
 extends Node
-## CONTROLLO TERRENO/STRADA (6/12/2026): costruisce tracciato e terreno di un circuito e misura, per ogni punto della
-## strada, quanto il terreno sta sopra (dossi) o sotto (vuoti/ponti) la carreggiata e i marciapiedi.
-## Uso: Godot.exe --headless --path <progetto> res://tools/controlla_terreno.tscn -- --level=riviera [--largo=7.5]
+## TERRAIN/ROAD CHECK (6/12/2026): builds the track and terrain of a circuit and measures, for every point of the
+## road, how far the terrain is above (bumps) or below (gaps/bridges) the carriageway and the pavements.
+## Use: Godot.exe --headless --path <project> res://tools/controlla_terreno.tscn -- --level=riviera [--largo=7.5]
 func _ready() -> void:
 	var livello := "riviera"; var largo := -1.0
 	for a in OS.get_cmdline_user_args():
@@ -28,6 +28,6 @@ func _ready() -> void:
 			if not dentro: tratti.append([k, k, mn]); dentro = true
 			tratti[-1][1] = k; tratti[-1][2] = minf(tratti[-1][2], mn)
 		else: dentro = false
-	print("[TERRENO] %s: punti %d, cella %.1f, terreno sopra la strada in %d punti (peggio %+.2f m), vuoto sotto in %d punti" % [livello, t.pts.size(), t.cella, sopra, peggio, sotto])
-	for tr in tratti: print("  vuoto da k=%d a k=%d (%.2f..%.2f del giro), fino a %.1f m" % [tr[0], tr[1], float(tr[0]) / t.pts.size(), float(tr[1]) / t.pts.size(), tr[2]])
+	print("[TERRENO] %s: points %d, cell %.1f, terrain above the road at %d points (worst %+.2f m), gap below at %d points" % [livello, t.pts.size(), t.cella, sopra, peggio, sotto])
+	for tr in tratti: print("  gap from k=%d to k=%d (%.2f..%.2f of the lap), up to %.1f m" % [tr[0], tr[1], float(tr[0]) / t.pts.size(), float(tr[1]) / t.pts.size(), tr[2]])
 	get_tree().quit()

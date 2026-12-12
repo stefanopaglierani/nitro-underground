@@ -1,7 +1,7 @@
 ﻿shader_type spatial;
 render_mode cull_back;
-// Tropical Race (4/12/2026): palazzo "finto" della Citta' notte per le file lontane dalla strada. Una scatola con le
-// finestre disegnate dallo shader (piano per piano, accese a caso, calde o fredde): 12 triangoli invece di 10-40 mila.
+// Tropical Race (4/12/2026): "fake" building of Night City for the rows far from the road. A box with the
+// windows drawn by the shader (floor by floor, lit at random, warm or cold): 12 triangles instead of 10-40 thousand.
 uniform vec3 muro : source_color = vec3(0.16, 0.17, 0.27);
 uniform float accese = 0.45;
 varying vec3 wpos;

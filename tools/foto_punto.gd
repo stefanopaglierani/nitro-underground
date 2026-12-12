@@ -1,7 +1,7 @@
 extends Node
-## Foto di controllo di un punto di un circuito (4/12/2026): costruisce il circuito come in gara e fotografa il punto
-## --punto=x,y,z da --da=x,y,z. Mostra anche le forme di collisione (debug) per vedere cose solide e invisibili.
-## Uso (CON finestra): Godot.exe --path <progetto> --resolution 1280x720 res://tools/foto_punto.tscn -- --level=coast --punto=286,26,20 --da=300,40,0 --out=C:/.../foto.png
+## Check photo of a point of a circuit (4/12/2026): builds the circuit as in the race and photographs the point
+## --punto=x,y,z from --da=x,y,z. It also shows the collision shapes (debug) to see solid and invisible things.
+## Use (WITH a window): Godot.exe --path <project> --resolution 1280x720 res://tools/foto_punto.tscn -- --level=coast --punto=286,26,20 --da=300,40,0 --out=C:/.../photo.png
 func _v(t: String) -> Vector3:
 	var p := t.split(","); return Vector3(float(p[0]), float(p[1]), float(p[2]))
 

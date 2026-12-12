@@ -1,22 +1,22 @@
 class_name Luce
-## TARATURA DELLE LUCI (5/12/2026, Stefano: "bisogna verificare i lumen utilizzati per creare la luce in gioco, sembrano
-## sempre molto alti, la luminosita' e' davvero troppa").
-## Misura (foto in gara di tutti i circuiti, autotest --shots): i circuiti di giorno avevano il sole a 1,1-1,45 e la
-## luce del cielo (ambiente) a 0,8-1,0, cioe' l'ombra riceveva il 65-75% della luce del sole. Nella realta' a mezzogiorno
-## il sole da' circa 100.000 lux e il cielo 15-25.000: in ombra arriva un quinto-un quarto della luce. In piu' la luce
-## "a fasce" dello stile B2 (arte/shader/toon_luce) illumina ogni faccia rivolta al sole come se lo guardasse di fronte,
-## quindi muri e strade prendevano tutto il sole pieno + quasi altrettanto cielo: colori slavati e tanti bianchi bruciati.
-## Qui, dopo setup_environment() del circuito, si riportano sole, cielo ed esposizione a valori realistici (prove con
-## tools/foto_luce: luminosita' media della scena da 0,55-0,70 a 0,45-0,52, pixel bruciati da 5-20% a 2-6%), tenendo le
-## differenze fra i circuiti (il deserto resta piu' forte della Finlandia). Un solo punto: per tornare indietro basta
-## mettere ATTIVA = false.
-## Prova di altri valori senza toccare il codice: -- --luce=sole,cielo,esposizione (fattori, es. --luce=0.8,0.4,1.0).
+## LIGHT CALIBRATION (5/12/2026, Stefano: "we need to check the lumens used to create the light in the game, they always seem
+## very high, the brightness is really too much").
+## Measurement (in-race photos of all the circuits, autotest --shots): the daytime circuits had the sun at 1.1-1.45 and the
+## sky light (ambient) at 0.8-1.0, i.e. the shade got 65-75% of the sunlight. In reality at noon
+## the sun gives about 100,000 lux and the sky 15-25,000: in the shade a fifth to a quarter of the light arrives. Moreover the
+## "banded" light of style B2 (arte/shader/toon_luce) lights every face turned to the sun as if it faced it head-on,
+## so walls and roads got all the full sun + almost as much sky: washed-out colours and many blown-out whites.
+## Here, after the circuit's setup_environment(), sun, sky and exposure are brought back to realistic values (tests with
+## tools/foto_luce: average scene brightness from 0.55-0.70 to 0.45-0.52, blown-out pixels from 5-20% to 2-6%), keeping the
+## differences between the circuits (the desert stays stronger than Finland). A single place: to go back it is enough
+## setting ATTIVA = false.
+## Trying other values without touching the code: -- --luce=sun,sky,exposure (factors, e.g. --luce=0.8,0.4,1.0).
 const ATTIVA := true
-## Di giorno: il sole scende a questa frazione del valore del circuito, il cielo (ambiente) a quest'altra.
+## By day: the sun drops to this fraction of the circuit's value, the sky (ambient) to this other one.
 const SOLE := 0.75
 const CIELO := 0.4
 const ESPOSIZIONE := 0.85
-## Di notte (Chicago): luna e cielo un po' meno, esposizione piu' bassa (lampioni e fari non bruciano piu' l'asfalto).
+## At night (Chicago): moon and sky a little less, lower exposure (street lamps and headlights no longer blow out the asphalt).
 const NOTTE_SOLE := 0.8
 const NOTTE_CIELO := 0.7
 const NOTTE_ESPOSIZIONE := 0.8

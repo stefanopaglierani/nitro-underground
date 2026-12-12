@@ -1,4 +1,4 @@
-# Nitro Underground on a Windows PC, without exporting an executable.
+# Nitro-Racers on a Windows PC, without exporting an executable.
 # Downloads Godot 4.7.2 (once) and the latest test version of the game from the "prova-pc" branch
 # on GitHub (only when it changed), imports it and starts it. Everything goes in
 # %LOCALAPPDATA%\NitroUnderground. Keyboard: WASD drive, Space handbrake, left Shift nitro, arrows move the camera.
@@ -22,7 +22,7 @@ New-Item -ItemType Directory -Force -Path $Base | Out-Null
 
 # 1. Godot, once (about 85 MB).
 if (-not (Test-Path $GodotExe)) {
-    Step "Scarico Godot $GodotVersion (circa 85 MB, solo la prima volta)..."
+    Step "Downloading Godot $GodotVersion (about 85 MB, only the first time)..."
     $zip = Join-Path $Base "godot.zip"
     Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/$GodotVersion/Godot_v$($GodotVersion)_win64.exe.zip" -OutFile $zip
     Expand-Archive $zip -DestinationPath $GodotDir -Force
@@ -34,15 +34,15 @@ $latest = $null
 try {
     $latest = (Invoke-RestMethod "https://api.github.com/repos/$Repo/commits/$Branch" -Headers @{ "User-Agent" = "NitroUnderground" }).sha
 } catch {
-    Write-Host "Non riesco a controllare se c'e' una versione nuova: uso quella che ho gia'." -ForegroundColor Yellow
+    Write-Host "Cannot check whether there is a new version: using the one already here." -ForegroundColor Yellow
 }
 $current = if (Test-Path $ShaFile) { (Get-Content $ShaFile -Raw).Trim() } else { "" }
 if ($latest -and $latest -ne $current) {
-    Step "Scarico la versione nuova del gioco (qualche centinaio di MB, ci vuole qualche minuto)..."
+    Step "Downloading the new version of the game (a few hundred MB, it takes a few minutes)..."
     $zip = Join-Path $Base "gioco.zip"
     Invoke-WebRequest "https://codeload.github.com/$Repo/zip/refs/heads/$Branch" -OutFile $zip
     Step "Estraggo i file..."
-    $tmp = Join-Path $Base "tmp"
+    Step "Extracting the files..."
     if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
     Expand-Archive $zip -DestinationPath $tmp -Force
     Remove-Item $zip
@@ -55,13 +55,13 @@ if ($latest -and $latest -ne $current) {
     }
     Get-ChildItem $src.FullName -Force | Move-Item -Destination $GameDir
     Remove-Item $tmp -Recurse -Force
-    Step "Preparo modelli e texture (la prima volta 5-10 minuti, poi molto meno)..."
+    Step "Preparing models and textures (5-10 minutes the first time, then much less)..."
     & $GodotConsole --headless --path $GameDir --import
     Set-Content $ShaFile $latest
 } elseif (-not (Test-Path $GameDir)) {
-    throw "Il gioco non e' ancora stato scaricato e GitHub non risponde. Riprova tra poco."
+    throw "The game has not been downloaded yet and GitHub does not answer. Try again in a little while."
 }
 
 # 3. Play.
-Step "Avvio Nitro Underground..."
+Step "Starting Nitro-Racers..."
 Start-Process $GodotExe -ArgumentList @("--path", "`"$GameDir`"") -WorkingDirectory $GameDir

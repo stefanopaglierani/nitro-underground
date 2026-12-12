@@ -1,21 +1,21 @@
-# ROUTE 66 - mappa del circuito "Deserto"
-# 4/12/2026: stesse curve di prima ma tutte larghe, pendenze dolci
-PARTENZA
-DRITTO 520
-DESTRA 60 300
-DRITTO 160
-SALITA 2
-ESSE SINISTRA 45 140
-DRITTO 90
-DESTRA 70 120
-DISCESA 2
-DRITTO 140
-DESTRA 180 65         # era un tornante
-PIANO
-DRITTO 260
-SINISTRA 90 90        # era un gomito
-DRITTO 90
-DESTRA 90 90          # era un gomito
-DRITTO 220
-DESTRA 50 160
-DRITTO 160
+# ROUTE 66 - map of the "Desert" circuit
+# 4/12/2026: same corners as before but all wide, gentle grades
+START
+STRAIGHT 520
+RIGHT 60 300
+STRAIGHT 160
+CLIMB 2
+S-BEND LEFT 45 140
+STRAIGHT 90
+RIGHT 70 120
+DESCENT 2
+STRAIGHT 140
+RIGHT 180 65         # was a hairpin
+FLAT
+STRAIGHT 260
+LEFT 90 90        # was an elbow corner
+STRAIGHT 90
+RIGHT 90 90          # was an elbow corner
+STRAIGHT 220
+RIGHT 50 160
+STRAIGHT 160

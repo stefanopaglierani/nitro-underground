@@ -1,11 +1,11 @@
 extends SceneTree
-## PROVA DEL FRENO A MANO (4/12/2026, Stefano: il freno a mano lavora solo finche' si tiene premuto il tasto, "non di
-## piu', non di meno"). Su un piazzale piatto l'auto va dritta a una velocita' fissa, sterza, tira il freno a mano per
-## 0,7 s, lo lascia e continua a sterzare col gas per 1,5 s, poi raddrizza. Stampa la scivolata (gradi tra muso e
-## direzione di marcia) mentre il freno e' tirato, 0,3 s dopo il rilascio e il massimo dopo il rilascio, il giro
-## totale dell'auto e se si e' girata (testacoda, scivolata oltre 90 gradi).
+## HANDBRAKE TEST (4/12/2026, Stefano: the handbrake works only while the key is held down, "no more,
+## no less"). On a flat square the car goes straight at a fixed speed, steers, pulls the handbrake for
+## 0.7 s, releases it and keeps steering with the throttle for 1.5 s, then straightens up. Prints the slide (degrees between nose and
+## driving direction) while the brake is pulled, 0.3 s after the release and the maximum after the release, the total
+## rotation of the car and whether it spun (a spin, a slide beyond 90 degrees).
 ## Uso: Godot_console.exe --headless --path <progetto> --script res://tools/freno_mano_test.gd -- --body=phoenix_455
-##      [--steer=0.6] [--hb=0.7] (sterzo 0..1, secondi di freno a mano)
+##      [--steer=0.6] [--hb=0.7] (steering 0..1, seconds of handbrake)
 func _slip(car: Car) -> float:
 	var v := Vector3(car.linear_velocity.x, 0, car.linear_velocity.z)
 	if v.length() < 3.0: return 0.0
@@ -60,7 +60,7 @@ func _initialize() -> void:
 					slip_after = maxf(slip_after, s)
 					if absf(t - 0.8 - hb) < 0.009: slip_03 = s
 					if absf(t - 0.5 - hb) < 0.009: v_rel = car.speed * 3.6
-			print("[FRENO A MANO] %s tcs=%s %3d km/h -> scivolata col freno %.0f gradi, al rilascio %3d km/h, 0,3 s dopo %.0f gradi, max dopo %.0f gradi, giro totale %.0f gradi%s" % [Car.player_body, tcs, kmh, slip_hb, v_rel, slip_03, slip_after, absf(rad_to_deg(yaw_acc)), "  TESTACODA" if slip_after > 90.0 else ""])
+			print("[FRENO A MANO] %s tcs=%s %3d km/h -> slide with the brake %.0f degrees, at release %3d km/h, 0.3 s later %.0f degrees, max afterwards %.0f degrees, total rotation %.0f degrees%s" % [Car.player_body, tcs, kmh, slip_hb, v_rel, slip_03, slip_after, absf(rad_to_deg(yaw_acc)), "  SPIN" if slip_after > 90.0 else ""])
 			car.queue_free()
 			await physics_frame
 	quit()

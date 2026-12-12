@@ -1,7 +1,7 @@
 extends Node3D
-## Foto dei danni visibili (11/12/2026): ogni auto pulita, con ammaccature leggere, pesanti col fumo, senza cofano.
-## Uso (CON finestra): Godot.exe --path <progetto> --resolution 1280x720 res://tools/foto_danni.tscn -- --out=C:/cartella [--auto=id,id] [--fasi=0,1,2,3]
-## Salva <out>/<id>_<fase>.png e scrive in console dove ha trovato il cofano.
+## Photos of the visible damage (11/12/2026): each car clean, with light dents, heavy ones with smoke, without the hood.
+## Use (WITH a window): Godot.exe --path <project> --resolution 1280x720 res://tools/foto_danni.tscn -- --out=C:/folder [--auto=id,id] [--fasi=0,1,2,3]
+## Saves <out>/<id>_<phase>.png and writes in the console where it found the hood.
 
 var cam: Camera3D
 
@@ -37,18 +37,18 @@ func _ready() -> void:
 		var d := DanniVisivi.applica(corpo, mod)
 		var ms := Time.get_ticks_msec() - t0
 		var box: AABB = d._box
-		print("%s: cofano %s  (%d ms)" % [id, str(d._cofano.get("box", "NESSUNO")), ms])
+		print("%s: hood %s  (%d ms)" % [id, str(d._cofano.get("box", "NONE")), ms])
 		var L := box.size.z
 		cam.global_position = Vector3(box.size.x * 0.9 + 1.4, box.end.y + 1.3, box.position.z - L * 0.45 - 1.4)
 		cam.look_at(box.get_center() + Vector3(0, -0.25, -L * 0.15))
 		for f in [0, 1, 2, 3]:
 			if f == 1:
-				# leggere: un guardrail sul fianco, un urto a 40 km/h davanti a sinistra
+				# light: a guardrail on the side, a 40 km/h hit at the front left
 				d.colpo(mod.global_transform * Vector3(box.end.x, 0.6, box.get_center().z), 5.0)
 				d.colpo(mod.global_transform * Vector3(box.position.x + 0.3, 0.5, box.position.z), 7.5)
 				d.totale(12.5)
 			elif f == 2:
-				# pesanti: tre urti forti davanti e uno sul fianco, fumo nero
+				# heavy: three hard hits in front and one on the side, black smoke
 				for k in 3: d.colpo(mod.global_transform * Vector3(box.get_center().x + 0.2, 0.6, box.position.z), 10.0)
 				d.colpo(mod.global_transform * Vector3(box.position.x, 0.7, box.get_center().z + 0.5), 18.0)
 				d.colpo(mod.global_transform * Vector3(box.end.x, 0.6, box.end.z - 0.4), 15.0)

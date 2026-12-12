@@ -1,56 +1,56 @@
-# ISLE OF MAN - CIRCUITO (Stefano 6/12/2026: "Isola di Man / Irlanda a circuito"). Circa 3,9 km, ispirato al
-# Mountain Course del Tourist Trophy: strada stretta di campagna tra muretti a secco e siepi, Bray Hill in discesa,
-# curve lente ai ponti, il rettilineo di Sulby, il tornante di Ramsey vicino al mare e la salita della Mountain.
-# I nomi nei commenti sono solo promemoria: le curve sono nostre, non una copia del tracciato vero.
-PARTENZA
-DRITTO 150            # Glencrutchery Road, il rettilineo del via
-DISCESA 7
-DESTRA 70 71          # Bray Hill
-DRITTO 100
-SINISTRA 25 104
-DRITTO 80
-PIANO
-DESTRA 45 19          # Quarter Bridge, curva lenta
-DRITTO 80
-ESSE SINISTRA 30 58   # Braddan Bridge
-DRITTO 160
-SINISTRA 30 143
-DRITTO 140            # Crosby
-DESTRA 30 169
-DRITTO 150
-GOMITO DESTRA 25      # Ballacraine
-DRITTO 90
-ESSE SINISTRA 35 58   # Glen Helen
-DRITTO 110
-SINISTRA 40 78
-DRITTO 80
-DESTRA 40 117
-DRITTO 250            # Sulby Straight
-DESTRA 60 45
-DRITTO 80
-DESTRA 30 65
-DRITTO 100
-SALITA 3              # The Mountain
-TORNANTE SINISTRA 26  # Ramsey Hairpin
-DRITTO 80
-TORNANTE DESTRA 26
-DRITTO 440
-SINISTRA 20 130
-DRITTO 150
-DESTRA 20 130
-DRITTO 150
-PIANO
-DESTRA 70 58
-DRITTO 40
-ESSE DESTRA 30 71
-DRITTO 50
-DESTRA 20 91          # Bungalow
-DRITTO 50
-DISCESA 4
-SINISTRA 30 91
-DRITTO 40
-DESTRA 30 39          # Creg-ny-Baa
-DRITTO 50
-PIANO
-ESSE SINISTRA 40 32   # Governor's Bridge
-DRITTO 50
+# ISLE OF MAN - CIRCUIT (Stefano 6/12/2026: "Isle of Man / Ireland as a circuit"). About 3.9 km, inspired by the
+# Tourist Trophy Mountain Course: a narrow country road between dry-stone walls and hedges, Bray Hill downhill,
+# slow corners at the bridges, the Sulby straight, the Ramsey hairpin near the sea and the climb of the Mountain.
+# The names in the comments are only reminders: the corners are our own, not a copy of the real course.
+START
+STRAIGHT 150            # Glencrutchery Road, the start straight
+DESCENT 7
+RIGHT 70 71          # Bray Hill
+STRAIGHT 100
+LEFT 25 104
+STRAIGHT 80
+FLAT
+RIGHT 45 19          # Quarter Bridge, slow corner
+STRAIGHT 80
+S-BEND LEFT 30 58   # Braddan Bridge
+STRAIGHT 160
+LEFT 30 143
+STRAIGHT 140            # Crosby
+RIGHT 30 169
+STRAIGHT 150
+ELBOW RIGHT 25      # Ballacraine
+STRAIGHT 90
+S-BEND LEFT 35 58   # Glen Helen
+STRAIGHT 110
+LEFT 40 78
+STRAIGHT 80
+RIGHT 40 117
+STRAIGHT 250            # Sulby Straight
+RIGHT 60 45
+STRAIGHT 80
+RIGHT 30 65
+STRAIGHT 100
+CLIMB 3              # The Mountain
+HAIRPIN LEFT 26  # Ramsey Hairpin
+STRAIGHT 80
+HAIRPIN RIGHT 26
+STRAIGHT 440
+LEFT 20 130
+STRAIGHT 150
+RIGHT 20 130
+STRAIGHT 150
+FLAT
+RIGHT 70 58
+STRAIGHT 40
+S-BEND RIGHT 30 71
+STRAIGHT 50
+RIGHT 20 91          # Bungalow
+STRAIGHT 50
+DESCENT 4
+LEFT 30 91
+STRAIGHT 40
+RIGHT 30 39          # Creg-ny-Baa
+STRAIGHT 50
+FLAT
+S-BEND LEFT 40 32   # Governor's Bridge
+STRAIGHT 50

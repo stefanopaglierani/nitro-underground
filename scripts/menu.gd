@@ -4,7 +4,7 @@ extends Control
 ## and SELEZIONA (two taps) makes one the player's for good (kept in SaveGame); after that they
 ## browse the cars the player owns, and the one on show is the one driven. Top right: money and
 ## reputation; top left: the map button; bottom left: DEALER (v0.19, scenes/dealer.tscn); bottom
-## right: INIZIO GARA, the next race of the campaign (Main.CAMPAIGN). Only the cars on offer are
+## right: START RACE, the next race of the campaign (Main.CAMPAIGN). Only the cars on offer are
 ## read from disk.
 
 const RACE_SCENE := "res://scenes/main.tscn"
@@ -28,7 +28,7 @@ var _confirming := false
 var _select_button: Neon.NeonButton
 var _go_button: Neon.NeonButton
 var _dealer_button: Neon.NeonButton
-var _barra_circuiti: Control   # Tropical Race (4/12): la fila dei 4 circuiti che si apre con START RACE
+var _barra_circuiti: Control   # Tropical Race (4/12): the row of the 4 circuits that opens with START RACE
 var _arrows: Array[Button] = []
 var _car_name: Label
 var _car_info: Label
@@ -123,7 +123,7 @@ func _ready() -> void:
 					await get_tree().create_timer(0.3).timeout
 					var su := InputEventAction.new(); su.action = azione; su.pressed = false
 					Input.parse_input_event(su)
-					print("[ore] dopo %s cursore %d" % [azione, _cursore_ore])
+					print("[ore] after %s cursor %d" % [azione, _cursore_ore])
 			else:
 				var n := int(cosa)
 				var tasto: Control = _tasto_ruota if n == 4 else _carte_ore[n][0]
@@ -134,7 +134,7 @@ func _ready() -> void:
 					ev.global_position = ev.position
 					Input.parse_input_event(ev)
 					await get_tree().process_frame
-				print("[ore] clic su %s" % ("RANDOM" if n == 4 else Ora.ORE[n]))
+				print("[ore] click on %s" % ("RANDOM" if n == 4 else Ora.ORE[n]))
 		if a == "--menutest":
 			# Test aid: next car, choose it (two taps), start the race.
 			await get_tree().create_timer(1.5).timeout
@@ -203,8 +203,8 @@ const TARGHETTA := Rect2(0.234, 0.727, 0.537, 0.10)
 func _build_top_bar() -> void:
 	UiKit.money_and_rep(self)
 
-	# EXIT (v0.28, Stefano 22/11/2026): closes the game. 4/12 sera (Stefano): il pulsante MAP non serve piu',
-	# EXIT va al suo posto in alto a sinistra.
+	# EXIT (v0.28, Stefano 22/11/2026): closes the game. 4/12 evening (Stefano): the MAP button is no longer needed,
+	# EXIT takes its place at the top left.
 	var quit := Neon.NeonButton.new().setup("EXIT", "", Neon.RED, false, 26).con_immagine(Neon.nr_button("001_exit"))
 	quit.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	quit.offset_left = 14
@@ -214,8 +214,8 @@ func _build_top_bar() -> void:
 	quit.pressed.connect(func(): if not _leaving: get_tree().quit())
 	add_child(quit)
 
-	# 10/12/2026 (Stefano): il nome del giocatore, sotto EXIT. NR-UI-002: dentro la targhetta vuota del badge pilota
-	# (NR-BTN-016), senza "DRIVER:"; non cliccabile (non c'e' una pagina del profilo).
+	# 10/12/2026 (Stefano): the player's name, under EXIT. NR-UI-002: inside the empty plate of the driver badge
+	# (NR-BTN-016), without "DRIVER:"; not clickable (there is no profile page).
 	var badge := TextureRect.new()
 	badge.texture = Neon.nr_button("016_driver")
 	badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -255,7 +255,7 @@ func _build_top_bar() -> void:
 	add_child(_toast)
 
 
-## SELEZIONA above the car, DEALER bottom left, INIZIO GARA bottom right: since v0.20.4 a
+## SELECT above the car, DEALER bottom left, START RACE bottom right: since v0.20.4 a
 ## coloured picture and a caption, no box (Neon, like the dealer).
 func _build_buttons() -> void:
 	_select_button = Neon.NeonButton.new().setup("SELECT", "confirm", Neon.GREEN, false, 32).con_immagine(null)
@@ -287,9 +287,9 @@ func _build_buttons() -> void:
 	_crea_barra_circuiti()
 
 
-## Tropical Race (4/12, Stefano: "una volta cliccato andiamo ad aprire in basso su tutta la linea bassa dello schermo
-## ... 4 icone per selezionare quale circuito"). Ogni icona e' la foto dall'alto del circuito (assets/minimappe) con
-## il nome; niente piu' ordine fisso delle gare. Colori decisi: fondo quasi nero, bordo blu elettrico.
+## Tropical Race (4/12, Stefano: "once clicked let's open at the bottom along the whole bottom line of the screen
+## ... 4 icons to choose which circuit"). Each icon is the top-down photo of the circuit (assets/minimappe) with
+## its name; no more fixed order of the races. Bold colours: almost black background, electric blue border.
 const BLU_ELETTRICO := Color(0.08, 0.38, 1.0)
 const FONDO_SCURO := Color(0.01, 0.015, 0.05, 0.94)
 
@@ -324,7 +324,7 @@ func _mostra_circuiti(si: bool) -> void:
 	_aggiorna_mappa.call_deferred()
 	_go_button.visible = not si
 	_dealer_button.visible = not si
-	# 4/12 sera: la barra ora e' trasparente, quindi nome e dati dell'auto e frecce si nascondono mentre e' aperta
+	# 4/12 evening: the bar is now transparent, so the car's name and data and the arrows hide while it is open
 	for n: CanvasItem in [_car_name, _car_info, _car_status, _select_button] + _arrows:
 		if n:
 			n.modulate.a = 0.0 if si else 1.0
@@ -340,23 +340,23 @@ func _vai_al_circuito(id: String) -> void:
 	_mostra_ore(true)
 
 
-## 6/12 notte (Stefano: "una seconda scelta dopo la scelta del circuito, prima di iniziare la gara: giorno, notte,
-## tramonto e alba... per il momento manuale, cosi' facciamo i nostri test"). Quattro carte nella stessa fascia in basso.
+## 6/12 night (Stefano: "a second choice after choosing the circuit, before starting the race: day, night,
+## sunset and dawn... for the moment manual, so we can do our tests"). Four cards in the same band at the bottom.
 var _barra_ore: Control
-var _carte_ore: Array = []       # [TastoOra] nell'ordine di Ora.ORE (NR-TOD: prima [PanelContainer, Label])
+var _carte_ore: Array = []       # [TastoOra] in the order of Ora.ORE (NR-TOD: before [PanelContainer, Label])
 var _tasto_ruota: TastoOra
 var _ruota_gira := false
-var _cursore_ore := 4            # tastiera/pad: 0-3 le carte, 4 il tasto RANDOM
+var _cursore_ore := 4            # keyboard/pad: 0-3 the cards, 4 the RANDOM button
 var _suono_tick: AudioStreamPlayer
 var _suono_fine: AudioStreamPlayer
-## NR-TOD (11/12/2026): i disegni della scelta dell'ora (assets/ui/time_of_day, tela 640x360, intestazione a parte)
+## NR-TOD (11/12/2026): the drawings of the time-of-day choice (assets/ui/time_of_day, 640x360 canvas, header apart)
 const TOD := "res://assets/ui/time_of_day/NR-TOD-%s.png"
 const TOD_FILE := {Ora.GIORNO: "001_Day", Ora.ALBA: "002_Dawn", Ora.TRAMONTO: "003_Sunset", Ora.NOTTE: "004_Night"}
 const TOD_TITOLO_H := 44.0
 
-## 6/12 notte, seconda versione (Stefano: "invece delle scritte mettiamo delle fotografie di tramonti, di alba... e lo
-## facciamo fare in automatico... un tasto select, e poi sembrera' tipo la ruota della fortuna che fa il clic clic clic
-## e si accende uno per uno, li gira e random viene fuori l'ora del giorno in cui si svolgera' la gara").
+## 6/12 night, second version (Stefano: "instead of the texts let's put photos of sunsets, of dawn... and let's
+## make it automatic... a select button, and then it will look like the wheel of fortune that goes click click click
+## and lights up one by one, spins them and randomly the time of day of the race comes out").
 func _stile_ora(acceso: bool) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(0.0, 0.0, 0.02, 0.96)
@@ -370,7 +370,7 @@ func _stile_ora(acceso: bool) -> StyleBoxFlat:
 func _accendi_ora(quale: int) -> void:
 	for i in _carte_ore.size():
 		var acceso := i == quale
-		# NR-TOD: la carta accesa ha il contorno dorato; le altre si spengono come prima (la ruota resta la stessa)
+		# NR-TOD: the lit card has the golden outline; the others turn off as before (the wheel stays the same)
 		var carta: TastoOra = _carte_ore[i][0]
 		carta.scelto = acceso
 		carta.modulate = Color.WHITE if (acceso or quale < 0) else Color(0.42, 0.42, 0.5)
@@ -391,7 +391,7 @@ func _mostra_ore(si: bool) -> void:
 		fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
 		fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_barra_ore.add_child(fondo)
-		# NR-TOD (11/12/2026, Stefano): l'intestazione disegnata NR-TOD-006 al posto della scritta TIME OF DAY
+		# NR-TOD (11/12/2026, Stefano): the drawn header NR-TOD-006 instead of the TIME OF DAY text
 		var titolo := TextureRect.new()
 		titolo.texture = load(TOD % "006_Header")
 		titolo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -417,10 +417,10 @@ func _mostra_ore(si: bool) -> void:
 		fila.alignment = BoxContainer.ALIGNMENT_CENTER
 		fila.add_theme_constant_override("separation", 14)
 		_barra_ore.add_child(fila)
-		# NR-TOD: cinque pulsanti disegnati, uguali per misura e linea di base (DAY, DAWN, SUNSET, NIGHT, RANDOM),
-		# sugli stessi comandi di prima; via le scritte sotto le foto (sono gia' nei disegni)
+		# NR-TOD: five drawn buttons, equal in size and baseline (DAY, DAWN, SUNSET, NIGHT, RANDOM),
+		# on the same commands as before; the texts under the photos are gone (they are already in the drawings)
 		for ora: String in Ora.ORE:
-			# 9/12 (Stefano: "il giocatore deve poter scegliere direttamente l'ora cliccando la foto"; la ruota resta)
+			# 9/12 (Stefano: "the player must be able to choose the time directly by clicking the photo"; the wheel stays)
 			var quale := _carte_ore.size()
 			var carta := TastoOra.new(load(TOD % TOD_FILE[ora]), Ora.NOMI[ora])
 			carta.pressed.connect(func(): _scegli_ora(quale))
@@ -447,13 +447,13 @@ func _mostra_ore(si: bool) -> void:
 		_evidenzia_cursore()
 
 
-## Tastiera/pad e mouse: accende la carta sotto il cursore, o il tasto RANDOM.
+## Keyboard/pad and mouse: lights the card under the cursor, or the RANDOM button.
 func _evidenzia_cursore() -> void:
 	_accendi_ora(_cursore_ore if _cursore_ore < 4 else -1)
 	_tasto_ruota.scelto = _cursore_ore == 4
 
 
-## Scelta diretta: l'ora cliccata lampeggia due volte (col suono della ruota che si ferma) e si parte.
+## Direct choice: the clicked time blinks twice (with the sound of the wheel stopping) and the race starts.
 func _scegli_ora(quale: int) -> void:
 	if _ruota_gira or _leaving:
 		return
@@ -471,7 +471,7 @@ func _scegli_ora(quale: int) -> void:
 		_parti(Ora.ORE[quale])
 
 
-## La ruota: le carte si accendono una dopo l'altra, sempre piu' piano, e si ferma su un'ora tirata a sorte.
+## The wheel: the cards light up one after the other, slower and slower, and it stops on a time drawn at random.
 func _gira_ruota() -> void:
 	if _ruota_gira or _leaving:
 		return
@@ -479,7 +479,7 @@ func _gira_ruota() -> void:
 	_tasto_ruota.disabled = true
 	var n := Ora.ORE.size()
 	var esce := randi() % n
-	var passi := n * 4 + esce        # quattro giri completi, poi fino a quella estratta
+	var passi := n * 4 + esce        # four full turns, then up to the one drawn
 	for p in passi + 1:
 		_accendi_ora(p % n)
 		_suono_tick.pitch_scale = 0.9 + 0.25 * float(p % n) / n
@@ -705,7 +705,7 @@ func _open_dealer() -> void:
 	_leave(DEALER_SCENE)
 
 
-## INIZIO GARA: frees the garage and opens the race scene on the next circuit of the campaign.
+## START RACE: frees the garage and opens the race scene on the next circuit of the campaign.
 func _start_race() -> void:
 	if _leaving:
 		return
@@ -715,9 +715,9 @@ func _start_race() -> void:
 	_mostra_circuiti(true)
 
 
-## NR-TOD (11/12/2026, Stefano): un pulsante della scelta dell'ora. Il disegno resta com'e' (proporzioni intatte);
-## mouse sopra: un po' piu' luminoso e 1.03; premuto: 0.97; scelto: un sottile contorno dorato che pulsa e segue la
-## cornice smussata (disegnato sopra, il PNG non cambia). Scatta alla pressione del tasto, come le carte di prima.
+## NR-TOD (11/12/2026, Stefano): a button of the time-of-day choice. The drawing stays as it is (proportions intact);
+## mouse over: a little brighter and 1.03; pressed: 0.97; chosen: a thin golden outline that pulses and follows the
+## bevelled frame (drawn on top, the PNG does not change). It fires on key press, like the cards before.
 class TastoOra extends TextureButton:
 	const TELA := Vector2(640, 360)
 	const ORO := Color(1.0, 0.8, 0.25)
@@ -726,7 +726,7 @@ class TastoOra extends TextureButton:
 			scelto = v
 			set_process(v)
 			queue_redraw()
-	var _vista := Rect2()      # la parte disegnata del PNG (senza i margini trasparenti), in pixel della tela
+	var _vista := Rect2()      # the drawn part of the PNG (without the transparent margins), in canvas pixels
 	var _tw: Tween
 	var _t := 0.0
 
@@ -736,7 +736,7 @@ class TastoOra extends TextureButton:
 		stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		custom_minimum_size = Vector2(232, 130.5)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		focus_mode = Control.FOCUS_NONE          # tastiera e pad passano dal cursore della pagina, come prima
+		focus_mode = Control.FOCUS_NONE          # keyboard and pad go through the page cursor, as before
 		action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		set("accessibility_name", nome)

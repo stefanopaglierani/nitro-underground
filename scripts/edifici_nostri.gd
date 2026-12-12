@@ -1,10 +1,10 @@
 class_name EdificiNostri
-## TROPICAL RACE - EDIFICI NOSTRI (4/12/2026, Stefano: "teniamo il builder degli edifici e tutti i moduli").
-## Le case fatte con la libreria modulare (Blender + Python, Kit-Tropical-Race/builder-edifici) sono in
+## TROPICAL RACE - OUR OWN BUILDINGS (4/12/2026, Stefano: "let's keep the building builder and all the modules").
+## The houses made with the modular library (Blender + Python, Kit-Tropical-Race/builder-edifici) are in
 ## assets/edifici_nostri/<tipo>_<n>.glb: casa, casa_pescatori, bungalow, negozio, ristorante_hotel, palazzo_residenziale,
-## hotel_torre, banca, casino, supermercato, magazzino_portuale. Qui si sceglie un modello di un tipo e se ne da' una
-## copia gia' pronta (stile B2 lo applica StileB2 quando entra in scena) con le sue misure, per posarla e darle la
-## collisione. Le mesh di ogni modello si caricano una volta sola.
+## hotel_torre, banca, casino, supermercato, magazzino_portuale. Here a model of a type is chosen and a ready
+## copy of it is given (style B2 is applied by StileB2 when it enters the scene) with its size, to place it and give it
+## collision. The meshes of each model are loaded only once.
 const DIR := "res://assets/edifici_nostri/"
 static var _elenco := {}       # tipo -> [file]
 static var _scene := {}        # file -> PackedScene
@@ -20,7 +20,7 @@ static func _file_di(tipo: String) -> Array:
 			if not (_elenco[t] as Array).has(nome): _elenco[t].append(nome)
 	return _elenco.get(tipo, [])
 
-## un modello a caso fra i tipi dati: {"nodo": Node3D, "misure": Vector3}. Il nodo ha l'origine al centro della base.
+## a random model among the given types: {"nodo": Node3D, "misure": Vector3}. The node has its origin at the centre of the base.
 static func scegli(rng: RandomNumberGenerator, tipi: Array) -> Dictionary:
 	var tutti := []
 	for t in tipi: tutti.append_array(_file_di(t))

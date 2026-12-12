@@ -8,7 +8,7 @@ const BACKGROUND := "res://assets/ui/start_bg.jpg"
 var _start: Button
 var _leaving := false
 var _t := 0.0
-## 10/12/2026 (Stefano): riquadro del nome del giocatore, la prima volta (partita nuova o salvataggio senza nome)
+## 10/12/2026 (Stefano): the player's name box, the first time (new game or a save without a name)
 var _nome_box: Control
 var _nome_campo: LineEdit
 var _nome_avviso: Label
@@ -80,21 +80,21 @@ func _ready() -> void:
 			get_viewport().get_texture().get_image().save_png(a.substr(12))
 			get_tree().quit()
 		if a.begins_with("--provanome="):
-			# 10/12 prova: START, il riquadro del nome, un nome scritto, la foto, poi conferma (usare con --partita=...)
+			# 10/12 test: START, the name box, a typed name, the photo, then confirm (use with --partita=...)
 			await get_tree().create_timer(1.5).timeout
 			_go()
 			await get_tree().create_timer(0.6).timeout
 			_nome_campo.text = ""
 			_conferma_nome()
-			print("[provanome] vuoto: avviso='%s' salvato='%s'" % [_nome_avviso.text, SaveGame.player_name])
+			print("[provanome] empty: warning='%s' saved='%s'" % [_nome_avviso.text, SaveGame.player_name])
 			_nome_campo.text = "Sam Taylor"
 			await get_tree().create_timer(0.4).timeout
 			get_viewport().get_texture().get_image().save_png(a.substr(12))
 			var albero := get_tree()
 			_conferma_nome()
-			print("[provanome] salvato='%s' corto='%s' file=%s" % [SaveGame.player_name, SaveGame.nome_giocatore(false), SaveGame.file])
+			print("[provanome] saved='%s' short='%s' file=%s" % [SaveGame.player_name, SaveGame.nome_giocatore(false), SaveGame.file])
 			await albero.create_timer(1.5).timeout
-			print("[provanome] scena dopo START: %s" % albero.current_scene.scene_file_path)
+			print("[provanome] scene after START: %s" % albero.current_scene.scene_file_path)
 			albero.quit()
 		if a == "--skiptitle" or a.begins_with("--menu"):
 			# Test aid: straight to the garage.
@@ -126,7 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _go() -> void:
 	if _leaving:
 		return
-	# 10/12 (Stefano): in una partita nuova, prima del garage, il giocatore scrive il suo nome
+	# 10/12 (Stefano): in a new game, before the garage, the player types their name
 	SaveGame.load_game()
 	if SaveGame.player_name.strip_edges() == "":
 		_chiedi_nome()
@@ -135,8 +135,8 @@ func _go() -> void:
 	get_tree().change_scene_to_file(GARAGE_SCENE)
 
 
-## 10/12/2026 (Stefano: "all'inizio di una nuova partita... un label al centro dello schermo con la richiesta di far
-## scrivere il nome al giocatore, ci salveremo quel nome per tutto il resto del gioco"). Da 1 a 16 caratteri.
+## 10/12/2026 (Stefano: "at the start of a new game... a label in the middle of the screen asking the player to
+## type their name, we will keep that name for the rest of the game"). From 1 to 16 characters.
 func _chiedi_nome() -> void:
 	if _nome_box != null:
 		return

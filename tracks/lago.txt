@@ -1,25 +1,25 @@
-# LAGHI DEL NORD ITALIA (Stefano 4/12/2026: "un giro attorno al lago con i paesini tipici del nord Italia")
-# Senso orario: il lago e' dentro il giro, a destra. Due paesi sulla riva, colline attorno.
-PARTENZA
-DRITTO 300            # lungolago del primo paese
-DESTRA 45 150
-DRITTO 200
-ESSE SINISTRA 20 160
-DESTRA 45 120
-DRITTO 250
-DESTRA 90 80
-DRITTO 300
-SALITA 3              # sulla collina sopra il lago
-DESTRA 30 200
-DRITTO 200
-DISCESA 3
-DRITTO 200
-PIANO
-DESTRA 60 100
-DRITTO 300            # lungolago del secondo paese
-ESSE DESTRA 20 160
-DESTRA 90 90
-DRITTO 250
-SINISTRA 30 150
-DESTRA 30 150
-DRITTO 150
+# NORTHERN ITALIAN LAKES (Stefano 4/12/2026: "a lap around the lake with the typical villages of northern Italy")
+# Clockwise: the lake is inside the lap, on the right. Two villages on the shore, hills around.
+START
+STRAIGHT 300            # lakefront of the first village
+RIGHT 45 150
+STRAIGHT 200
+S-BEND LEFT 20 160
+RIGHT 45 120
+STRAIGHT 250
+RIGHT 90 80
+STRAIGHT 300
+CLIMB 3              # on the hill above the lake
+RIGHT 30 200
+STRAIGHT 200
+DESCENT 3
+STRAIGHT 200
+FLAT
+RIGHT 60 100
+STRAIGHT 300            # lakefront of the second village
+S-BEND RIGHT 20 160
+RIGHT 90 90
+STRAIGHT 250
+LEFT 30 150
+RIGHT 30 150
+STRAIGHT 150

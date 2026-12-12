@@ -1,8 +1,8 @@
 extends SceneTree
-## OSTACOLI INVISIBILI (4/12/2026, Stefano: "la tua macchina si stava scontrando contro qualcosa di invisibile").
-## Costruisce un circuito e cerca tutte le forme di collisione (StaticBody3D e corpi rigidi fermi) che toccano la
-## carreggiata (entro ROAD_HALF + VERGE dal centro del tracciato), esclusi terreno e strada. Per ognuna stampa il
-## nodo, la posizione, la misura e se ha qualcosa di visibile vicino. Uso:
+## INVISIBLE OBSTACLES (4/12/2026, Stefano: "your car was crashing into something invisible").
+## Builds a circuit and looks for all the collision shapes (StaticBody3D and resting rigid bodies) that touch the
+## carriageway (within ROAD_HALF + VERGE of the track centre), terrain and road excluded. For each one it prints the
+## node, the position, the size and whether it has something visible nearby. Use:
 ##   Godot_console.exe --headless --path <progetto> -s res://tools/cerca_ostacoli.gd -- --level=coast
 var livello := "coast"
 var f := 0
@@ -23,7 +23,7 @@ func _process(_d):
 		var corpo := cs.get_parent()
 		if not (corpo is StaticBody3D or corpo is RigidBody3D): continue
 		var sh: Shape3D = (cs as CollisionShape3D).shape
-		if sh is ConcavePolygonShape3D or sh is HeightMapShape3D: continue      # terreno e strada
+		if sh is ConcavePolygonShape3D or sh is HeightMapShape3D: continue      # terrain and road
 		var p: Vector3 = (cs as CollisionShape3D).global_position
 		var dmin := INF
 		for i in range(0, pts.size(), 2):
@@ -36,7 +36,7 @@ func _process(_d):
 		if dmin - r < bordo:
 			trovati += 1
 			var vis := corpo.find_children("*", "GeometryInstance3D", true, false).size()
-			print("[OSTACOLO] %s  a %s  dist %.1f  raggio %.1f  %s  mesh nel corpo: %d  nome: %s" % [corpo.get_class(), p.round(), dmin, r, sh.get_class(), vis, corpo.name])
-	print("[OSTACOLI] %s: %d forme sulla carreggiata" % [livello, trovati])
+			print("[OSTACOLO] %s  at %s  dist %.1f  radius %.1f  %s  meshes in the body: %d  name: %s" % [corpo.get_class(), p.round(), dmin, r, sh.get_class(), vis, corpo.name])
+	print("[OSTACOLI] %s: %d shapes on the carriageway" % [livello, trovati])
 	quit()
 	return true

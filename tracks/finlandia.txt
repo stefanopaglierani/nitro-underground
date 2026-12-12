@@ -1,110 +1,110 @@
-# RALLY FINLAND - PERCORSO (Stefano 6/12/2026: "Rally Finland non deve essere un circuito ma un percorso";
-# "dovra' rimanere una gara lungo le strade tortuose di montagna della Finlandia"). Strada a 2 corsie, curve strette
-# una dietro l'altra, dossi su e giu'. Strada aperta: da PARTENZA ad ARRIVO.
-# 10/12/2026 (Stefano: "e' esageratamente lunga... dobbiamo almeno dimezzare, se non di piu'"): da 12,7 km a circa
-# 4,9 km. Tenuti 8 tratti di fila del percorso di prima (i blocchi 4-11 su 21, quelli con le serie di curve piu' fitte),
-# cosi' la strada non si incrocia. Il percorso lungo e' in _backup_1012/finlandia.txt, quello del 4/12 in _backup_0612.
-# 10/12 (Stefano): la strada arriva da fuori mappa e all'arrivo prosegue oltre, come Road 66 e Autobahn
-APERTO
-DRITTO 600
-PARTENZA
-DRITTO 137
-DESTRA 52 37
-SINISTRA 70 56
-SALITA 5
-DESTRA 65 39
-SINISTRA 106 38
-SINISTRA 79 54
-DISCESA 1
-DRITTO 44
-SINISTRA 37 26
-DESTRA 101 68
-PIANO
-DRITTO 130
-SINISTRA 37 31
-SINISTRA 119 39
-SALITA 3
-DRITTO 133
-SINISTRA 56 30
-DESTRA 46 30
-DISCESA 5
-DESTRA 90 25
-DESTRA 71 38
-DESTRA 30 38
-PIANO
-SINISTRA 97 51
-DESTRA 116 55
-SINISTRA 57 53
-SALITA 1
-DRITTO 92
-DESTRA 63 57
-DESTRA 32 28
-DISCESA 5
-DESTRA 61 44
-SINISTRA 102 66
-DESTRA 84 46
-PIANO
-DESTRA 51 59
-SINISTRA 93 42
-DRITTO 67
-SALITA 2
-DESTRA 59 23
-SINISTRA 70 38
-SINISTRA 58 31
-DISCESA 1
-DESTRA 70 51
-SINISTRA 58 72
-SINISTRA 87 39
-PIANO
-DESTRA 72 43
-DESTRA 50 33
-SINISTRA 52 70
-SALITA 1
-SINISTRA 60 40
-DESTRA 107 34
-SINISTRA 93 31
-DISCESA 4
-DESTRA 106 25
-SINISTRA 65 38
-DESTRA 103 44
-PIANO
-DRITTO 136
-SINISTRA 119 30
-SINISTRA 79 59
-SALITA 4
-DESTRA 115 30
-DESTRA 40 72
-DRITTO 151
-DISCESA 1
-SINISTRA 94 38
-DESTRA 42 48
-DESTRA 33 42
-PIANO
-DRITTO 204
-DESTRA 83 68
-DESTRA 111 54
-SALITA 2
-SINISTRA 113 47
-DRITTO 41
-SINISTRA 55 43
-DISCESA 1
-SINISTRA 54 71
-DRITTO 109
-DESTRA 66 61
-PIANO
-DESTRA 92 59
-SINISTRA 56 68
-DESTRA 93 53
-SALITA 5
-SINISTRA 58 64
-SINISTRA 48 35
-DRITTO 150
-DISCESA 4
-DESTRA 82 26
-SINISTRA 46 45
-DESTRA 105 24
-PIANO
-ARRIVO
-DRITTO 120
-SINISTRA 90 80
-DRITTO 1100
+# RALLY FINLAND - ROUTE (Stefano 6/12/2026: "Rally Finland must not be a circuit but a route";
+# "it must stay a race along the winding mountain roads of Finland"). Two-lane road, tight corners
+# one after the other, bumps up and down. Open road: from START to FINISH.
+# 10/12/2026 (Stefano: "it is far too long... we must at least halve it, if not more"): from 12.7 km to about
+# 4.9 km. Kept 8 consecutive stretches of the previous route (blocks 4-11 of 21, those with the tightest series of corners),
+# so the road does not cross itself. The long route is in _backup_1012/finlandia.txt, the one of 4/12 in _backup_0612.
+# 10/12 (Stefano): the road comes in from off the map and carries on past the finish, like Road 66 and Autobahn
+OPEN
+STRAIGHT 600
+START
+STRAIGHT 137
+RIGHT 52 37
+LEFT 70 56
+CLIMB 5
+RIGHT 65 39
+LEFT 106 38
+LEFT 79 54
+DESCENT 1
+STRAIGHT 44
+LEFT 37 26
+RIGHT 101 68
+FLAT
+STRAIGHT 130
+LEFT 37 31
+LEFT 119 39
+CLIMB 3
+STRAIGHT 133
+LEFT 56 30
+RIGHT 46 30
+DESCENT 5
+RIGHT 90 25
+RIGHT 71 38
+RIGHT 30 38
+FLAT
+LEFT 97 51
+RIGHT 116 55
+LEFT 57 53
+CLIMB 1
+STRAIGHT 92
+RIGHT 63 57
+RIGHT 32 28
+DESCENT 5
+RIGHT 61 44
+LEFT 102 66
+RIGHT 84 46
+FLAT
+RIGHT 51 59
+LEFT 93 42
+STRAIGHT 67
+CLIMB 2
+RIGHT 59 23
+LEFT 70 38
+LEFT 58 31
+DESCENT 1
+RIGHT 70 51
+LEFT 58 72
+LEFT 87 39
+FLAT
+RIGHT 72 43
+RIGHT 50 33
+LEFT 52 70
+CLIMB 1
+LEFT 60 40
+RIGHT 107 34
+LEFT 93 31
+DESCENT 4
+RIGHT 106 25
+LEFT 65 38
+RIGHT 103 44
+FLAT
+STRAIGHT 136
+LEFT 119 30
+LEFT 79 59
+CLIMB 4
+RIGHT 115 30
+RIGHT 40 72
+STRAIGHT 151
+DESCENT 1
+LEFT 94 38
+RIGHT 42 48
+RIGHT 33 42
+FLAT
+STRAIGHT 204
+RIGHT 83 68
+RIGHT 111 54
+CLIMB 2
+LEFT 113 47
+STRAIGHT 41
+LEFT 55 43
+DESCENT 1
+LEFT 54 71
+STRAIGHT 109
+RIGHT 66 61
+FLAT
+RIGHT 92 59
+LEFT 56 68
+RIGHT 93 53
+CLIMB 5
+LEFT 58 64
+LEFT 48 35
+STRAIGHT 150
+DESCENT 4
+RIGHT 82 26
+LEFT 46 45
+RIGHT 105 24
+FLAT
+FINISH
+STRAIGHT 120
+LEFT 90 80
+STRAIGHT 1100

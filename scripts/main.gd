@@ -19,10 +19,10 @@ const TRACKS := [
 ## moves on to the next; after the last it starts again. v0.30 (Stefano 22/11/2026): the tropical
 ## island first, then the Isola X5, then every other circuit made so far (the four hand-made ones in
 ## the v0.19 order, the Costa ring on the big island and the first small island).
-## Tropical Race (4/12, Stefano): solo i 4 circuiti, e la gara la sceglie il giocatore dal menu (START RACE).
+## Tropical Race (4/12, Stefano): only the 4 circuits, and the player chooses the race from the menu (START RACE).
 ## Nomi nuovi (Stefano 4/12): Puerto Rico, Chicago Night, Road 66, Alpine Circuit.
-## 4 circuiti nuovi (Stefano 4/12): l'autostrada New York - Chicago, i laghi del nord Italia, New Delhi e il Rally di
-## Finlandia (al posto del circuito quadrato di prova).
+## 4 new circuits (Stefano 4/12): the New York - Chicago motorway, the northern Italian lakes, New Delhi and Rally
+## Finland (instead of the square test circuit).
 const CAMPAIGN := [["coast", "CARIBBEAN"], ["night", "USA CITY"], ["desert", "ROAD 66"], ["mountain", "ALPINE CIRCUIT"],
 	["highway", "AUTOBAHN BLACK FOREST"], ["lakes", "ITALIAN LAKES"], ["delhi", "NEW DELHI"], ["finland", "SCANDINAVIAN ROAD"],
 	["riviera", "FRENCH RIVIERA"], ["isleofman", "ISLE OF MAN"], ["greece", "GREECE"], ["tokyo", "TOKYO"],
@@ -31,8 +31,8 @@ const CAMPAIGN := [["coast", "CARIBBEAN"], ["night", "USA CITY"], ["desert", "RO
 const TRACK_MAPS := {"mountain": "montagna", "coast": "costa", "night": "citta_notte", "desert": "deserto",
 	"highway": "autostrada", "lakes": "lago", "delhi": "delhi", "finland": "finlandia", "riviera": "riviera",
 	"isleofman": "isola_man", "greece": "grecia", "tokyo": "tokyo", "sydney": "sydney", "dubai": "dubai"}
-## 4/12 sera (Stefano): i primi 3 circuiti sono aperti; il 4o si apre vincendo tutti e 3, poi ognuno si apre
-## vincendo quello prima (vittoria = primo posto, SaveGame.wins).
+## 4/12 evening (Stefano): the first 3 circuits are open; the 4th opens by winning all 3, then each one opens
+## by winning the one before (win = first place, SaveGame.wins).
 static func unlocked(i: int) -> bool:
 	if i < 3:
 		return true
@@ -82,7 +82,7 @@ static func make_level(id: String) -> Track:
 			return Sydney.new()
 		"dubai":
 			return Dubai.new()
-	# 9/12/2026: Alpine Circuit con il taglio e le due fattorie (scripts/alpine.gd)
+	# 9/12/2026: Alpine Circuit with the shortcut and the two farms (scripts/alpine.gd)
 	return load("res://scripts/alpine.gd").new()
 
 
@@ -91,24 +91,24 @@ const MENU_SCENE := "res://scenes/menu.tscn"
 const DOOR_WAIT := 0.12
 ## Rivals' top speed and engine pull compared to v0.11 (Stefano: +20%).
 const RIVAL_BOOST := 1.2
-## 4/12 sera (Stefano): gare a 6 auto, cioe' 5 avversari. 10/12 (Stefano): 10 auto, il giocatore e 9 avversari.
+## 4/12 evening (Stefano): 6-car races, i.e. 5 rivals. 10/12 (Stefano): 10 cars, the player and 9 rivals.
 const RIVALS := 9
-## 10/12: avversari di questa gara; le prove automatiche possono cambiarli con --rivali=N (confronto degli FPS)
+## 10/12: rivals of this race; the automatic tests can change them with --rivali=N (FPS comparison)
 var rivali := RIVALS
 const RIVAL_COLORS := [Color(0.1, 0.85, 0.3), Color(1, 0.55, 0.05), Color(0.1, 0.55, 1), Color(0.95, 0.85, 0.1), Color(0.6, 0.2, 0.9),
 	Color(0.05, 0.8, 0.8), Color(0.95, 0.95, 0.95), Color(0.55, 0.35, 0.15), Color(0.9, 0.2, 0.15)]
 ## Each rival's own line on the road (m right of the racing line); the grid puts the even rivals on
 ## the left, the odd ones and the player (last, 10th) on the right.
 const RIVAL_LANES := [-1.8, 1.6, -0.9, 0.9, -1.4, 1.3, -0.6, 0.5, -1.1]
-## 10/12/2026 (Stefano): i piloti hanno un nome, non piu' quello dell'auto. Nomi comuni e classici, inventati (non di
-## piloti veri): 3 americani, 2 giapponesi, 2 spagnoli, 2 italiani (il francese tolto da Stefano).
-## [nome intero, nome corto per la classifica]
+## 10/12/2026 (Stefano): the drivers have a name, no longer the car's. Common, classic, invented names (not
+## real drivers): 3 Americans, 2 Japanese, 2 Spanish, 2 Italians (the French one removed by Stefano).
+## [full name, short name for the standings]
 const RIVAL_NAMES := [["Mike Johnson", "M. JOHNSON"], ["Tom Miller", "T. MILLER"], ["Steve Wilson", "S. WILSON"],
 	["Hiroshi Tanaka", "H. TANAKA"], ["Takeshi Suzuki", "T. SUZUKI"], ["Carlos Garcia", "C. GARCIA"],
 	["Javier Martinez", "J. MARTINEZ"], ["Marco Rossi", "M. ROSSI"], ["Luca Bianchi", "L. BIANCHI"]]
 
 
-## Nome del pilota avversario numero i (0-8): intero per la fine gara, corto per la classifica.
+## Name of rival driver number i (0-8): full for the end of the race, short for the standings.
 static func nome_pilota(i: int, intero: bool) -> String:
 	return String(RIVAL_NAMES[i % RIVAL_NAMES.size()][0 if intero else 1])
 const CHECKPOINT_RADIUS := 16.0
@@ -123,7 +123,7 @@ const RACER_STALL_TIME := 8.0
 ## Wrong way: the player drives against the race above this speed (m/s) for this many seconds.
 const WRONG_WAY_SPEED := 8.0
 const WRONG_WAY_TIME := 1.5
-## Money by finishing place (Stefano 4/12 sera: "un metodo piu' equo"). 10/12 (Stefano, gare a 10 auto): 1st 8000,
+## Money by finishing place (Stefano 4/12 evening: "a fairer method"). 10/12 (Stefano, 10-car races): 1st 8000,
 ## 2nd 5000, 3rd 3000, 4th 1000; from 5th on nothing. A race lost on time pays nothing.
 const PRIZES := [8000, 5000, 3000, 1000]
 ## Reputation (Stefano): a win and drifts (v0.19 combo): every drift
@@ -163,20 +163,20 @@ var lap_points := 1
 ## car -> race_time at the end of each lap it completed
 var _lap_ends := {}
 var _auto_fermo := 0.0
-## 6/12/2026: secondi di corsa dopo il traguardo prima del menu, e il risultato da mostrare.
+## 6/12/2026: seconds of driving after the finish line before the menu, and the result to show.
 const FINISH_ROLL := 2.5
 var _fine_t := 0.0
 var _fine_gara := []
 var player_wp := 1  # index in race_path, for the race position
 var _wrong_way_t := 0.0
 var finish_order: Array[Car] = []
-## 10/12/2026 (Stefano): distacchi in classifica senza checkpoint. Punti di misura sul race_path (indici): nei
-## circuiti al 33%, 66% e 100% di ogni giro, nei percorsi al 30%, 60%, 90% e all'arrivo. _intertempi: auto -> tempi
-## di gara a cui ha passato ognuno di quei punti, in ordine.
+## 10/12/2026 (Stefano): gaps in the standings without checkpoints. Measuring points on the race_path (indices): on
+## circuits at 33%, 66% and 100% of each lap, on routes at 30%, 60%, 90% and at the finish. _intertempi: car -> race
+## times at which it passed each of those points, in order.
 var _punti_intertempo: Array[int] = []
-var _ultimo_ordine := []   # 10/12: auto nell'ordine dell'ultima classifica (per la schermata di fine gara)
+var _ultimo_ordine := []   # 10/12: cars in the order of the last standings (for the end-of-race screen)
 var _intertempi := {}
-var _arrivi := {}   # auto -> tempo d'arrivo (classifica, 5/12)
+var _arrivi := {}   # car -> finishing time (standings, 5/12)
 var _off_track_t := {}
 var _racer_stall := {}  # racer -> [wp_index, seconds without reaching the next point]
 var _warn_t := 0.0
@@ -209,7 +209,7 @@ const CAM_FOV_NITRO := 76.0
 ## v0.31 (Stefano 22/11/2026): the driver's seat view is gone (it needed every car's interior
 ## redone by hand) and so are the arrow keys, sideways look included.
 enum CamView { CHASE, CLOSE, HOOD, BUMPER }
-const CAM_VIEW_NAMES := ["CAMERA BASE", "CAMERA RAVVICINATA", "CAMERA COFANO", "CAMERA PARAURTI"]
+const CAM_VIEW_NAMES := ["CHASE CAMERA", "CLOSE CAMERA", "HOOD CAMERA", "BUMPER CAMERA"]
 const CAM_CLOSE_DIST := 5.4
 const CAM_CLOSE_HEIGHT := 2.2
 ## Field of view from the bonnet and the bumper: a little wider, to feel the speed.
@@ -226,20 +226,20 @@ var _car_box := AABB(Vector3(-0.95, 0.4, -2.1), Vector3(1.9, 1.15, 4.2))
 var autotest := false
 var screenshot_dir := ""
 var _test_t := 0.0
-## 10/12/2026 (prova New Delhi, Stefano: "almeno 30 auto a giro devono incrociare i nostri giocatori"): auto del
-## traffico passate a meno di 15 m dal giocatore, per giro (solo nelle prove automatiche).
+## 10/12/2026 (New Delhi test, Stefano: "at least 30 cars per lap must cross our players"): traffic cars
+## passed within 15 m of the player, per lap (only in the automatic tests).
 var _incrociate := {}
 var _incrociate_giri: Array[int] = []
 var _shots_taken := 0
 var _aidshot_t := 0.0
 var _auto_wp := 1
 var _taglio_provato := false
-## 10/12 prova del tasto B (--provareset=tetto|muso): 0 da fare, 1 auto buttata fuori strada, 2 B premuto, 3 fatto
+## 10/12 test of the B key (--provareset=tetto|muso): 0 to do, 1 car thrown off the road, 2 B pressed, 3 done
 var _prova_reset := 0
 var _foto_fine := 0.0
-## 10/12/2026 (Stefano): campanelle del conto alla rovescia (assets/audio/conto_*.wav, tools/suoni/campanelle_partenza.py)
+## 10/12/2026 (Stefano): countdown bells (assets/audio/conto_*.wav, tools/suoni/campanelle_partenza.py)
 var _campanella: AudioStreamPlayer
-## 10/12 prove dei danni (--provaurti, --provadanni): passo, tempo, muro di prova, velocita' massima vista
+## 10/12 damage tests (--provaurti, --provadanni): step, time, test wall, top speed seen
 var _prova_danni := 0
 var _prova_danni_t := 0.0
 var _muro: StaticBody3D
@@ -257,7 +257,7 @@ var _max_push := 0.0
 
 
 func _ready() -> void:
-	StileB2.install(get_tree())   # Tropical Race: parametri B2 registrati prima che il circuito carichi le piante nostre
+	StileB2.install(get_tree())   # Tropical Race: B2 parameters registered before the circuit loads our own plants
 	rng.seed = Time.get_ticks_usec()
 	DisplayServer.screen_set_keep_on(true)
 	var args := OS.get_cmdline_user_args()
@@ -265,8 +265,8 @@ func _ready() -> void:
 	for a in args:
 		if a.begins_with("--rivali=") and autotest: rivali = clampi(int(a.substr(9)), 0, RIVALS)
 		if a == "--senzadanni" and autotest: Car.danni_attivi = false
-		if a == "--baffi" and autotest: Car.baffi_attivi = true   # 11/12: prova dei baffi degli avversari
-		if a == "--senzavisivi" and autotest: DanniVisivi.attivi = false   # 11/12: FPS senza i danni visibili
+		if a == "--baffi" and autotest: Car.baffi_attivi = true   # 11/12: test of the rivals' whiskers
+		if a == "--senzavisivi" and autotest: DanniVisivi.attivi = false   # 11/12: FPS without the visible damage
 	if autotest:
 		rng.seed = 1234  # same city traffic and rivals on every test run
 	for a in args:
@@ -317,18 +317,18 @@ func _ready() -> void:
 	ComicStyle.setup_environment(self, city.night)
 	Luce.tara(self, city.night)   # 5/12: sole, cielo ed esposizione a valori realistici (scripts/luce.gd)
 	Ora.leggi_argomenti()
-	Meteo.applica(self, level, city.night or Ora.e_notte())   # 5/12: dado del meteo, cielo e luce (scripts/meteo.gd)
-	Ora.applica(self, city.night)   # 6/12 notte: giorno, alba, tramonto o notte scelti nel menu (scripts/ora.gd)
+	Meteo.applica(self, level, city.night or Ora.e_notte())   # 5/12: weather dice, sky and light (scripts/meteo.gd)
+	Ora.applica(self, city.night)   # 6/12 night: day, dawn, sunset or night chosen in the menu (scripts/ora.gd)
 	ComicStyle.add_stylize_pass(camera)
-	if StileFumetto.attivo():   # 11/12: stile "fumetto americano moderno", acceso di base (-- --stileb2 per spegnerlo)
+	if StileFumetto.attivo():   # 11/12: "modern American comic" style, on by default (-- --stileb2 to turn it off)
 		StileFumetto.ambiente(self, level, Ora.buio(city.night))
 		StileFumetto.inchiostro(camera)
 	camera.far = city.view_distance
 	Perf.apply(self, camera, city)
-	Perf.night_level = Ora.buio(city.night)   # 6/12 notte: fari accesi anche nelle notti scelte dal menu
+	Perf.night_level = Ora.buio(city.night)   # 6/12 night: headlights on in the nights chosen from the menu too
 	await _loading("Final touches", (steps.size() + 1) / total)
 	ComicStyle.install(get_tree())
-	# Tropical Race (4/12): tutto nello stile B2 (toon a fasce + contorno), con la direzione del sole del livello
+	# Tropical Race (4/12): everything in style B2 (banded toon + outline), with the level's sun direction
 	var dir_sole := Vector3(0.5, 0.7, 0.5)
 	for n in find_children("*", "DirectionalLight3D", true, false):
 		dir_sole = (n as DirectionalLight3D).global_transform.basis.z.normalized(); break
@@ -425,7 +425,7 @@ func _request_car_models() -> Array[String]:
 	return paths
 
 
-## Freezes the race (countdown included) behind the "GARA IN PAUSA" panel. Called by the MENU
+## Freezes the race (countdown included) behind the "PAUSED" panel. Called by the MENU
 ## button and when the game window loses focus, so the clock never runs while the player can't drive.
 func pause_race() -> void:
 	if state != "countdown" and state != "race":
@@ -492,7 +492,7 @@ func _setup_input() -> void:
 		"cam_next": [KEY_V],
 		"aid_abs": [KEY_R],
 		"aid_tcs": [KEY_T],
-		"reset_car": [KEY_B],   # 6/12 sera: ripristino manuale dell'auto (R e' gia' l'ABS)
+		"reset_car": [KEY_B],   # 6/12 evening: manual car reset (R is already the ABS)
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -581,11 +581,11 @@ func _make_car(kind: Car.Driver, paint: Color, body := "") -> Car:
 	return c
 
 
-## 10/12/2026 (Stefano): danni. Al 100% ritiro forzato: per il giocatore la gara finisce senza premio, un avversario si
-## ferma e in classifica e' DNF.
+## 10/12/2026 (Stefano): damage. At 100% forced retirement: for the player the race ends without a prize, a rival
+## stops and is DNF in the standings.
 func _on_danni(quanto: float, totale: float, c: Car) -> void:
 	if autotest:
-		print("[autotest] DANNI %s +%.1f%% -> %.1f%% a %.0f km/h" % ["player" if c == player else nome_pilota(int(c.get_meta("pilota", 0)), false), quanto, totale, absf(c.speed) * 3.6])
+		print("[autotest] DANNI %s +%.1f%% -> %.1f%% at %.0f km/h" % ["player" if c == player else nome_pilota(int(c.get_meta("pilota", 0)), false), quanto, totale, absf(c.speed) * 3.6])
 	if c == player and state == "race":
 		if totale >= 100.0:
 			finish_order.erase(player)
@@ -601,11 +601,11 @@ Prize: 0 $"]
 
 func _start() -> void:
 	countdown = 3.5
-	# 11/12 sera (Stefano, NR_Countdown_V2): lo stesso "tick" su 3, 2 e 1 e il "go" al via, suonati uno per volta
-	# all'istante esatto in cui cambia il numero (al posto delle trombe da stadio)
+	# 11/12 evening (Stefano, NR_Countdown_V2): the same "tick" on 3, 2 and 1 and the "go" at the start, played one at a time
+	# at the exact instant the number changes (instead of the stadium horns)
 	for nome in ["countdown_tick", "countdown_go"]:
 		_suoni_conto[nome] = load("res://assets/audio/%s.wav" % nome)
-	Car._registro = null   # 11/12: il registro dei danni ricomincia a ogni gara (user://registro_danni.log)
+	Car._registro = null   # 11/12: the damage log starts again at every race (user://registro_danni.log)
 	var grid := city.start_grid(rivali + 1)
 	var rivals := _rivals if not _rivals.is_empty() else Car.rival_bodies()
 	for i in rivali:
@@ -617,15 +617,15 @@ func _start() -> void:
 		# same side it starts on (v0.29: the rival beside the player used to aim across its lane).
 		r.lane_offset = RIVAL_LANES[i] + rng.randf_range(-0.4, 0.4)
 		# 4/12/2026: the garage cars went from 210-265 to 250-270 km/h; the rivals rise by the same share (+9%)
-		# 6/12 sera (Stefano: avversari "indietrissimo"): piu' veloci in rettilineo e con piu' spinta (prima 62 + i e x1,2)
-		# 10/12: con 9 avversari la stessa forbice di prima (64-68,8 m/s), a passi piu' piccoli
+		# 6/12 evening (Stefano: rivals "far behind"): faster on the straights and with more thrust (before 62 + i and x1.2)
+		# 10/12: with 9 rivals the same range as before (64-68.8 m/s), in smaller steps
 		r.max_speed = (64.0 + i * 0.6) * RIVAL_BOOST
 		r.set_meta("pilota", i)
 		r.engine_force *= RIVAL_BOOST * 1.2
 		racers.append(r)
 	player = _make_car(Car.Driver.PLAYER, Color(0.95, 0.1, 0.5))
 	player.place(grid[rivali][0], grid[rivali][1])
-	player.manual_recovery = not autotest   # le prove automatiche tengono il ripristino da solo
+	player.manual_recovery = not autotest   # the automatic tests keep the automatic reset
 	_apply_aids()
 	# The racing line on the road shows the way; the floating arrow only where there is none.
 	if city.guide:
@@ -668,8 +668,8 @@ func _process(delta: float) -> void:
 		"loading":
 			return
 		"countdown":
-			# 11/12 (Stefano: pause diverse tra il 2, l'1 e il via): il conto alla rovescia segue l'orologio vero, non i
-			# fotogrammi; le pause del gioco (menu, finestra non attiva) non contano.
+			# 11/12 (Stefano: different pauses between the 2, the 1 and the go): the countdown follows the real clock, not the
+			# frames; game pauses (menu, inactive window) do not count.
 			var adesso := Time.get_ticks_usec()
 			countdown -= delta if _conto_orologio < 0 else (adesso - _conto_orologio) / 1e6
 			_conto_orologio = adesso
@@ -714,7 +714,7 @@ func _check_wrong_way(delta: float) -> void:
 		dir.y = 0.0
 		var v := player.linear_velocity
 		v.y = 0.0
-		if dir.length() > 0.1 and v.length() > WRONG_WAY_SPEED and best < 25.0:   # 8/12: non sui tagli e sulle strade interne
+		if dir.length() > 0.1 and v.length() > WRONG_WAY_SPEED and best < 25.0:   # 8/12: not on the shortcuts and the inner roads
 			wrong = v.normalized().dot(dir.normalized()) < -0.5
 	_wrong_way_t = clampf(_wrong_way_t + (delta if wrong else -2.0 * delta), 0.0, WRONG_WAY_TIME)
 	if wrong and _wrong_way_t >= WRONG_WAY_TIME:
@@ -725,11 +725,11 @@ func _check_wrong_way(delta: float) -> void:
 		hud.set_wrong_way(false)
 
 
-## 10/12: un rintocco a ogni secondo del conto alla rovescia, ognuno con la sua nota, e uno piu' acuto e lungo al via.
+## 10/12: a chime at every second of the countdown, each with its own note, and a higher, longer one at the start.
 func _suona_conto(n: int) -> void:
 	var nome := "countdown_tick" if n >= 1 and n <= 3 else "countdown_go"
-	# 11/12 (Stefano: "pause diverse tra il 2, l'1 e il via"): i suoni si caricano tutti prima del conto alla rovescia
-	# (_prepara_conto), non dal disco nel momento in cui devono suonare
+	# 11/12 (Stefano: "different pauses between the 2, the 1 and the go"): the sounds are all loaded before the countdown
+	# (_prepara_conto), not from disk at the moment they must play
 	var stream: AudioStream = _suoni_conto.get(nome) if _suoni_conto.has(nome) else load("res://assets/audio/%s.wav" % nome)
 	if stream == null:
 		return
@@ -739,7 +739,7 @@ func _suona_conto(n: int) -> void:
 		add_child(_campanella)
 	_campanella.stream = stream
 	_campanella.play()
-	if autotest: print("[autotest] campanella %s a %.2f s dal via (orologio %.3f s)" % [nome, countdown - 0.5, Time.get_ticks_usec() / 1e6])
+	if autotest: print("[autotest] bell %s at %.2f s from the start (clock %.3f s)" % [nome, countdown - 0.5, Time.get_ticks_usec() / 1e6])
 
 
 func _go() -> void:
@@ -763,7 +763,7 @@ func _physics_process(_delta: float) -> void:
 		if _prova_danni > 0 and _prova_danni < 99:
 			player.in_throttle = 0.0; player.in_brake = 0.0; player.in_steer = 0.0; player.in_handbrake = false
 			if OS.get_cmdline_user_args().has("--provadanni") and _prova_danni >= 2:
-				player.in_throttle = 1.0   # prova del 90%: gas a fondo, non deve passare i 40 km/h
+				player.in_throttle = 1.0   # 90% test: full throttle, it must not go past 40 km/h
 			return
 		if _prova_reset == 1 or _prova_reset == 2:
 			player.in_throttle = 0.0; player.in_brake = 0.0; player.in_steer = 0.0; player.in_handbrake = false
@@ -780,7 +780,7 @@ func _physics_process(_delta: float) -> void:
 func _race_logic(delta: float) -> void:
 	_off_track_logic(delta)
 	_racer_stall_logic(delta)
-	# Prove automatiche (6/12): l'autopilota non sa fare retromarcia; se resta fermo contro il guardrail lo si rimette in strada.
+	# Automatic tests (6/12): the autopilot cannot reverse; if it stays stuck against the guardrail it is put back on the road.
 	if autotest:
 		_auto_fermo = _auto_fermo + delta if absf(player.speed) < 1.0 else 0.0
 		if _auto_fermo > 5.0 and player_wp < race_path.size() - 1:
@@ -791,7 +791,7 @@ func _race_logic(delta: float) -> void:
 	_checkpoints_logic()
 	if state != "race":
 		return
-	# _drift_logic(delta)   # 4/12 sera (Stefano): la reputazione non serve piu' (niente punti per le derapate)
+	# _drift_logic(delta)   # 4/12 evening (Stefano): reputation is no longer needed (no points for drifting)
 
 
 ## Keeps every car inside the level: past OFF_TRACK_WARN metres beyond the guardrail the player
@@ -827,9 +827,9 @@ static func _segment_distance(p: Vector3, a: Vector3, b: Vector3) -> float:
 	return p.distance_to(a + ab * t)
 
 
-## 6/12 sera (Stefano: "un tasto per il ripristino dell'auto manuale. Non dobbiamo rimettere in strada l'auto da sola in
-## automatico, la facciamo mettere in manuale dal giocatore"): B rimette l'auto del giocatore ferma sulla strada, nel
-## punto piu' vicino e nel senso di gara. Vale anche da ribaltati o incastrati.
+## 6/12 evening (Stefano: "a key for the manual car reset. We must not put the car back on the road by itself
+## automatically, we let the player do it manually"): B puts the player's car back on the road, stopped, at the
+## nearest point and in the race direction. It also works when rolled over or stuck.
 func _reset_player() -> void:
 	var spot := city.recovery_point(player.global_position)
 	var facing: Vector3 = spot[1]
@@ -838,7 +838,7 @@ func _reset_player() -> void:
 	player.place(spot[0], facing)
 	_off_track_t[player] = 0.0
 	hud.flash("Back on track", 1.2)
-	if autotest: print("[autotest] B premuto: auto messa a %s (dopo: %s)" % [spot[0].round(), player.global_position.round()])
+	if autotest: print("[autotest] B pressed: car placed at %s (after: %s)" % [spot[0].round(), player.global_position.round()])
 	cam_yaw = player.heading()
 	_snap_camera()
 
@@ -846,7 +846,7 @@ func _reset_player() -> void:
 func _off_track_logic(delta: float) -> void:
 	for c: Car in [player] + racers:
 		if c.ritirata:
-			continue   # 10/12: un'auto ritirata resta dove si e' fermata
+			continue   # 10/12: a retired car stays where it stopped
 		var d := city.off_track_distance(c.global_position)
 		var t: float = _off_track_t.get(c, 0.0)
 		t = t + delta if d > OFF_TRACK_LIMIT else 0.0
@@ -856,8 +856,8 @@ func _off_track_logic(delta: float) -> void:
 				hud.flash("Back on track!", 1.0)
 				_warn_t = 1.0
 		if c == player and player.manual_recovery:
-			# niente rimessa in strada automatica: solo il promemoria del tasto
-			# 8/12 sera: fuori strada si puo' girare liberi (strade interne, tagli); il promemoria solo ad auto ferma
+			# no automatic return to the road: only the key reminder
+			# 8/12 evening: off the road you can drive around freely (inner roads, shortcuts); the reminder only when the car is stopped
 			if (t > OFF_TRACK_TIME or d > OFF_TRACK_FAR) and _warn_t <= 0.0 and player.linear_velocity.length() < 1.5:
 				hud.flash("Press B to reset the car", 1.5)
 				_warn_t = 3.0
@@ -868,7 +868,7 @@ func _off_track_logic(delta: float) -> void:
 			var facing: Vector3 = spot[1]
 			if c == player and race_path.size() > 1:
 				# Towards the next checkpoint, not the way the car happened to point when it left
-				# the road (Stefano: "9 volte su 10 ci rimette nel senso sbagliato di marcia").
+				# the road (Stefano: "9 times out of 10 it puts us back facing the wrong way").
 				var ahead := _race_direction(spot[0])
 				if facing.dot(ahead) < 0.0:
 					facing = -facing
@@ -924,16 +924,16 @@ func _checkpoints_logic() -> void:
 		if player.global_position.distance_to(race_path[k]) < CHECKPOINT_RADIUS:
 			player_wp = k + 1
 			break
-	# 8/12 sera (Stefano: "se passo dentro ai paesini e scappo fuori dall'altra parte del circuito il sistema mi dice
-	# che il giro non e' valido... se un giocatore vuole tagliare e' libero di farlo"): chi lascia il circuito e ci
-	# rientra piu' avanti (fino a 6 decimi di giro) riprende da li', purche' stia andando nel senso di gara.
+	# 8/12 evening (Stefano: "if I go through the villages and come out on the other side of the circuit the system tells me
+	# the lap is not valid... if a player wants to cut, they are free to do it"): whoever leaves the circuit and
+	# rejoins it further on (up to 6 tenths of a lap) carries on from there, as long as they are going in the race direction.
 	if player_wp < race_path.size() - 1 and player.global_position.distance_to(race_path[player_wp]) > 30.0:
 		var vel := player.linear_velocity; vel.y = 0.0
 		for k in range(player_wp + PLAYER_WP_LOOKAHEAD, mini(player_wp + int(lap_points * 0.6), race_path.size() - 1)):
 			if player.global_position.distance_to(race_path[k]) < CHECKPOINT_RADIUS:
 				var avanti := race_path[k + 1] - race_path[k]; avanti.y = 0.0
 				if vel.length() > 2.0 and vel.normalized().dot(avanti.normalized()) > 0.2:
-					if autotest: print("[autotest] TAGLIO da wp %d a wp %d" % [player_wp, k + 1])
+					if autotest: print("[autotest] SHORTCUT from wp %d to wp %d" % [player_wp, k + 1])
 					player_wp = k + 1
 					break
 	for c: Car in [player] + racers:
@@ -948,9 +948,9 @@ func _checkpoints_logic() -> void:
 		var prize: int = PRIZES[pos - 1] if pos <= PRIZES.size() else 0
 		SaveGame.money += prize
 		if won and not SaveGame.wins.has(level):
-			SaveGame.wins.append(level)   # le vittorie aprono i circuiti successivi (Main.unlocked)
+			SaveGame.wins.append(level)   # wins unlock the next circuits (Main.unlocked)
 		SaveGame.save_game()
-		# 6/12/2026 (Stefano): passato il traguardo l'auto corre ancora un paio di secondi, poi il menu di fine gara.
+		# 6/12/2026 (Stefano): past the finish line the car keeps driving for a couple of seconds, then the end-of-race menu.
 		_fine_gara = [won, "%d%s PLACE" % [pos, ["ST", "ND", "RD"][pos - 1] if pos <= 3 else "TH"], "Time %s\nPrize: %d $" % [_fmt_time(race_time), prize]]
 		_fine_t = FINISH_ROLL
 		state = "finish"
@@ -1232,7 +1232,7 @@ func _test_limit() -> float:
 
 
 func _car_name(c: Car) -> String:
-	return "giocatore" if c == player else ("rivale %d" % racers.find(c) if c.driver == Car.Driver.RACER else "?")
+	return "player" if c == player else ("rival %d" % racers.find(c) if c.driver == Car.Driver.RACER else "?")
 
 
 ## Test of the crash physics (--ram): throws the player sideways into the nearest driving
@@ -1253,9 +1253,9 @@ func _ram_traffic() -> void:
 	print("[autotest] RAM after 0.6s: traffic v=%.1f crashed=%s up=%.2f | player v=%.1f up=%.2f" % [best.linear_velocity.length(), best.crashed, best.global_transform.basis.y.y, player.linear_velocity.length(), player.global_transform.basis.y.y])
 
 
-## 10/12/2026 prova del tasto B (Stefano: "ero quasi in verticale contro una parete e non e' successo niente"): butta
-## l'auto fuori strada ribaltata (tetto) o col muso in su (muso), aspetta che si fermi, preme davvero B (evento di
-## tastiera, come il giocatore) e misura dove e come e' finita. Con --shots fa le foto prima e dopo.
+## 10/12/2026 test of the B key (Stefano: "I was almost vertical against a wall and nothing happened"): throws
+## the car off the road upside down (tetto) or nose up (muso), waits for it to stop, really presses B (a keyboard
+## event, like the player) and measures where and how it ended up. With --shots it takes photos before and after.
 func _prova_reset_passo(tipo: String, delta: float) -> void:
 	_prova_reset_t += delta
 	var m := city as Mountain
@@ -1269,23 +1269,23 @@ func _prova_reset_passo(tipo: String, delta: float) -> void:
 		var p: Vector3 = m.pts[k] + m._right(k) * (m.rail_offset + 6.0)
 		player.global_transform = Transform3D(b, Vector3(p.x, m.ground_height(p.x, p.z) + 2.5, p.z))
 		player.linear_velocity = Vector3.ZERO; player.angular_velocity = Vector3.ZERO
-		print("[autotest] PROVA RESET %s: auto buttata fuori strada a %s" % [tipo, player.global_position.round()])
+		print("[autotest] RESET TEST %s: car thrown off the road at %s" % [tipo, player.global_position.round()])
 	elif _prova_reset == 1 and _prova_reset_t > 3.0:
-		print("[autotest] PROVA RESET prima di B: %s" % _stato_reset())
+		print("[autotest] RESET TEST before B: %s" % _stato_reset())
 		if screenshot_dir != "": get_viewport().get_texture().get_image().save_png("%s/reset_%s_prima.png" % [screenshot_dir, tipo])
 		for giu in [true, false]:
 			var ev := InputEventKey.new(); ev.physical_keycode = KEY_B; ev.keycode = KEY_B; ev.pressed = giu
 			Input.parse_input_event(ev)
 		_prova_reset = 2; _prova_reset_t = 0.0
 	elif _prova_reset == 2 and _prova_reset_t > 0.5:
-		print("[autotest] PROVA RESET dopo B: %s" % _stato_reset())
+		print("[autotest] RESET TEST after B: %s" % _stato_reset())
 		if screenshot_dir != "": get_viewport().get_texture().get_image().save_png("%s/reset_%s_dopo.png" % [screenshot_dir, tipo])
 		_prova_reset = 3
 		player.manual_recovery = false
 
 
-## 10/12/2026 prova d'urto: un muro fisso davanti all'auto, l'auto lanciata dritta contro il muro a URTI_PROVA km/h,
-## uno ogni 3 s. Il danno lo stampa _on_danni ([autotest] DANNI ...): si confronta con Car.danno_urto().
+## 10/12/2026 crash test: a fixed wall in front of the car, the car launched straight at the wall at URTI_PROVA km/h,
+## one every 3 s. The damage is printed by _on_danni ([autotest] DANNI ...): it is compared with Car.danno_urto().
 func _prova_urti_passo(delta: float) -> void:
 	_prova_danni_t += delta
 	if _prova_danni == 0:
@@ -1293,12 +1293,12 @@ func _prova_urti_passo(delta: float) -> void:
 		_prova_danni = 1; _prova_danni_t = 99.0
 	var k := (_prova_danni - 1) / 2
 	if k >= URTI_PROVA.size():
-		print("[autotest] PROVA URTI finita: danni totali %.1f%%" % player.danni)
+		print("[autotest] CRASH TEST over: total damage %.1f%%" % player.danni)
 		_prova_danni = 99
 		return
 	var m := city as Mountain
 	if _prova_danni % 2 == 1 and _prova_danni_t > 3.0:
-		# metti l'auto ferma sulla strada e il muro 12 m davanti
+		# put the car stopped on the road and the wall 12 m ahead
 		player.danni = 0.0
 		var kk := m._k(m.nearest(player.global_position) + 40)
 		var f: Vector3 = m.tangents[kk]; f.y = 0.0; f = f.normalized()
@@ -1311,17 +1311,17 @@ func _prova_urti_passo(delta: float) -> void:
 		_prova_danni += 1; _prova_danni_t = 0.0
 	elif _prova_danni % 2 == 0 and _prova_danni_t > 0.1 and _prova_danni_t < 0.2:
 		player.linear_velocity = -player.global_transform.basis.z * URTI_PROVA[k] / 3.6
-		print("[autotest] PROVA URTI: lanciata a %.0f km/h, attesi %.1f%%" % [URTI_PROVA[k], Car.danno_urto(URTI_PROVA[k])])
+		print("[autotest] CRASH TEST: launched at %.0f km/h, expected %.1f%%" % [URTI_PROVA[k], Car.danno_urto(URTI_PROVA[k])])
 		_prova_danni_t = 0.2
 	elif _prova_danni % 2 == 0 and _prova_danni_t > 2.5:
-		# 11/12: foto dopo ogni urto (i danni visibili si sommano: player.danni torna a 0, la lamiera no)
+		# 11/12: photo after every hit (the visible damage adds up: player.danni goes back to 0, the sheet metal does not)
 		if screenshot_dir != "":
 			get_viewport().get_texture().get_image().save_png("%s/urto_%d_%03d.png" % [screenshot_dir, k, int(URTI_PROVA[k])])
 		_prova_danni += 1; _prova_danni_t = 99.0
 
 
-## 10/12 prova del 90% e del 100%: danni a 89 + un urto leggero, poi gas a fondo per 8 s (non oltre 40 km/h), poi altri
-## danni fino a 100: gara finita per ritiro (WRECKED), niente premio.
+## 10/12 test of 90% and 100%: damage at 89 + a light hit, then full throttle for 8 s (no more than 40 km/h), then more
+## damage up to 100: race over by retirement (WRECKED), no prize.
 func _prova_danni_passo(delta: float) -> void:
 	_prova_danni_t += delta
 	if _prova_danni == 0:
@@ -1335,12 +1335,12 @@ func _prova_danni_passo(delta: float) -> void:
 	elif _prova_danni == 2:
 		_vel_max_danni = maxf(_vel_max_danni, player.speed * 3.6)
 		if _prova_danni_t > 8.0:
-			print("[autotest] PROVA 90%%: danni %.0f%%, velocita' massima in 8 s di gas a fondo %.1f km/h" % [player.danni, _vel_max_danni])
+			print("[autotest] 90%% TEST: damage %.0f%%, top speed in 8 s of full throttle %.1f km/h" % [player.danni, _vel_max_danni])
 			if screenshot_dir != "": get_viewport().get_texture().get_image().save_png("%s/danni_91.png" % screenshot_dir)
 			player.aggiungi_danno(20.0)
 			_prova_danni = 3; _prova_danni_t = 0.0
 	elif _prova_danni == 3 and _prova_danni_t > 0.3:
-		print("[autotest] PROVA 100%%: danni %.0f%%, ritirata=%s, stato=%s, premio in arrivo=%s" % [player.danni, player.ritirata, state, _fine_gara])
+		print("[autotest] 100%% TEST: damage %.0f%%, retired=%s, state=%s, prize on arrival=%s" % [player.danni, player.ritirata, state, _fine_gara])
 		_prova_danni = 99
 
 
@@ -1349,7 +1349,7 @@ func _stato_reset() -> String:
 	var k := m.nearest(player.global_position)
 	var dal_centro := absf((player.global_position - m.pts[k]).dot(m._right(k)))
 	var dir := _race_direction(player.global_position)
-	return "dal centro strada %.1f m (asfalto fino a %.1f), sopra la strada %.1f m, dritta %.2f, verso la gara %.2f, velocita' %.1f" % [
+	return "from the road centre %.1f m (asphalt up to %.1f), above the road %.1f m, upright %.2f, towards the race %.2f, speed %.1f" % [
 		dal_centro, m.road_half, player.global_position.y - m.pts[k].y, player.global_transform.basis.y.y,
 		(-player.global_transform.basis.z).normalized().dot(dir.normalized()), player.linear_velocity.length()]
 
@@ -1363,19 +1363,19 @@ func _autotest_tick(delta: float) -> void:
 	if int(_test_t * 2.0) != int((_test_t - delta) * 2.0):
 		print("[autotest] t=%.1f state=%s speed=%.1f wp=%d lap=%d pos=%s wheels=%d up=%.2f in=(%.1f,%.1f,%.1f,%s)" % [_test_t, state, player.speed, player_wp, _laps_done(player), player.global_position.round(), player.wheels_on_ground, player.global_transform.basis.y.y, player.in_throttle, player.in_brake, player.in_steer, player.in_handbrake])
 	for a in OS.get_cmdline_user_args():
-		# 10/12: --fotoa=40,90,150 foto della gara a quei secondi (classifica coi distacchi)
+		# 10/12: --fotoa=40,90,150 photos of the race at those seconds (standings with the gaps)
 		if a.begins_with("--fotoa=") and screenshot_dir != "":
 			for v in a.substr(8).split(","):
 				if _test_t >= float(v) and _test_t - delta < float(v):
 					get_viewport().get_texture().get_image().save_png("%s/gara_%s_%03d.png" % [screenshot_dir, level, int(float(v))])
-		# 8/12 sera, prova dei tagli: --provataglio=N dopo 8 secondi sposta l'auto N centesimi di giro piu' avanti,
-		# come se fosse rientrata sul circuito da una strada interna; il giro deve contare lo stesso.
+		# 8/12 evening, shortcut test: --provataglio=N after 8 seconds moves the car N hundredths of a lap further on,
+		# as if it had rejoined the circuit from an inner road; the lap must still count.
 		if a.begins_with("--provataglio=") and state == "race" and _test_t > 8.0 and not _taglio_provato:
 			_taglio_provato = true
 			var kk := mini(player_wp + int(lap_points * float(a.substr(14)) / 100.0), race_path.size() - 3)
 			player.place(race_path[kk] + Vector3(0, 0.6, 0), race_path[kk + 1] - race_path[kk])
 			_auto_wp = kk + 1
-			print("[autotest] prova taglio: auto spostata da wp %d a wp %d" % [player_wp, kk])
+			print("[autotest] shortcut test: car moved from wp %d to wp %d" % [player_wp, kk])
 		if a == "--provaurti" and state == "race" and _test_t > 6.0 and _prova_danni < 99:
 			_prova_urti_passo(delta)
 		if a == "--provadanni" and (state == "race" or state == "finish") and _test_t > 6.0 and _prova_danni < 99:
@@ -1407,20 +1407,20 @@ func _autotest_tick(delta: float) -> void:
 		for r in racers:
 			print("[autotest]   racer wp=%d speed=%.1f pos=%s up=%.2f" % [r.wp_index, r.speed, r.global_position.round(), r.global_transform.basis.y.y])
 	if state == "end" and screenshot_dir != "" and _foto_fine < 0.5:
-		# 10/12: la foto della schermata di fine gara (classifica coi nomi), mezzo secondo dopo che e' comparsa
+		# 10/12: the photo of the end-of-race screen (standings with the names), half a second after it appeared
 		_foto_fine += delta
 		if _foto_fine >= 0.5:
 			get_viewport().get_texture().get_image().save_png("%s/fine_%s.png" % [screenshot_dir, level])
 		return
 	if state == "end" or _test_t > _test_limit():
 		print("[autotest] END state=%s title=%s text=%s" % [state, hud.end_title.text, hud.end_text.text.replace("\n", " | ")])
-		print("[autotest] auto del traffico incrociate per giro: %s" % [_incrociate_giri])
+		print("[autotest] traffic cars crossed per lap: %s" % [_incrociate_giri])
 		print("[autotest] RISULTATI %s" % [_risultati()])
-		print("[autotest] INTERTEMPI giocatore %s" % [_intertempi.get(player, [])])
-		# 11/12: anche gli avversari (per confrontare i tempi prima/dopo i cambi della loro guida)
+		print("[autotest] SPLIT TIMES player %s" % [_intertempi.get(player, [])])
+		# 11/12: the rivals too (to compare the times before/after the changes to their driving)
 		for r in racers:
 			var it: Array = _intertempi.get(r, [])
-			print("[autotest] INTERTEMPI rivale %d %s" % [int(r.get_meta("pilota", 0)), "%d punti, ultimo %.1f s" % [it.size(), it[-1]] if not it.is_empty() else "nessuno"])
+			print("[autotest] SPLIT TIMES rival %d %s" % [int(r.get_meta("pilota", 0)), "%d points, last %.1f s" % [it.size(), it[-1]] if not it.is_empty() else "none"])
 		print("[autotest] aids abs=%s tcs=%s interventions abs=%d tcs=%d" % [player.abs_on, player.tcs_on, hud.aids.abs_count, hud.aids.tcs_count])
 		print("[autotest] CONTACTS start(10s) car-car=%d, race car-car=%d (player %d), racer-traffic=%d, player pushed %.1f m off its lane in the first 8 s" % [_contacts["start_car"], _contacts["race_car"], _contacts["player_car"], _contacts["traffic"], _max_push])
 		for r in racers:
@@ -1428,24 +1428,24 @@ func _autotest_tick(delta: float) -> void:
 		get_tree().quit()
 
 
-# ---------- Tropical Race: interfaccia di guida nuova (4/12, disegnata da Stefano il 3/12) ----------
+# ---------- Tropical Race: new driving interface (4/12, designed by Stefano on 3/12) ----------
 var hud_guida: HudGuida
 var _t_classifica := 0.0
 
-## Minimappa esagonale, specchietto, cruscotto neon e classifica (hud_guida.gd) al posto di contachilometri,
-## pulsanti ABS/TCS, mappa e scritte in alto a sinistra del vecchio HUD. Restano il tempo in alto, i messaggi e la pausa.
+## Hexagonal minimap, mirror, neon dashboard and standings (hud_guida.gd) instead of the speedometer,
+## ABS/TCS buttons, map and texts at the top left of the old HUD. The time at the top, the messages and the pause stay.
 func _crea_hud_guida() -> void:
-	hud.interfaccia_nuova = true   # 8/12: il vecchio cruscotto non deve tornare dopo la pausa
+	hud.interfaccia_nuova = true   # 8/12: the old dashboard must not come back after the pause
 	for n in [hud.dashboard, hud.aids, hud.aid_tag, hud.minimap, hud.info_label, hud.pause]: n.visible = false
-	# il tempo rimasto in alto al centro (5/12: lo specchietto non c'e' piu')
+	# the time left at the top centre (5/12: the mirror is gone)
 	var k := get_viewport().get_visible_rect().size.y / 1080.0
-	hud.clock_label.visible = false; hud.clock_bonus_label.visible = false   # 6/12: niente piu' cronometro alla rovescia
+	hud.clock_label.visible = false; hud.clock_bonus_label.visible = false   # 6/12: no more countdown stopwatch
 	hud.message_label.offset_top = 160 * k; hud.message_label.offset_bottom = 240 * k
 	var strato := CanvasLayer.new(); strato.layer = 0; add_child(strato)
 	hud_guida = HudGuida.new(); strato.add_child(hud_guida); hud_guida.collega(player)
-	hud_guida.minimappa.avversari = racers   # 5/12: frecce rosse degli avversari sulla minimappa
-	# mappa del circuito: la foto dall'alto (tools/fotografa_circuito.tscn -> assets/minimappe/<circuito>.png/.json);
-	# se manca, il disegno del tracciato
+	hud_guida.minimappa.avversari = racers   # 5/12: red arrows of the rivals on the minimap
+	# circuit map: the top-down photo (tools/fotografa_circuito.tscn -> assets/minimappe/<circuit>.png/.json);
+	# if it is missing, the drawing of the track
 	var foto := "res://assets/minimappe/%s.png" % level
 	if ResourceLoader.exists(foto) and FileAccess.file_exists("res://assets/minimappe/%s.json" % level):
 		var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/minimappe/%s.json" % level))
@@ -1467,8 +1467,8 @@ func _crea_hud_guida() -> void:
 	img.generate_mipmaps()
 	hud_guida.minimappa.imposta(ImageTexture.create_from_image(img), centro, lato)
 
-## 10/12 (Stefano): classifica della schermata di fine gara, coi nomi interi dei piloti. Chi non e' ancora arrivato
-## resta nell'ordine in cui corre, senza tempo.
+## 10/12 (Stefano): standings of the end-of-race screen, with the drivers' full names. Whoever has not arrived yet
+## stays in the order they are racing in, without a time.
 func _risultati() -> Array:
 	var out := []
 	for i in _ultimo_ordine.size():
@@ -1479,7 +1479,7 @@ func _risultati() -> Array:
 	return out
 
 
-## 10/12: segna il tempo di ogni auto a ogni punto di misura che ha passato (vedi _punti_intertempo).
+## 10/12: records the time of every car at every measuring point it has passed (see _punti_intertempo).
 func _segna_intertempi() -> void:
 	for c: Car in [player] + racers:
 		var wp: int
@@ -1491,9 +1491,9 @@ func _segna_intertempi() -> void:
 		_intertempi[c] = lista
 
 
-## 10/12 (Stefano): distacco di ogni pilota in classifica, misurato all'ultimo punto che ha passato: per il primo il
-## vantaggio sul secondo, per gli altri il distacco dal primo. [testo, freccia]: freccia 1 = ha guadagnato dal punto
-## prima (verde in su), -1 = ha perso (rossa in giu'), 0 = niente freccia.
+## 10/12 (Stefano): gap of every driver in the standings, measured at the last point they passed: for the leader the
+## lead over the second, for the others the gap to the leader. [text, arrow]: arrow 1 = gained since the previous
+## point (green up), -1 = lost (red down), 0 = no arrow.
 func _distacchi(ordine: Array) -> Array:
 	var out := []
 	for i in ordine.size():
@@ -1503,11 +1503,11 @@ func _distacchi(ordine: Array) -> Array:
 	for i in ordine.size():
 		var c: Car = ordine[i]
 		if c.ritirata:
-			out[i] = ["DNF", 0]   # 10/12: ritirata per i danni
+			out[i] = ["DNF", 0]   # 10/12: retired because of damage
 			continue
 		if i == 0:
-			continue   # 10/12 (Stefano): il primo non ha distacco, si parte dal secondo
-		# il primo si misura col secondo (ai punti che il secondo ha passato), gli altri col primo
+			continue   # 10/12 (Stefano): the leader has no gap, we start from the second
+		# the leader is measured against the second (at the points the second has passed), the others against the leader
 		var mio: Array = _intertempi.get(ordine[1] if i == 0 else c, [])
 		var s := mio.size() - 1
 		if s < 0 or primo.size() <= s: continue
@@ -1516,18 +1516,18 @@ func _distacchi(ordine: Array) -> Array:
 		var freccia := 0
 		if s >= 1:
 			var prima: float = mio[s - 1] - primo[s - 1]
-			# per il primo cresce il vantaggio = guadagna; per gli altri cala il distacco = guadagna
+			# for the leader a growing lead = gaining; for the others a shrinking gap = gaining
 			var meglio := d - prima if i == 0 else prima - d
 			freccia = 1 if meglio > 0.05 else (-1 if meglio < -0.05 else 0)
 		out[i] = [testo, freccia]
 	return out
 
 
-## Classifica a destra: posizioni vere della gara (giocatore e avversari), aggiornate 4 volte al secondo.
+## Standings on the right: the real race positions (player and rivals), updated 4 times a second.
 func _aggiorna_classifica() -> void:
 	if hud_guida == null: return
-	# 5/12: tempi in alto a sinistra, a ogni fotogramma. Per ora ogni gara e' un giro solo: finito il giro, il suo
-	# tempo resta e il cronometro del giro 2 aspetta (i giri veri arrivano col numero di giri per circuito).
+	# 5/12: times at the top left, every frame. For now every race is a single lap: when the lap is over, its
+	# time stays and the lap 2 stopwatch waits (the real laps come with the number of laps per circuit).
 	var arrivato := finish_order.has(player)
 	var tempo: float = _arrivi.get(player, race_time)
 	if laps > 1:
@@ -1537,7 +1537,7 @@ func _aggiorna_classifica() -> void:
 	_t_classifica += get_process_delta_time()
 	if _t_classifica < 0.25: return
 	_t_classifica = 0.0
-	# 5/12: tempo sul giro di ognuno (per ora un giro solo: corre finche' non arriva, poi resta fermo)
+	# 5/12: everyone's lap time (for now a single lap: it runs until they arrive, then stays still)
 	for c in finish_order:
 		if not _arrivi.has(c): _arrivi[c] = race_time
 	var righe := []
@@ -1546,7 +1546,7 @@ func _aggiorna_classifica() -> void:
 		var nome: String = nome_pilota(int(r.get_meta("pilota", 0)), false)
 		righe.append([_progress(r.wp_index, r) if not r.finished else 1e9 - finish_order.find(r), nome, false, _arrivi.get(r, race_time), r])
 	if finish_order.has(player): righe[0][0] = 1e9 - finish_order.find(player)
-	# 10/12: chi si e' ritirato per i danni scende in fondo (DNF)
+	# 10/12: whoever retired because of damage drops to the bottom (DNF)
 	for rg in righe:
 		if (rg[4] as Car).ritirata: rg[0] = -1e12 + rg[0]
 	righe.sort_custom(func(a, b): return a[0] > b[0])
@@ -1559,14 +1559,14 @@ func _aggiorna_classifica() -> void:
 		var auto: Car = righe[i][4]
 		if laps > 1 and not finish_order.has(auto):
 			var ends: Array = _lap_ends.get(auto, [])
-			t = race_time - (ends[-1] if not ends.is_empty() else 0.0)   # tempo del giro in corso
+			t = race_time - (ends[-1] if not ends.is_empty() else 0.0)   # time of the current lap
 		tempi.append("DNF" if auto.ritirata else "%d:%05.2f" % [int(t) / 60, fmod(t, 60.0)])
 		if righe[i][2]: io = i
 	var titolo := "LAP %d/%d" % [mini(_laps_done(player) + 1, laps), laps] if laps > 1 else "ROUTE"
 	hud_guida.classifica.imposta(titolo, nomi, io, tempi, _distacchi(ordine))
 
 
-## 6/12/2026 (Stefano): dopo il traguardo l'auto va avanti da sola, senza gas, seguendo la strada.
+## 6/12/2026 (Stefano): after the finish line the car goes on by itself, without throttle, following the road.
 func _dopo_traguardo() -> void:
 	var m := city as Mountain
 	var avanti := player.global_position - player.global_transform.basis.z * 20.0
@@ -1581,8 +1581,8 @@ func _dopo_traguardo() -> void:
 	player.in_steer = clampf(player.global_transform.basis.x.dot(verso.normalized()) * 2.5, -1.0, 1.0)
 
 
-## 6/12/2026 (Stefano: "una scritta a terra con finish... anche nei circuiti... e a percorso"): una fascia a scacchi
-## bianchi e neri di traverso sulla strada, con FINISH dipinto subito prima, sul traguardo (nei circuiti e' la linea di partenza).
+## 6/12/2026 (Stefano: "a FINISH sign on the ground... in the circuits too... and on routes"): a band of white
+## and black chequers across the road, with FINISH painted just before it, on the finish line (on circuits it is the start line).
 func _scritta_finish() -> void:
 	if race_path.size() < 2:
 		return
@@ -1597,8 +1597,8 @@ func _scritta_finish() -> void:
 		p = m.pts[k]
 		dir = Vector3(m.tangents[k].x, 0, m.tangents[k].z).normalized()
 	var base := Transform3D(Basis.looking_at(dir, Vector3.UP), p + Vector3(0, 0.06, 0))
-	# scacchi: 2 file di quadretti
-	var img := Image.create(256, 32, false, Image.FORMAT_RGB8)   # grande: resta netta anche filtrata
+	# chequers: 2 rows of squares
+	var img := Image.create(256, 32, false, Image.FORMAT_RGB8)   # large: stays sharp even when filtered
 	for x in 256:
 		for y in 32:
 			img.set_pixel(x, y, Color(0.92, 0.92, 0.92) if (x / 16 + y / 16) % 2 == 0 else Color(0.05, 0.05, 0.05))
@@ -1622,6 +1622,6 @@ func _scritta_finish() -> void:
 	scritta.outline_modulate = Color(0.05, 0.05, 0.05)
 	scritta.double_sided = true
 	scritta.shaded = false
-	# sdraiata sulla strada, leggibile arrivando: 6 m prima della linea, nel verso della gara
+	# lying on the road, readable when arriving: 6 m before the line, in the race direction
 	scritta.transform = base * Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0.0, 6.0))
 	add_child(scritta)

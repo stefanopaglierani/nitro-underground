@@ -1,29 +1,29 @@
 class_name Greece
 extends Coast
-## GREECE (6/12/2026, Stefano: "Grecia e Partenone a circuito... ognuna deve avere le sue particolarita', le sue
-## texture, e rispecchiare il piu' fedelmente possibile l'ambientazione reale").
-## Circuito chiuso (tracks/grecia.txt, circa 3,6 km); in mezzo al giro, su uno spiazzo piano, c'e' il Partenone
-## (modello nostro a grandezza vera, arte/piante_nostre/partenone), il mare a sud (verso +z, come Puerto Rico),
-## colline secche, luce forte e bianca. Kit nostro (Roadside.GREECE): case imbiancate con porte blu, case
-## neoclassiche color ocra e rosa, taverne, ulivi, cipressi, pini, oleandri, muretti e rovine di colonne.
+## GREECE (6/12/2026, Stefano: "Greece and the Parthenon as a circuit... each one must have its own features, its own
+## textures, and reflect the real setting as faithfully as possible").
+## Closed circuit (tracks/grecia.txt, about 3.6 km); in the middle of the lap, on a flat clearing, there is the Parthenon
+## (our own full-size model, arte/piante_nostre/partenone), the sea to the south (towards +z, like Puerto Rico),
+## dry hills, strong white light. Our own kit (Roadside.GREECE): whitewashed houses with blue doors, ochre and pink
+## neoclassical houses, tavernas, olive trees, cypresses, pines, oleanders, low walls and column ruins.
 
-## 6/12 sera (Stefano: "togliamo quella montagna da sotto il Partenone, e' orribile e non si vede la costruzione"):
-## niente piu' collina, il tempio sta su uno spiazzo piano e piu' vicino al rettilineo (circa 95 m dalla strada).
-const ACROPOLI_R := 140.0   # raggio dello spiazzo spianato intorno al tempio (m): arriva fino alla strada
-const ACROPOLI_H := 0.0     # niente collina (era 55 m)
-const ACROPOLI_DIST := 100.0   # dalla linea del via verso l'interno del giro: si vede bene dal rettilineo
+## 6/12 evening (Stefano: "let's remove that mountain from under the Parthenon, it is horrible and you cannot see the building"):
+## no more hill, the temple stands on a flat clearing closer to the straight (about 95 m from the road).
+const ACROPOLI_R := 140.0   # radius of the flattened clearing around the temple (m): it reaches the road
+const ACROPOLI_H := 0.0     # no hill (it was 55 m)
+const ACROPOLI_DIST := 100.0   # from the start line towards the inside of the lap: well visible from the straight
 
 var _acropoli := Vector2.INF
 
-## 6/12 sera (Stefano dopo la prova: "2 o 3 villaggetti nelle posizioni in cui sono adesso, con le loro stradine interne,
-## con l'intreccio con il circuito"): tre villaggi veri lungo il giro (parti del giro dal via), al posto delle case sparse.
+## 6/12 evening (Stefano after the test: "2 or 3 small villages where they are now, with their own inner streets,
+## interwoven with the circuit"): three real villages along the lap (fractions of the lap from the start), instead of scattered houses.
 const VILLAGGI := [[0.14, 0.24], [0.42, 0.52], [0.68, 0.78]]
 const CASE_VILLAGGIO := ["casa_cicladica", "casa_cicladica", "casa_cicladica", "casa_neoclassica", "taverna_greca"]
-const ISOLATO := 0.022     # un isolato (circa 80 m di strada), poi una stradina
+const ISOLATO := 0.022     # a block (about 80 m of road), then a side street
 const STRADINA := 9.0
-## "Il Partenone, ne aggiungerei altri 2 o 3... non dobbiamo ricreare realmente la Grecia, ma solo idealmente": altri
-## templi piu' piccoli, a queste parti del giro, sul lato interno, a TEMPIO_DIST m dalla strada.
-const TEMPLI := [[0.33, 0.6], [0.6, 0.5], [0.86, 0.45]]   # [parte del giro, scala]
+## "The Parthenon, I would add another 2 or 3... we must not really recreate Greece, only ideally": more
+## smaller temples, at these parts of the lap, on the inner side, TEMPIO_DIST m from the road.
+const TEMPLI := [[0.33, 0.6], [0.6, 0.5], [0.86, 0.45]]   # [part of the lap, scale]
 const TEMPIO_DIST := 75.0
 var _templi: Array[Vector2] = []
 
@@ -36,9 +36,9 @@ func in_villaggio(k: int) -> bool:
 
 func _init() -> void:
 	super()
-	tinta_rocce = Color(0.82, 0.78, 0.7)   # 8/12: rocce nostre in 3D, del colore della roccia del posto
+	tinta_rocce = Color(0.82, 0.78, 0.7)   # 8/12: our own 3D rocks, in the colour of the local rock
 	layout_id = "grecia"
-	rng_seed = 438             # l'anno in cui si comincio' il Partenone (438 a.C. la dedica)
+	rng_seed = 438             # the year the Parthenon was started (dedicated in 438 BC)
 	noise_seed = 88
 	road_floor = SEA + 10.0
 	tree_tries = 6000
@@ -66,8 +66,8 @@ func build_steps() -> Array:
 	]
 
 
-## La collina dell'Acropoli: dentro il giro, ACROPOLI_DIST metri dalla linea del via verso il centro del giro
-## (la media dei punti della strada), cosi' il Partenone domina il rettilineo d'arrivo.
+## The Acropolis hill: inside the lap, ACROPOLI_DIST metres from the start line towards the centre of the lap
+## (the average of the road points), so the Parthenon dominates the finishing straight.
 func _centro_acropoli() -> Vector2:
 	if _acropoli == Vector2.INF:
 		var s := Vector2.ZERO
@@ -75,24 +75,24 @@ func _centro_acropoli() -> Vector2:
 			s += Vector2(p.x, p.z)
 		var centro := s / maxf(1.0, pts.size())
 		var via := Vector2(pts[start_i].x, pts[start_i].z)
-		# 6/12 notte (Stefano: "mi hai messo un Partenone in mezzo alla strada"): il posto si sceglie misurando la
-		# distanza da OGNI tratto di strada (il tempio e' lungo 70 m), non solo dalla linea del via.
+		# 6/12 night (Stefano: "you put a Parthenon in the middle of the road"): the spot is chosen by measuring the
+		# distance from EVERY stretch of road (the temple is 70 m long), not only from the start line.
 		_acropoli = _posto_libero(via, (centro - via).normalized(), [ACROPOLI_DIST, 120.0, 140.0, 85.0, 160.0, 180.0, 200.0, 220.0, -100.0, -130.0], 58.0)
 	return _acropoli
 
 
-## Colline secche e basse, uno spiazzo piano per il Partenone in mezzo al giro, riva bassa.
+## Low, dry hills, a flat clearing for the Parthenon in the middle of the lap, low shore.
 func _natural(x: float, z: float) -> float:
-	var s := z - _shore_z(x)  # metri oltre la riva (negativo: verso l'interno)
-	# 6/12 sera (Stefano: "tutte quelle collinette... sono troppo alte... decisamente poco rialzate"): terreno quasi
-	# piano, appena mosso, poco sopra la strada (prima 18 +- 12 m)
+	var s := z - _shore_z(x)  # metres beyond the shore (negative: inland)
+	# 6/12 evening (Stefano: "all those little hills... are too high... much less raised"): almost flat
+	# terrain, just undulating, a little above the road (before 18 +- 12 m)
 	var inland := road_floor + 2.5 + _noise.get_noise_2d(x, z) * 3.0 + maxf(0.0, -s - 250.0) * 0.02
 	var kk := nearest(Vector3(x, 0, z))
-	if kk >= 0:   # vicino alla strada il terreno ne segue la quota (i villaggi stanno a filo strada)
+	if kk >= 0:   # near the road the terrain follows its height (the villages are flush with the road)
 		inland = lerpf(pts[kk].y + 0.15, inland, smoothstep(50.0, 140.0, Vector2(x, z).distance_to(Vector2(pts[kk].x, pts[kk].z))))
 	var c := _centro_acropoli()
 	var d := Vector2(x, z).distance_to(c)
-	var piano := road_floor + 1.0   # spiazzo alla quota della strada: il tempio si vede tutto dal rettilineo
+	var piano := road_floor + 1.0   # clearing at the road's height: the whole temple can be seen from the straight
 	inland = lerpf(inland, piano + ACROPOLI_H, 1.0 - smoothstep(ACROPOLI_R * 0.55, ACROPOLI_R, d))
 	return lerpf(inland, SEA - 3.0 - s * 0.08, smoothstep(-40.0, 20.0, s))
 
@@ -105,18 +105,18 @@ func _terrain_material() -> Material:
 	return mat
 
 
-## Alberi sulle colline, non sulla spiaggia e non in cima all'Acropoli.
+## Trees on the hills, not on the beach and not on top of the Acropolis.
 func _plant_ok(x: float, z: float, h: float) -> bool:
-	if Vector2(x, z).distance_to(_centro_acropoli()) < 80.0:   # niente alberi davanti al tempio
+	if Vector2(x, z).distance_to(_centro_acropoli()) < 80.0:   # no trees in front of the temple
 		return false
 	if _road_dist_at(x, z) < 45.0 and in_villaggio(nearest(Vector3(x, 0, z))):
-		return false   # niente alberi fra le case dei villaggi
+		return false   # no trees between the village houses
 	for t in _centri_templi():
 		if Vector2(x, z).distance_to(t) < 32.0: return false
 	return h > SEA + 3.0 and z < _shore_z(x) - 8.0
 
 
-## Per Roadside: le case stanno solo nei villaggi (_build_villaggi), piante e muretti solo fuori.
+## For Roadside: the houses stand only in the villages (_build_villaggi), plants and walls only outside.
 func _zona_ok(model: String, k: int) -> bool:
 	if "casa_" in model or "taverna" in model:
 		return false
@@ -127,12 +127,12 @@ func _rail_skip(k: int, _side: float) -> bool:
 	return in_villaggio(k)
 
 
-## Il primo posto lungo la direzione `verso` (alle distanze date) che resta almeno a `libero` metri da ogni tratto di
-## strada e sulla terraferma; se nessuno va bene, quello piu' lontano dalla strada. Scrive nel log cosa ha scelto.
+## The first spot along the `verso` direction (at the given distances) that stays at least `libero` metres from every stretch of
+## road and on dry land; if none works, the one farthest from the road. It writes in the log what it chose.
 func _posto_libero(da: Vector2, verso: Vector2, distanze: Array, libero: float) -> Vector2:
 	var meglio := da + verso * float(distanze[0])
 	var meglio_d := -INF
-	for giro: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4]:   # se dritto non c'e' posto, si gira intorno
+	for giro: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4]:   # if there is no room straight ahead, it turns around
 		var dir := verso.rotated(giro)
 		for dd: float in distanze:
 			var cand := da + dir * dd
@@ -148,11 +148,11 @@ func _posto_libero(da: Vector2, verso: Vector2, distanze: Array, libero: float) 
 				break
 		if meglio_d > libero:
 			break
-	print("[greece] tempio a %.0f m dalla strada (ne servono %.0f)" % [meglio_d, libero])
+	print("[greece] temple %.0f m from the road (%.0f needed)" % [meglio_d, libero])
 	return meglio
 
 
-## I templi minori: sul lato interno del giro (verso il centro), TEMPIO_DIST m dalla strada.
+## The minor temples: on the inner side of the lap (towards the centre), TEMPIO_DIST m from the road.
 func _centri_templi() -> Array[Vector2]:
 	if _templi.is_empty():
 		var s := Vector2.ZERO
@@ -167,8 +167,8 @@ func _centri_templi() -> Array[Vector2]:
 	return _templi
 
 
-## Tre villaggi: marciapiede lastricato chiaro, due file di case bianche a filo strada sui due lati, stradine che
-## attraversano il circuito fra un isolato e l'altro.
+## Three villages: light paved pavement, two rows of white houses flush with the road on both sides, side streets that
+## cross the circuit between one block and the next.
 func _build_villaggi() -> void:
 	_marciapiedi(func(k: int, _lato: float) -> bool: return in_villaggio(k), 3.0, 0.12, Color(1.2, 1.17, 1.1),
 		"gray_rocks_alb_ht.png", 2.0)
@@ -185,10 +185,10 @@ func _build_villaggi() -> void:
 			_viuzza(st, _k(start_i + int((f + ISOLATO + varco * 0.5) * n)), 60.0)
 			f += ISOLATO + varco
 	_viuzze_fine(st)
-	print("[greece] case dei villaggi: ", case)
+	print("[greece] village houses: ", case)
 
 
-## Niente case e oggetti del kit fra il rettilineo d'arrivo e il tempio, ne' intorno al tempio (6/12 sera).
+## No houses or kit objects between the finishing straight and the temple, nor around the temple (6/12 evening).
 func _kit_ok(x: float, z: float) -> bool:
 	var c := _centro_acropoli()
 	var via := Vector2(pts[start_i].x, pts[start_i].z)
@@ -197,7 +197,7 @@ func _kit_ok(x: float, z: float) -> bool:
 	return Geometry2D.get_closest_point_to_segment(Vector2(x, z), via, c).distance_to(Vector2(x, z)) > 70.0
 
 
-## Il Partenone al centro dello spiazzo (asse lungo est-ovest come quello vero) e qualche rovina intorno.
+## The Parthenon in the middle of the clearing (long axis east-west like the real one) and a few ruins around it.
 func _build_acropoli() -> void:
 	var c := _centro_acropoli()
 	var h := ground_height(c.x, c.y)
@@ -222,7 +222,7 @@ func _build_acropoli() -> void:
 		add_child(n)
 
 
-## Luce dell'Egeo: sole alto e bianco, aria limpida.
+## Aegean light: high, white sun, clear air.
 func setup_environment(parent: Node) -> void:
 	super(parent)
 	for c in parent.get_children():

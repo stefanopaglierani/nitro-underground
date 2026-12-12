@@ -1,26 +1,26 @@
 class_name AlpineCircuit
 extends Mountain
-## ALPINE CIRCUIT CON IL TAGLIO E LE DUE FATTORIE (9/12/2026, Stefano sulla minimappa segnata: "organizzerei un taglio
-## circuito anche per l'Alpine... alla fine del quarto tornante potrebbe nascere una stradina che taglia fino al
-## rettilineo lungo"; zone verdi: "aziende agricole vive e credibili, stile alpino").
-## - Il taglio: una stradina stretta a livello del terreno che parte all'uscita del 4o tornante del serpentone, scende a
-##   sud-est con una S leggera e si innesta da nord-est nel lungo rettilineo in basso. Il giro conta lo stesso (Main:
-##   chi rientra sul circuito piu' avanti riprende da li'). Il guardrail e' aperto ai due capi.
-## - Le due fattorie, una per lato della stradina, dentro l'anello: campi arati, di grano e di erba medica con le
-##   staccionate di legno, un casolare di pietra e larice, il fienile, il silo, il trattore col rimorchio carico di
-##   balle, balle tonde nei prati, cataste di legna, l'abbeveratoio. La stradina e' quella che serve le due aziende.
-## Le coordinate vengono dalla minimappa segnata (1400 px = 1408 m, centro 0,0), poi i capi si agganciano al tracciato.
+## ALPINE CIRCUIT WITH THE SHORTCUT AND THE TWO FARMS (9/12/2026, Stefano on the marked minimap: "I would set up a
+## shortcut for the Alpine too... at the end of the fourth hairpin a small road could start that cuts across to the
+## long straight"; green areas: "lively, believable farms, Alpine style").
+## - The shortcut: a narrow lane at ground level that starts at the exit of the 4th hairpin of the serpentine, runs down
+##   south-east with a gentle S and joins the long bottom straight from the north-east. The lap still counts (Main:
+##   whoever rejoins the circuit further on carries on from there). The guardrail is open at both ends.
+## - The two farms, one on each side of the lane, inside the loop: ploughed fields, wheat and alfalfa fields with
+##   wooden fences, a stone and larch farmhouse, the barn, the silo, the tractor with a trailer loaded with
+##   bales, round bales in the meadows, woodpiles, the water trough. The lane is the one that serves the two farms.
+## The coordinates come from the marked minimap (1400 px = 1408 m, centre 0,0), then the ends snap onto the track.
 
 const PX_A_METRI := 1408.0 / 1400.0
-## Il taglio come l'ha disegnato Stefano (pixel della minimappa 0812), dal 4o tornante al rettilineo in basso.
+## The shortcut as Stefano drew it (pixels of minimap 0812), from the 4th hairpin to the bottom straight.
 const TAGLIO_PX := [Vector2(680, 770), Vector2(760, 860), Vector2(830, 950), Vector2(865, 1030), Vector2(800, 1092)]
-## Le due zone verdi (pixel): [x0, y0, x1, y1].
+## The two green areas (pixels): [x0, y0, x1, y1].
 const ZONE_PX := [[680.0, 875.0, 850.0, 1045.0], [860.0, 880.0, 1020.0, 1035.0]]
-const TAGLIO_MEZZA := 2.7      # mezza larghezza della stradina (m)
-const SPIANA := 36.0           # il terreno si raccorda alla stradina entro questi metri
+const TAGLIO_MEZZA := 2.7      # half width of the lane (m)
+const SPIANA := 36.0           # the terrain blends into the lane within these metres
 
-var taglio: PackedVector3Array = []    # la linea della stradina, un punto ogni 2 m, con la quota
-var _taglio_rado: PackedVector2Array = []   # la stessa ogni 8 m, in pianta (per le distanze, veloce)
+var taglio: PackedVector3Array = []    # the lane's line, one point every 2 m, with the height
+var _taglio_rado: PackedVector2Array = []   # the same every 8 m, in plan (for distances, fast)
 var _taglio_y: PackedFloat32Array = []
 var zone: Array[Rect2] = []
 var _ka := -1
@@ -30,7 +30,7 @@ var _scatola := Rect2()
 
 func _init() -> void:
 	super._init()
-	scenery_trees = Mountain.ALPINE_TREES   # 4/12/2026 sera: kit Alpine Circuit nostro
+	scenery_trees = Mountain.ALPINE_TREES   # 4/12/2026 evening: our own Alpine Circuit kit
 
 
 static func _metri(p: Vector2) -> Vector2:
@@ -46,10 +46,10 @@ func build_steps() -> Array:
 	return passi
 
 
-# ---------- La linea del taglio ----------
+# ---------- The shortcut line ----------
 
-## La linea del taglio si fa subito dopo il tracciato (prima del terreno, che si spiana intorno), nello stesso passo:
-## gli strumenti di controllo costruiscono solo i primi due passi (tracciato e terreno).
+## The shortcut line is made right after the track (before the terrain, which is flattened around it), in the same step:
+## the check tools only build the first two steps (track and terrain).
 func _make_road_line() -> void:
 	super._make_road_line()
 	_prepara_taglio()
@@ -57,9 +57,9 @@ func _make_road_line() -> void:
 
 func _prepara_taglio() -> void:
 	var b := _metri(TAGLIO_PX[TAGLIO_PX.size() - 1])
-	# Il capo nord: la stradina esce dal rettilineo che segue il 4o tornante (verso est), 50 m prima del punto del
-	# circuito piu' vicino al primo punto del disegno, cosi' se ne stacca con un angolo dolce (circa 45 gradi) e non
-	# attraversa la pista.
+	# The north end: the lane leaves the straight that follows the 4th hairpin (heading east), 50 m before the point of the
+	# circuit closest to the first point of the drawing, so it branches off at a gentle angle (about 45 degrees) and does not
+	# cross the track.
 	var primo := _metri(TAGLIO_PX[1])
 	_ka = _k(nearest(Vector3(primo.x, 0, primo.y)) - 25)
 	_kb = nearest(Vector3(b.x, 0, b.y))
@@ -74,7 +74,7 @@ func _prepara_taglio() -> void:
 	var prima_b := pts[_k(_kb - 14)] + _right(_k(_kb - 14)) * lato_b * 26.0
 	guida.append(Vector2(prima_b.x, prima_b.z))
 	guida.append(Vector2(pts[_kb].x, pts[_kb].z))
-	# Catmull-Rom sui punti guida, poi un punto ogni 2 m
+	# Catmull-Rom on the guide points, then one point every 2 m
 	var fitta: Array[Vector2] = []
 	for i in guida.size() - 1:
 		var p0 := guida[maxi(i - 1, 0)]; var p1 := guida[i]; var p2 := guida[i + 1]; var p3 := guida[mini(i + 2, guida.size() - 1)]
@@ -84,7 +84,7 @@ func _prepara_taglio() -> void:
 			var t2 := t * t; var t3 := t2 * t
 			fitta.append(0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3))
 	fitta.append(guida[guida.size() - 1])
-	# ricampiona ogni 2 m
+	# resample every 2 m
 	var lungo := 0.0
 	var acc: Array[float] = [0.0]
 	for i in range(1, fitta.size()):
@@ -111,10 +111,10 @@ func _prepara_taglio() -> void:
 	for p in _taglio_rado: _scatola = _scatola.expand(p)
 	for z in zone: _scatola = _scatola.merge(z)
 	_scatola = _scatola.grow(SPIANA + 30.0)
-	print("[alpine] taglio: %.0f m, dal punto %d (quota %.1f) al punto %d (quota %.1f), pendenza media %.1f%%" % [lungo, _ka, ya, _kb, yb, absf(yb - ya) / lungo * 100.0])
+	print("[alpine] shortcut: %.0f m, from point %d (height %.1f) to point %d (height %.1f), average grade %.1f%%" % [lungo, _ka, ya, _kb, yb, absf(yb - ya) / lungo * 100.0])
 
 
-## [distanza dal taglio in pianta, quota del taglio nel punto piu' vicino]
+## [distance from the shortcut in plan, height of the shortcut at the nearest point]
 func _vicino_taglio(p: Vector2) -> Vector2:
 	var best := INF; var y := 0.0
 	for i in _taglio_rado.size() - 1:
@@ -133,11 +133,11 @@ func _in_zona(p: Vector2, margine := 0.0) -> bool:
 	return false
 
 
-# ---------- Terreno, guardrail, piante ----------
+# ---------- Terrain, guardrail, plants ----------
 
-## Il terreno si spiana alla stradina e alle fattorie DOPO che il circuito ha fatto le sue scarpate (se lo si
-## facesse nel terreno naturale, le scarpate del circuito vicino lo tirerebbero di nuovo su e giu'). Si fa una volta,
-## prima del primo pezzo di terreno; vicino all'asfalto del circuito non si tocca niente.
+## The terrain is flattened for the lane and the farms AFTER the circuit has made its embankments (if it were
+## done on the natural terrain, the embankments of the nearby circuit would pull it up and down again). It is done once,
+## before the first piece of terrain; near the circuit's asphalt nothing is touched.
 var _spianato := false
 var _n_spianati := 0
 
@@ -150,8 +150,8 @@ func _terrain_chunk(x0: int, z0: int, mat: Material) -> ArrayMesh:
 
 func _spiana() -> void:
 	if _taglio_rado.is_empty(): return
-	# la quota della stradina: quella del terreno (con le scarpate del circuito) lungo la linea, lisciata su 30 m,
-	# cosi' dove corre accanto al circuito sta alla sua quota e in mezzo ai campi segue il pendio dolce
+	# the lane's height: that of the terrain (with the circuit's embankments) along the line, smoothed over 30 m,
+	# so where it runs next to the circuit it sits at its height and among the fields it follows the gentle slope
 	var h := PackedFloat32Array()
 	for c in taglio: h.append(ground_height(c.x, c.z) + 0.1)
 	h[0] = pts[_ka].y; h[h.size() - 1] = pts[_kb].y
@@ -186,15 +186,15 @@ func _spiana() -> void:
 				w = maxf(w, 1.0 - smoothstep(0.0, 30.0, Vector2(dx, dz).length()))
 			if w <= 0.0: continue
 			var i := gz * _gw + gx
-			# accanto al circuito resta il suo letto (10 cm sotto l'asfalto): li' comanda lui
+			# next to the circuit its bed stays (10 cm below the asphalt): there the circuit rules
 			w *= smoothstep(flat_r, flat_r + 14.0, _road_d[i])
 			var campo := v.y - 0.08 + _noise.get_noise_2d(x * 4.0, z * 4.0) * 0.5 * smoothstep(TAGLIO_MEZZA + 6.0, TAGLIO_MEZZA + 20.0, v.x)
 			_heights[i] = lerpf(_heights[i], campo, w)
 			_n_spianati += 1
-	print("[alpine] terreno spianato: %d vertici" % _n_spianati)
+	print("[alpine] terrain flattened: %d vertices" % _n_spianati)
 
 
-var _uscite: Array[Vector3] = []   # i due punti dove la stradina esce dal ciglio del circuito
+var _uscite: Array[Vector3] = []   # the two points where the lane leaves the edge of the circuit
 
 func _rail_skip(k: int, side: float) -> bool:
 	if taglio.is_empty(): return false
@@ -226,7 +226,7 @@ func _kit_ok(x: float, z: float) -> bool:
 	return _libero(x, z)
 
 
-# ---------- La stradina ----------
+# ---------- The lane ----------
 
 func _costruisci_taglio() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -239,7 +239,7 @@ func _costruisci_taglio() -> void:
 		var avanti := taglio[mini(i + 1, n - 1)] - taglio[maxi(i - 1, 0)]
 		avanti.y = 0.0
 		var dx := Vector3(-avanti.z, 0, avanti.x).normalized()
-		# dentro l'asfalto del circuito la stradina non si disegna
+		# inside the circuit's asphalt the lane is not drawn
 		var d_strada := _dist_strada_vera(c.x, c.z)
 		if d_strada < road_half - 0.5:
 			prima = []
@@ -248,23 +248,23 @@ func _costruisci_taglio() -> void:
 		for o: float in [-TAGLIO_MEZZA, 0.0, TAGLIO_MEZZA]:
 			y = maxf(y, ground_height(c.x + dx.x * o, c.z + dx.z * o))
 		y += 0.06
-		# vicino al circuito si raccorda alla quota dell'asfalto
+		# near the circuit it blends into the height of the asphalt
 		var kk := nearest(c)
 		y = lerpf(pts[kk].y + 0.015, y, smoothstep(rail_offset, rail_offset + 8.0, d_strada))
 		var riga := [c + Vector3(0, y - c.y, 0) - dx * TAGLIO_MEZZA, c + Vector3(0, y - c.y, 0) + dx * TAGLIO_MEZZA]
 		var erba := [riga[0] - dx * 0.9 + Vector3(0, -0.03, 0), riga[1] + dx * 0.9 + Vector3(0, -0.03, 0)]
 		if not prima.is_empty():
 			var u0 := lungo / 6.0; lungo += 2.0; var u1 := lungo / 6.0
-			# tutte e due le facce: l'asfalto manga taglia il retro, e il verso dei triangoli cambia col verso della linea
+			# both faces: the manga asphalt culls the back, and the winding of the triangles changes with the direction of the line
 			for v in [[prima[0][0], 0.0, u0], [prima[0][1], 1.0, u0], [riga[1], 1.0, u1], [prima[0][0], 0.0, u0], [riga[1], 1.0, u1], [riga[0], 0.0, u1],
 					[prima[0][0], 0.0, u0], [riga[1], 1.0, u1], [prima[0][1], 1.0, u0], [prima[0][0], 0.0, u0], [riga[0], 0.0, u1], [riga[1], 1.0, u1]]:
 				st.set_normal(Vector3.UP); st.set_uv(Vector2(v[1], v[2])); st.add_vertex(v[0])
 			for lato in 2:
 				var a0: Vector3 = prima[0][lato]; var a1: Vector3 = riga[lato]; var b0: Vector3 = prima[1][lato]; var b1: Vector3 = erba[lato]
-				for v in [a0, b0, b1, a0, b1, a1, a0, b1, b0, a0, a1, b1]:   # due versi: lo stile B2 rifa' il materiale a una faccia
+				for v in [a0, b0, b1, a0, b1, a1, a0, b1, b0, a0, a1, b1]:   # two windings: style B2 remakes the material single-sided
 					bordo.set_normal(Vector3.UP); bordo.add_vertex(v)
 		prima = [riga, erba]
-	# 9/12 sera: lo stesso asfalto "manga" del circuito (senza righe), non l'asfalto PBR che da lontano veniva blu scuro
+	# 9/12 evening: the same "manga" asphalt as the circuit (without lines), not the PBR asphalt that looked dark blue from afar
 	var asfalto: ShaderMaterial = preload("res://scripts/stradina.gd").materiale_asfalto(Color(1.08, 1.05, 1.0))
 	var mesh := st.commit()
 	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.material_override = asfalto
@@ -276,8 +276,8 @@ func _costruisci_taglio() -> void:
 	bm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; bm.name = "TaglioBanchina"
 	add_child(bm)
 	var corpo := StaticBody3D.new(); corpo.name = "CollisioneTaglio"; add_child(corpo)
-	# Segnaposto senza urti (strato 0) lungo la stradina: Roadside li vede come "occupato" e non ci pianta pali della
-	# luce, alberi o case sopra.
+	# Collision-free placeholders (layer 0) along the lane: Roadside sees them as "occupied" and does not plant street
+	# lights, trees or houses on them.
 	var posto := StaticBody3D.new(); posto.name = "SegnapostoTaglio"; posto.collision_layer = 0; posto.collision_mask = 0
 	add_child(posto)
 	for i in range(0, n - 4, 4):
@@ -292,7 +292,7 @@ func _costruisci_taglio() -> void:
 	var col := CollisionShape3D.new(); col.shape = forma; corpo.add_child(col)
 
 
-# ---------- Le fattorie ----------
+# ---------- The farms ----------
 
 func _costruisci_fattorie() -> void:
 	_costruisci_taglio()
@@ -306,15 +306,15 @@ func _costruisci_fattorie() -> void:
 	for zi in zone.size():
 		var zr: Rect2 = zone[zi]
 		var centro := zr.get_center()
-		# l'aia: un piazzale di ghiaia accanto alla stradina, dal lato della fattoria
+		# the farmyard: a gravel yard next to the lane, on the farm's side
 		var v := _punto_taglio_vicino(centro)
 		var su_taglio: Vector2 = v[0]; var dir_t: Vector2 = v[1]
 		var verso_campi := signf((centro - su_taglio).dot(Vector2(-dir_t.y, dir_t.x)))
-		var nrm := Vector2(-dir_t.y, dir_t.x) * verso_campi   # dal taglio verso l'interno della fattoria
+		var nrm := Vector2(-dir_t.y, dir_t.x) * verso_campi   # from the shortcut towards the inside of the farm
 		var aia_c := su_taglio + nrm * (TAGLIO_MEZZA + 1.0 + 24.0)
 		var aia := Rect2(aia_c - Vector2(24, 24), Vector2(48, 48))
 		_piastra(campi["aia"], aia_c, dir_t, nrm, 24.0, 25.0, 0.05)
-		# il casolare guarda la stradina, il fienile di fronte sull'altro lato dell'aia, il silo accanto al fienile
+		# the farmhouse faces the lane, the barn opposite on the other side of the yard, the silo next to the barn
 		var casa := "nostro_chalet_004" if zi == 0 else "nostro_chalet_005"
 		var fienile := "nostro_fienile_001" if zi == 0 else "nostro_fienile_003"
 		var p_casa := aia_c + dir_t * -11.0 + nrm * 4.0
@@ -325,17 +325,17 @@ func _costruisci_fattorie() -> void:
 		_silo(corpo, p_silo, rng)
 		_metti(corpo, posa, "nostro_catasta", 1.3, p_casa + dir_t * -7.5 + nrm * 2.0, dir_t, true)
 		_metti(corpo, posa, "nostro_fontana", 1.6, aia_c + dir_t * -1.0 + nrm * -10.0, nrm, true)
-		# trattore col rimorchio parcheggiato nell'aia, balle accanto al fienile
+		# tractor with the trailer parked in the yard, bales next to the barn
 		_trattore(corpo, aia_c + dir_t * 2.0 + nrm * 8.0, nrm.rotated(0.6 if zi == 0 else -0.5), colori_trattore[zi], rng)
 		for b in 5:
 			var pb := p_fien + dir_t * -7.5 + nrm * (-4.0 + b * 1.9)
 			_metti(corpo, posa, "nostro_balla_fieno", 1.5, pb, dir_t, false)
-		# alberi intorno all'aia (larici e un abete), fuori dai campi
+		# trees around the yard (larches and a fir), outside the fields
 		for a in 4:
 			var pa := aia_c + dir_t * rng.randf_range(-22.0, 22.0) + nrm * rng.randf_range(20.0, 24.0)
 			var hh := ground_height(pa.x, pa.y)
 			posa.get_or_add("nostro_larice", []).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.85, 1.15)), Vector3(pa.x, hh - 0.1, pa.y)))
-		# i campi: lotti lungo la stradina, a strisce, con la staccionata intorno
+		# the fields: plots along the lane, in strips, with the fence around them
 		var tipi := ["arato", "grano", "medica", "prato"]
 		var lato_lotto := 34.0
 		var nx := ceili(zr.size.x / lato_lotto); var nz := ceili(zr.size.y / lato_lotto)
@@ -346,7 +346,7 @@ func _costruisci_fattorie() -> void:
 				var rc := r.get_center()
 				if r.grow(3.0).intersects(aia): continue
 				if _vicino_taglio(rc).x < TAGLIO_MEZZA + 6.0 + r.size.length() * 0.5:
-					# taglia il lotto sul lato della stradina: tiene solo la parte lontana
+					# cuts the plot on the lane's side: keeps only the far part
 					var ok := true
 					for ang in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y)]:
 						if _vicino_taglio(ang).x < TAGLIO_MEZZA + 5.0: ok = false
@@ -389,7 +389,7 @@ func _alto_di(modello: String) -> float:
 	return 8.34
 
 
-## Il punto della stradina piu' vicino a p e la sua direzione (in pianta), lontano dai capi.
+## The point of the lane closest to p and its direction (in plan), away from the ends.
 func _punto_taglio_vicino(p: Vector2) -> Array:
 	var best := INF; var bi := 0
 	for i in range(20, taglio.size() - 20):
@@ -399,7 +399,7 @@ func _punto_taglio_vicino(p: Vector2) -> Array:
 	return [Vector2(taglio[bi].x, taglio[bi].z), Vector2(b.x - a.x, b.z - a.z).normalized()]
 
 
-## Un modello della libreria posato a terra, col davanti (+z) verso `verso`; i solidi hanno la loro scatola d'urto.
+## A library model set on the ground, with its front (+z) towards `verso`; solid ones get their collision box.
 func _metti(corpo: StaticBody3D, posa: Dictionary, modello: String, alto: float, p: Vector2, verso: Vector2, solido: bool) -> void:
 	if not Scenery.exists(modello): return
 	var basis := Basis.looking_at(-Vector3(verso.x, 0, verso.y), Vector3.UP)
@@ -407,7 +407,7 @@ func _metti(corpo: StaticBody3D, posa: Dictionary, modello: String, alto: float,
 	for part in Scenery.parts(modello, alto):
 		var b: AABB = (part[1] as Transform3D) * (part[0] as Mesh).get_aabb()
 		box = b if primo else box.merge(b); primo = false
-	# a terra sul punto piu' basso dell'impronta (niente case sospese)
+	# on the ground at the lowest point of the footprint (no floating houses)
 	var h := ground_height(p.x, p.y)
 	for o in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 		var q := Vector3(o.x * box.size.x * 0.5, 0, o.y * box.size.z * 0.5)
@@ -431,14 +431,14 @@ func _staccionata(posa: Dictionary, r: Rect2) -> void:
 		var quanti := maxi(1, int(a.distance_to(b) / largo))
 		var dir := (b - a).normalized()
 		for j in quanti:
-			if j == quanti / 2 and i == 0: continue    # il cancello: un varco per lato
+			if j == quanti / 2 and i == 0: continue    # the gate: one gap per side
 			var p := a.lerp(b, (j + 0.5) / quanti)
 			if _vicino_taglio(p).x < TAGLIO_MEZZA + 2.5: continue
-			var basis := Basis.looking_at(Vector3(dir.y, 0, -dir.x), Vector3.UP)   # la staccionata corre lungo il lato
+			var basis := Basis.looking_at(Vector3(dir.y, 0, -dir.x), Vector3.UP)   # the fence runs along the side
 			posa.get_or_add("nostro_staccionata", []).append(Transform3D(basis, Vector3(p.x, ground_height(p.x, p.y) - 0.05, p.y)))
 
 
-## Un campo a strisce (solchi o file) che segue il terreno, 6 cm sopra.
+## A striped field (furrows or rows) that follows the terrain, 6 cm above it.
 func _campo(chiaro: SurfaceTool, scuro: SurfaceTool, r: Rect2, lungo_x: bool) -> void:
 	var largo := 1.6
 	var lungo := r.size.x if lungo_x else r.size.y
@@ -458,7 +458,7 @@ func _campo(chiaro: SurfaceTool, scuro: SurfaceTool, r: Rect2, lungo_x: bool) ->
 				st.set_normal(Vector3.UP); st.add_vertex(v)
 
 
-## Una piastra quadrata (l'aia) orientata sulla stradina.
+## A square slab (the farmyard) oriented to the lane.
 func _piastra(st: SurfaceTool, c: Vector2, u: Vector2, v: Vector2, mu: float, mv: float, su: float) -> void:
 	var passi := 12
 	for i in passi:
@@ -471,7 +471,7 @@ func _piastra(st: SurfaceTool, c: Vector2, u: Vector2, v: Vector2, mu: float, mv
 				st.set_normal(Vector3.UP); st.add_vertex(w)
 
 
-# ---------- Silo e trattore, fatti da noi ----------
+# ---------- Silo and tractor, made by us ----------
 
 func _pezzo(padre: Node3D, mesh: Mesh, m: Material, pos: Vector3, rot := Vector3.ZERO) -> void:
 	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.material_override = m
@@ -504,7 +504,7 @@ func _silo(corpo: StaticBody3D, p: Vector2, rng: RandomNumberGenerator) -> void:
 		_pezzo(n, _cil(2.58, 0.25, 20), lamiera, Vector3(0, 1.5 + k * (alto - 2.0) / 3.0, 0))
 	var tetto := CylinderMesh.new(); tetto.top_radius = 0.3; tetto.bottom_radius = 2.7; tetto.height = 1.6; tetto.radial_segments = 20
 	_pezzo(n, tetto, ruggine, Vector3(0, alto + 0.8, 0))
-	# la scaletta di lato
+	# the ladder on the side
 	_pezzo(n, _scat(Vector3(0.08, alto, 0.08)), lamiera, Vector3(2.62, alto / 2.0, -0.3))
 	_pezzo(n, _scat(Vector3(0.08, alto, 0.08)), lamiera, Vector3(2.62, alto / 2.0, 0.3))
 	for k in int(alto / 0.6):
@@ -513,7 +513,7 @@ func _silo(corpo: StaticBody3D, p: Vector2, rng: RandomNumberGenerator) -> void:
 	cs.shape = sh; cs.position = n.position + Vector3(0, alto / 2.0, 0); corpo.add_child(cs)
 
 
-## Trattore anni '60 (senza marchi) col rimorchio carico di balle; `verso` e' dove guarda il muso.
+## 1960s tractor (no brands) with a trailer loaded with bales; `verso` is where the nose points.
 func _trattore(corpo: StaticBody3D, p: Vector2, verso: Vector2, colore: Color, rng: RandomNumberGenerator) -> void:
 	var n := Node3D.new(); n.name = "Trattore"
 	n.position = Vector3(p.x, ground_height(p.x, p.y), p.y)
@@ -525,7 +525,7 @@ func _trattore(corpo: StaticBody3D, p: Vector2, verso: Vector2, colore: Color, r
 	var grigio := CarModel.mat(Color(0.3, 0.3, 0.32), Color.BLACK, 0.0, 0.6, 0.4)
 	var legno := CarModel.mat(Color(0.5, 0.36, 0.22), Color.BLACK, 0.0, 0.0, 0.9)
 	var fieno := CarModel.mat(Color(0.88, 0.76, 0.4), Color.BLACK, 0.0, 0.0, 1.0)
-	# cofano e motore
+	# hood and engine
 	_pezzo(n, _scat(Vector3(0.9, 0.85, 1.9)), vernice, Vector3(0, 1.25, -0.9))
 	_pezzo(n, _scat(Vector3(0.7, 0.55, 1.6)), grigio, Vector3(0, 0.75, -0.8))
 	_pezzo(n, _scat(Vector3(0.95, 0.12, 0.08)), grigio, Vector3(0, 1.3, -1.86))   # griglia
@@ -536,13 +536,13 @@ func _trattore(corpo: StaticBody3D, p: Vector2, verso: Vector2, colore: Color, r
 	_pezzo(n, _cil(0.22, 0.04, 12), nero, Vector3(0, 1.9, 0.1), Vector3(-0.9, 0, 0))
 	for lato: float in [-1.0, 1.0]:
 		_pezzo(n, _scat(Vector3(0.5, 0.08, 1.4)), vernice, Vector3(lato * 0.85, 1.75, 0.55))
-		# ruote dietro grandi, davanti piccole
+		# big rear wheels, small front ones
 		_pezzo(n, _cil(0.82, 0.45, 18), nero, Vector3(lato * 0.85, 0.82, 0.55), Vector3(0, 0, PI / 2.0))
 		_pezzo(n, _cil(0.48, 0.47, 14), cerchio, Vector3(lato * 0.85, 0.82, 0.55), Vector3(0, 0, PI / 2.0))
 		_pezzo(n, _cil(0.45, 0.28, 14), nero, Vector3(lato * 0.62, 0.45, -1.45), Vector3(0, 0, PI / 2.0))
 		_pezzo(n, _cil(0.26, 0.3, 12), cerchio, Vector3(lato * 0.62, 0.45, -1.45), Vector3(0, 0, PI / 2.0))
 		_pezzo(n, _scat(Vector3(0.1, 0.1, 0.1)), CarModel.mat(Color(1, 0.95, 0.8), Color(1, 0.95, 0.8), 0.6), Vector3(lato * 0.35, 1.45, -1.87))
-	# il rimorchio dietro, col timone
+	# the trailer behind, with the drawbar
 	var r0 := 1.6
 	_pezzo(n, _scat(Vector3(0.12, 0.12, 1.4)), grigio, Vector3(0, 0.75, r0 + 0.4))
 	_pezzo(n, _scat(Vector3(2.0, 0.22, 4.0)), legno, Vector3(0, 1.05, r0 + 3.0))
@@ -551,7 +551,7 @@ func _trattore(corpo: StaticBody3D, p: Vector2, verso: Vector2, colore: Color, r
 		_pezzo(n, _cil(0.45, 0.3, 14), nero, Vector3(lato * 0.9, 0.45, r0 + 3.0), Vector3(0, 0, PI / 2.0))
 	_pezzo(n, _scat(Vector3(2.0, 0.5, 0.08)), legno, Vector3(0, 1.4, r0 + 1.0))
 	_pezzo(n, _scat(Vector3(2.0, 0.5, 0.08)), legno, Vector3(0, 1.4, r0 + 5.0))
-	# balle quadre sul rimorchio, su due piani
+	# square bales on the trailer, in two layers
 	for piano in 2:
 		for k in (4 if piano == 0 else 3):
 			for lato in 2:
@@ -561,14 +561,14 @@ func _trattore(corpo: StaticBody3D, p: Vector2, verso: Vector2, colore: Color, r
 	cs.shape = sh; cs.transform = n.transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.0, 1.4)); corpo.add_child(cs)
 
 
-## Il nome dei file del circuito (strada cotta assets/strade/mountain.scn e il resto) resta quello di prima.
+## The circuit's file names (baked road assets/strade/mountain.scn and the rest) stay as before.
 func _id_circuito() -> String:
 	return "mountain"
 
 
-## Il guardrail del circuito, con le due aperture del taglio. Alle aperture il guardrail non finisce di testa (nella
-## prima gara di prova due avversari larghi in uscita ci sono rimasti incastrati): negli ultimi 16 m prima e dopo
-## l'apertura si allarga verso l'esterno fino a 2,5 m, come i terminali svasati veri, e un'auto che lo tocca scivola via.
+## The circuit's guardrail, with the two openings of the shortcut. At the openings the guardrail does not end head-on (in the
+## first test race two rivals running wide on the exit got stuck on it): in the last 16 m before and after
+## the opening it flares outwards up to 2.5 m, like real flared terminals, and a car that touches it slides away.
 func _build_rails() -> void:
 	var steel := CarModel.mat(Color(0.72, 0.74, 0.76), Color.BLACK, 0.0, 0.85, 0.35)
 	var n := pts.size()

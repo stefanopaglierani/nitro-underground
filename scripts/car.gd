@@ -10,7 +10,7 @@ extends RigidBody3D
 ## Each frame a controller fills the in_* inputs; _physics_process turns them into forces.
 
 signal crashed(impact: float, other: Object)
-## 10/12/2026 (Stefano): danni. quanto = punti percentuali appena presi, totale = danni dell'auto (0-100)
+## 10/12/2026 (Stefano): damage. quanto = percentage points just taken, totale = the car's damage (0-100)
 signal danneggiata(quanto: float, totale: float)
 ## Emitted once the car has been off the ground for JUMP_MIN_AIR seconds (bumps don't count).
 signal took_off
@@ -59,7 +59,7 @@ var frozen := true:
 		freeze = value
 
 # ---- Tuning (SI units: kg, m, s, N). 60 m/s is about 215 km/h. ----
-## v0.22 (Stefano: "più peso, più chili"): the cars weigh 1.5 times what they did (1800 kg).
+## v0.22 (Stefano: "more weight, more kilos"): the cars weigh 1.5 times what they did (1800 kg).
 ## Engine, brakes, springs, dampers, drag and downforce grew by the same factor, so the car
 ## accelerates, corners and rides as before, but in a crash it gets pushed around much less.
 const WEIGHT := 1.5
@@ -68,7 +68,7 @@ var engine_force := 11000.0 * WEIGHT
 ## Tyre brake (v0.22: +20%), plus BRAKE_ASSIST below.
 var brake_force := 18000.0 * WEIGHT
 var reverse_max := 10.0
-## Nitro (v0.22, Stefano: "da aumentare tantissimo"): higher top speed, stronger engine, and a
+## Nitro (v0.22, Stefano: "to be increased massively"): higher top speed, stronger engine, and a
 ## push of NITRO_PUSH m/s² straight from the bottle that does not care about the gear.
 var nitro_mult := 1.3
 var nitro_force_mult := 2.6
@@ -78,8 +78,8 @@ var gravity_mult := 1.5
 ## doesn't fly as high or as far.
 const AIR_GRAVITY := 0.8
 ## Brake help on top of the tyres (m/s² at full pedal): the tyres share their grip between
-## braking and turning, so in a bend the pedal alone did almost nothing (Stefano: "il freno non
-## lavora minimamente"). With it a full stop from 200 km/h takes about 2.5 s.
+## braking and turning, so in a bend the pedal alone did almost nothing (Stefano: "the brake does not
+## work at all"). With it a full stop from 200 km/h takes about 2.5 s.
 const BRAKE_ASSIST := 9.0
 var spring_rest := 0.3
 var wheel_radius := 0.35
@@ -91,7 +91,7 @@ var rebound_ratio := 1.8
 var bump_stop := 0.08
 var grip := 1.15
 ## Rear grip with the handbrake pulled (front 1.15). v0.22: 0.5 -> 0.75, the car slides
-## instead of spinning round (Stefano: "il freno a mano manda l'auto fuori controllo").
+## instead of spinning round (Stefano: "the handbrake sends the car out of control").
 var handbrake_rear_grip := 0.75
 ## Share of the engine force on the front wheels: 0 rear-wheel drive, 1 front-wheel drive.
 var front_drive := 0.35
@@ -100,14 +100,14 @@ var max_steer_low := deg_to_rad(38)
 var max_steer_high := deg_to_rad(9)
 ## The player's steering is 30% gentler than the AI's (Stefano found it too twitchy).
 const PLAYER_STEER := 0.7
-## 4/12/2026 (Stefano: "sopra i 100 all'ora non curva"): misurato con tools/sterzo_test.gd, a 160 km/h con il TCS
-## la curva piu' stretta era di 109 m di raggio, piu' larga delle curve dei circuiti (50-100 m). Per il giocatore la
-## tenuta di strada cresce con la velocita' (aria che schiaccia, come nei giochi arcade): da 70 km/h in su fino a
+## 4/12/2026 (Stefano: "above 100 km/h it does not turn"): measured with tools/sterzo_test.gd, at 160 km/h with TCS
+## the tightest turn had a 109 m radius, wider than the circuits' corners (50-100 m). For the player the
+## grip grows with speed (air pushing down, as in arcade games): from 70 km/h upwards up to
 ## +HIGH_SPEED_GRIP a 180 km/h.
 const HIGH_SPEED_GRIP := 1.0
 ## Rivals take the corners at this share of the speed the level advises (fewer crashes).
-const RACER_CORNER_MARGIN := 0.96   # 6/12 sera: era 0.92
-## v0.29 (Stefano: "il pilota in quarta posizione si butta contro l'auto del giocatore"):
+const RACER_CORNER_MARGIN := 0.96   # 6/12 evening: it was 0.92
+## v0.29 (Stefano: "the driver in fourth place throws himself at the player's car"):
 ## for this many seconds after the green light a rival keeps the lane it started in and only
 ## then eases over to its own line on the road, so it doesn't cut across the grid.
 const LAUNCH_TIME := 6.0
@@ -194,12 +194,12 @@ var lane_offset := 0.0
 var _dodge := 0.0
 ## Speed limit set by a traffic car blocking both sides of the road (INF when the road is clear).
 var _traffic_limit := INF
-## 11/12 (Stefano: "aumentiamo la IA che governa gli avversari per fargli evitare gli ostacoli"): spostamento di lato e
-## velocita' massima per non finire contro muri, case e oggetti fissi visti coi "baffi" (vedi _evita_ostacoli)
+## 11/12 (Stefano: "let's improve the AI that drives the rivals so it avoids obstacles"): sideways shift and
+## top speed so they do not end up against walls, houses and fixed objects seen with the "whiskers" (see _evita_ostacoli)
 var _ostacolo_shift := 0.0
 var _ostacolo_limit := INF
 var _baffi_t := 0
-## spenti finche' non sono provati (--baffi nelle prove automatiche li accende)
+## off until they are tested (--baffi in the automatic tests turns them on)
 static var baffi_attivi := true
 var finished := false
 var _stuck := 0.0
@@ -223,38 +223,38 @@ var _shift_t := 0.0
 var _prev_velocity := Vector3.ZERO
 var _ray_query := PhysicsRayQueryParameters3D.new()
 var _upside_down_t := 0.0
-## 6/12 sera (Stefano: "non dobbiamo rimettere in strada l'auto da sola in automatico"): per il giocatore il ripristino
-## e' manuale (tasto B, vedi Main._reset_player); l'auto ribaltata non si raddrizza piu' da sola.
-## 10/12/2026 (Stefano): DANNI di ogni auto in gara, da 0 a 100 (%). Oggetto distruttibile (guardrail, pali): DANNO_ROTTO.
-## Oggetto fisso (case, rocce, muri, scarpate): danno_urto() sulla velocita' contro l'ostacolo. Tra due auto: la stessa
-## formula sulla velocita' relativa, meta' a testa. Da DANNI_LENTA in su non supera VEL_DANNEGGIATA; a 100 si ritira.
-## Il tasto B non ripara; ogni gara comincia da 0 (auto nuove).
-## 11/12 (Stefano: "i danni alle auto sono eccessivi, non sono riuscito a finire nemmeno una gara su 3"): tutto circa a
-## meta'. Guardrail 2%; oggetti fissi 7% a 60 km/h + 1,5% ogni 20 km/h (niente sotto 30); tra auto (anche il traffico)
-## un quarto della formula per ciascuna. Coni, cartelli e barili che si buttano giu' (corpi rigidi leggeri) non fanno
-## danno: prima contavano come un'auto ferma (meta' della formula a ogni cono), e costavano piu' di un muro.
-## Un solo danno per urto: un oggetto che resta a contatto (strisciamento) non conta di nuovo.
+## 6/12 evening (Stefano: "we must not put the car back on the road by itself automatically"): for the player the reset
+## is manual (B key, see Main._reset_player); a car that has rolled over no longer rights itself.
+## 10/12/2026 (Stefano): DAMAGE of every car in the race, from 0 to 100 (%). Destructible object (guardrail, poles): DANNO_ROTTO.
+## Fixed object (houses, rocks, walls, embankments): danno_urto() on the speed against the obstacle. Between two cars: the same
+## formula on the relative speed, half each. From DANNI_LENTA upwards it does not exceed VEL_DANNEGGIATA; at 100 it retires.
+## The B key does not repair; every race starts from 0 (new cars).
+## 11/12 (Stefano: "the damage to the cars is excessive, I could not finish even one race out of 3"): everything about
+## halved. Guardrail 2%; fixed objects 7% at 60 km/h + 1.5% every 20 km/h (nothing below 30); between cars (traffic too)
+## a quarter of the formula each. Cones, signs and barrels that get knocked over (light rigid bodies) do no
+## damage: before they counted as a stopped car (half the formula for every cone), and cost more than a wall.
+## Only one damage per hit: an object that stays in contact (scraping) does not count again.
 const DANNO_ROTTO := 2.0
 const DANNI_LENTA := 90.0
 const VEL_DANNEGGIATA := 40.0 / 3.6
-## secondi minimi tra due danni (niente danni a ogni fotogramma mentre si striscia)
+## minimum seconds between two damages (no damage every frame while scraping)
 const DANNO_PAUSA := 0.5
-## gli oggetti toccati al passo di fisica prima: se il contatto continua non e' un urto nuovo
+## the objects touched at the previous physics step: if the contact continues it is not a new hit
 var _a_contatto := {}
-## 11/12: registro di ogni urto con danno (user://registro_danni.log, si riscrive a ogni gara)
+## 11/12: log of every hit with damage (user://registro_danni.log, rewritten at every race)
 static var _registro: FileAccess
 var danni := 0.0
 var ritirata := false
-## le prove automatiche che misurano solo gli FPS li spengono (--senzadanni), per arrivare sempre in fondo alla gara
+## the automatic tests that only measure FPS turn them off (--senzadanni), so they always reach the end of the race
 static var danni_attivi := true
 var _danno_cd := 0.0
-## 10/12: posizione da dare all'auto al prossimo passo di fisica (vedi place)
+## 10/12: position to give the car at the next physics step (see place)
 var _da_mettere: Variant = null
 var manual_recovery := false
 var _body_on_ground := false
 
 var _model: Node3D
-## 11/12: ammaccature, graffi, fumo e cofano che vola (scripts/danni_visivi.gd)
+## 11/12: dents, scratches, smoke and a flying hood (scripts/danni_visivi.gd)
 var visivi: DanniVisivi
 var _smoke: CPUParticles3D
 var _flame: CPUParticles3D
@@ -356,8 +356,8 @@ func setup(kind: Driver, paint: Color, the_city: Track) -> void:
 	_flame.initial_velocity_min = 6.0
 	_flame.initial_velocity_max = 9.0
 	_flame.local_coords = true
-	# Tropical Race (3/12, Stefano): il nitro e' una fiamma ossidrica blu dai terminali di scarico, non piu' la nuvola
-	# di sfere. Gli scarichi si mettono in fondo al modello (dalla sua scatola), due terminali ai lati del centro.
+	# Tropical Race (3/12, Stefano): the nitro is a blue blowtorch flame from the exhaust tips, no longer the cloud
+	# of spheres. The exhausts go at the back of the model (from its box), two tips on either side of the centre.
 	var scatola := AABB()
 	var prima := true
 	for mi in _model.find_children("*", "MeshInstance3D", true, false):
@@ -378,8 +378,8 @@ func setup(kind: Driver, paint: Color, the_city: Track) -> void:
 				_add_headlight()
 		Driver.RACER:
 			max_speed = 57.0
-			# 6/12 notte (Stefano: "fuori citta' e' molto buio durante la notte, mettiamo i fari alle auto degli
-			# avversari"): di notte anche i rivali hanno il fascio dei fari (senza ombre, piu' corto) e i fanali accesi.
+			# 6/12 night (Stefano: "outside the city it is very dark at night, let's put headlights on the
+			# opponents' cars"): at night the rivals also have a headlight beam (no shadows, shorter) and their lamps on.
 			if Perf.night_level:
 				_add_headlight(true)
 	if kind == Driver.PLAYER:
@@ -421,9 +421,9 @@ func place(pos: Vector3, facing: Vector3) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	jumping = false
-	# 10/12/2026 (Stefano: col tasto B "non e' successo niente"): con Jolt, un'auto ferma (ribaltata, contro un muro)
-	# ignorava la posizione data da fuori e al passo di fisica dopo tornava dov'era. La si rimette anche dentro
-	# _integrate_forces, al prossimo passo di fisica: cosi' vale sempre.
+	# 10/12/2026 (Stefano: with the B key "nothing happened"): with Jolt, a stopped car (rolled over, against a wall)
+	# ignored the position given from outside and at the next physics step went back where it was. It is also set inside
+	# _integrate_forces, at the next physics step: that way it always works.
 	_da_mettere = global_transform
 	_upside_down_t = 0.0
 
@@ -449,7 +449,7 @@ func _physics_process(delta: float) -> void:
 		match driver:
 			Driver.RACER:
 				_drive_racer(delta)
-	# 10/12 danni: ritirata = ferma; dal 90% non oltre 40 km/h
+	# 10/12 damage: retired = stopped; from 90% no more than 40 km/h
 	if ritirata:
 		in_throttle = 0.0; in_nitro = false; in_brake = 1.0
 	elif danni >= DANNI_LENTA and speed > VEL_DANNEGGIATA:
@@ -791,7 +791,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 				if knock > 2.5:
 					_knocked = maxf(_knocked, clampf(knock * 0.15, 0.6, 1.8))
 	# Car against car: Jolt pushes overlapping bodies apart in one step and sometimes throws them
-	# into the air (Stefano: "vola per diversi metri"). Keep only a small hop and little roll.
+	# into the air (Stefano: "it flies for several metres"). Keep only a small hop and little roll.
 	for i in state.get_contact_count():
 		if state.get_contact_collider_object(i) is RigidBody3D and state.get_contact_local_normal(i).y < 0.7:
 			var lv := state.linear_velocity
@@ -818,26 +818,26 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	_prev_velocity = state.linear_velocity
 
 
-## Oggetti fissi (11/12, a meta' dei valori del 10/12): sotto 30 km/h niente, da 30 a 60 km/h da 0 a 7%, poi +1,5% ogni
-## 20 km/h. kmh = velocita' contro l'ostacolo.
+## Fixed objects (11/12, at half the values of 10/12): below 30 km/h nothing, from 30 to 60 km/h from 0 to 7%, then +1.5% every
+## 20 km/h. kmh = speed against the obstacle.
 static func danno_urto(kmh: float) -> float:
 	if kmh < 30.0: return 0.0
 	if kmh < 60.0: return 7.0 * (kmh - 30.0) / 30.0
 	return 7.0 + 1.5 * (kmh - 60.0) / 20.0
 
 
-## Una riga nel registro dei danni (apre il file alla prima riga della gara: Main.nuova_gara_registro lo chiude).
+## One line in the damage log (opens the file at the race's first line: Main.nuova_gara_registro closes it).
 static func registra_danno(riga: String) -> void:
 	if _registro == null:
 		_registro = FileAccess.open("user://registro_danni.log", FileAccess.WRITE)
 		if _registro == null:
 			return
-		_registro.store_line("# Nitro-Racers - registro danni (secondi dall'avvio, auto, oggetto, km/h d'urto, danno, totale, punto x,y,z)")
+		_registro.store_line("# Nitro-Racers - damage log (seconds since start, car, object, impact km/h, damage, total, point x,y,z)")
 	_registro.store_line(riga)
 	_registro.flush()
 
 
-## Il primo urto di questo passo di fisica che fa danno (vedi DANNO_ROTTO, danno_urto).
+## The first hit of this physics step that does damage (see DANNO_ROTTO, danno_urto).
 func _danni_urti(state: PhysicsDirectBodyState3D) -> void:
 	_danno_cd -= state.step
 	var ora := {}
@@ -851,13 +851,13 @@ func _danni_urti(state: PhysicsDirectBodyState3D) -> void:
 	for i in state.get_contact_count():
 		var n := state.get_contact_local_normal(i)
 		if n.y > 0.7:
-			continue  # strada e terreno sotto le ruote
+			continue  # road and terrain under the wheels
 		var other := state.get_contact_collider_object(i)
 		if other == null or prima.has(other.get_instance_id()):
-			continue  # niente oggetto, o lo stava gia' toccando (strisciamento)
+			continue  # no object, or it was already touching it (scraping)
 		var auto := other is Car or other is TrafficCar
 		if other is RigidBody3D and not auto:
-			continue  # coni, cartelli, barili: si buttano giu', nessun danno
+			continue  # cones, signs, barrels: they get knocked over, no damage
 		var vrel := _prev_velocity
 		if other is RigidBody3D:
 			vrel -= (other as RigidBody3D).linear_velocity
@@ -868,15 +868,15 @@ func _danni_urti(state: PhysicsDirectBodyState3D) -> void:
 		else:
 			p = danno_urto(kmh)
 			if auto:
-				p *= 0.25   # tra due auto: un quarto a testa (la sua parte la conta l'altra, o la diamo noi al traffico)
+				p *= 0.25   # between two cars: a quarter each (the other one counts its own share, or we give it to the traffic)
 		if p <= 0.0:
 			continue
 		_danno_cd = DANNO_PAUSA
-		var punto := state.get_contact_local_position(i)   # nel mondo
+		var punto := state.get_contact_local_position(i)   # in the world
 		if visivi: visivi.colpo(punto, p)
 		aggiungi_danno(p)
-		var chi := "GIOCATORE" if driver == Driver.PLAYER else "rivale %d" % int(get_meta("pilota", 0))
-		var cosa := "guardrail" if other.has_meta("breakable") else ("traffico" if other is TrafficCar else ("auto" if auto else "oggetto fisso"))
+		var chi := "PLAYER" if driver == Driver.PLAYER else "rival %d" % int(get_meta("pilota", 0))
+		var cosa := "guardrail" if other.has_meta("breakable") else ("traffic" if other is TrafficCar else ("car" if auto else "fixed object"))
 		var nome_o := String(other.name)
 		var su := other as Node
 		while nome_o.begins_with("@") and su and su.get_parent():
@@ -949,11 +949,11 @@ func _steer_towards(target: Vector3, delta: float, after := Vector3.INF) -> floa
 	# Rivals keep a safety margin under it, so they don't arrive too fast and hit the rails.
 	var margin := RACER_CORNER_MARGIN if driver == Driver.RACER else 1.0
 	if city:
-		# meteo parte 2: con meno aderenza le curve si fanno piu' piano (la velocita' in curva va con la radice dell'aderenza)
+		# weather part 2: with less grip corners are taken more slowly (cornering speed goes with the square root of grip)
 		var advised := city.advised_speed(global_position, -global_transform.basis.z) * margin * sqrt(Meteo.aderenza)
 		if driver == Driver.RACER:
-			# 6/12 sera: la velocita' consigliata e' calcolata con l'aderenza di base; i rivali sfruttano anche la tenuta
-			# in piu' che l'auto ha andando forte (come fa il giocatore), percio' passano le curve veloci piu' forte.
+			# 6/12 evening: the advised speed is computed with the base grip; the rivals also use the extra grip
+			# the car has when going fast (as the player does), so they take the fast corners harder.
 			advised *= sqrt(1.0 + HIGH_SPEED_GRIP * clampf((advised - 19.5) / (50.0 - 19.5), 0.0, 1.0))
 		if driver == Driver.PLAYER:
 			if speed > advised:
@@ -1034,7 +1034,7 @@ func _drive_racer(delta: float) -> void:
 	goal += _ostacolo_shift
 	_steer_towards(target + side * goal, delta, after)
 	if speed > _ostacolo_limit:
-		# un muro o una casa proprio davanti: frena quanto basta per non arrivarci addosso
+		# a wall or a house right ahead: brake just enough not to run into it
 		in_throttle = 0.0
 		in_nitro = false
 		in_brake = maxf(in_brake, clampf((speed - _ostacolo_limit) / 4.0, 0.3, 1.0))
@@ -1049,10 +1049,10 @@ func _drive_racer(delta: float) -> void:
 		in_nitro = false
 
 
-## AI (11/12): tre "baffi" (raggi) davanti, verso dove l'auto sta puntando, lunghi quanto la strada che fa in ~1,3 s.
-## Vedono solo gli oggetti fissi (case, muri, rocce, pali): auto e traffico li gestisce _avoid_traffic, guardrail e coni
-## si ignorano (si sfiorano o si buttano giu'). Se un baffo laterale tocca, l'auto si sposta dall'altra parte; se tocca
-## quello centrale quasi di fronte, rallenta quanto serve per fermarsi in tempo. Ogni 2 passi di fisica (costa poco).
+## AI (11/12): three "whiskers" (rays) ahead, towards where the car is pointing, as long as the road it covers in ~1.3 s.
+## They only see fixed objects (houses, walls, rocks, poles): cars and traffic are handled by _avoid_traffic, guardrails and cones
+## are ignored (they get brushed or knocked over). If a side whisker hits, the car moves to the other side; if the
+## central one hits almost head-on, it slows down as much as needed to stop in time. Every 2 physics steps (cheap).
 func _evita_ostacoli(mira: Vector3, side: Vector3, delta: float) -> void:
 	if not baffi_attivi:
 		return
@@ -1069,8 +1069,8 @@ func _evita_ostacoli(mira: Vector3, side: Vector3, delta: float) -> void:
 	var lungo := clampf(speed * 1.3 + 8.0, 12.0, 60.0)
 	var spazio := get_world_3d().direct_space_state
 	var da := global_position + Vector3.UP * 0.7
-	var dist := [lungo, lungo, lungo]   # sinistra, centro, destra
-	var testa := 0.0                    # quanto il colpo al centro e' di fronte (1 = muro perpendicolare)
+	var dist := [lungo, lungo, lungo]   # left, centre, right
+	var testa := 0.0                    # how head-on the hit in the centre is (1 = perpendicular wall)
 	for i in 3:
 		var d := verso.rotated(Vector3.UP, [0.22, 0.0, -0.22][i])
 		var q := PhysicsRayQueryParameters3D.create(da, da + d * lungo, TrafficCar.WORLD_LAYER, [get_rid()])
@@ -1080,18 +1080,18 @@ func _evita_ostacoli(mira: Vector3, side: Vector3, delta: float) -> void:
 		var o: Object = hit["collider"]
 		var n: Vector3 = hit["normal"]
 		if o is RigidBody3D or (o and o.has_meta("breakable")) or n.y > 0.6:
-			continue  # auto, coni, guardrail, o la strada in salita
+			continue  # cars, cones, guardrails, or the road going uphill
 		if _lontano_dalla_strada(hit["position"]):
-			continue  # alberi e rocce oltre il bordo: ci passerebbe accanto comunque (rallentava per niente)
+			continue  # trees and rocks beyond the edge: it would pass beside them anyway (it slowed down for nothing)
 		dist[i] = (hit["position"] - da).length()
 		if i == 1:
 			testa = -n.dot(d)
-	# 11/12: due raggi paralleli dagli spigoli del muso nella direzione in cui l'auto va davvero (anche in derapata): i
-	# pali sottili a bordo strada (New Delhi) passavano fra i baffi larghi
+	# 11/12: two parallel rays from the corners of the nose in the direction the car is really going (drifting too): the
+	# thin roadside poles (New Delhi) slipped between the wide whiskers
 	var vv := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 	if vv.length() > 6.0:
 		vv = vv.normalized()
-		var dx := vv.cross(Vector3.UP).normalized()   # destra
+		var dx := vv.cross(Vector3.UP).normalized()   # right
 		for k in 2:
 			var lato := -1.0 if k == 0 else 1.0
 			var da2 := da + dx * lato * 1.1
@@ -1108,12 +1108,12 @@ func _evita_ostacoli(mira: Vector3, side: Vector3, delta: float) -> void:
 			var i2 := 0 if k == 0 else 2
 			dist[i2] = minf(dist[i2], d2 * 0.8)
 			if d2 < speed * 0.7 and d2 < dist[1]:
-				dist[1] = d2; testa = 1.0   # ci arriva addosso entro 0,7 s: frena
+				dist[1] = d2; testa = 1.0   # it will hit it within 0.7 s: brake
 	var vicino_sx: float = 1.0 - dist[0] / lungo
 	var vicino_dx: float = 1.0 - dist[2] / lungo
 	var vuole := 0.0
 	if vicino_sx > 0.0 or vicino_dx > 0.0 or dist[1] < lungo:
-		# verso il lato con piu' spazio (side positivo = destra)
+		# towards the side with more room (positive side = right)
 		var spinta := maxf(maxf(vicino_sx, vicino_dx), 1.0 - dist[1] / lungo)
 		vuole = (1.0 if dist[0] < dist[2] else -1.0) * spinta * 4.5
 	_ostacolo_shift = move_toward(_ostacolo_shift, vuole, 8.0 * delta * 2.0)
@@ -1122,7 +1122,7 @@ func _evita_ostacoli(mira: Vector3, side: Vector3, delta: float) -> void:
 		_ostacolo_limit = sqrt(2.0 * brake_decel * 0.7 * maxf(dist[1] - 5.0, 0.0)) + 3.0
 
 
-## Un ostacolo conta solo se sta sull'asfalto o a bordo strada (entro 3 m dal bordo).
+## An obstacle only counts if it is on the asphalt or at the roadside (within 3 m of the edge).
 func _lontano_dalla_strada(p: Vector3) -> bool:
 	var m := city as Mountain
 	if m == null:
@@ -1226,11 +1226,11 @@ func _velocity_of(n: Node3D) -> Vector3:
 	return -n.global_transform.basis.z * float(n.get("speed"))
 
 
-## 6/12 sera, meteo parte 2: l'aderenza del tempo della gara (Meteo.aderenza: 1 sereno, meno con pioggia e neve) vale
-## per tutti, giocatore e avversari.
+## 6/12 evening, weather part 2: the grip of the race's weather (Meteo.aderenza: 1 clear, less with rain and snow) applies
+## to everyone, player and rivals.
 func _grip_boost() -> float:
-	# 6/12 sera (Stefano: "le abilita' degli avversari devono essere decuplicate... sono veramente indietrissimo"): i
-	# rivali hanno ora la stessa tenuta alle alte velocita' del giocatore (prima solo lui: in curva li staccava sempre).
+	# 6/12 evening (Stefano: "the rivals' skills must be multiplied by ten... I am really far behind"): the
+	# rivals now have the same high-speed grip as the player (before only he had it: in corners he always pulled away).
 	if driver != Driver.PLAYER and driver != Driver.RACER:
 		return Meteo.aderenza
 	return Meteo.aderenza * (1.0 + HIGH_SPEED_GRIP * clampf((absf(speed) - 19.5) / (50.0 - 19.5), 0.0, 1.0))
@@ -1250,7 +1250,7 @@ func _add_headlight(rivale := false) -> void:
 		fascio.distance_fade_begin = 120.0
 		fascio.distance_fade_length = 40.0
 		add_child(fascio)
-		# fanali che si vedono da lontano: due punti chiari davanti e due rossi dietro, senza luce vera
+		# lights that can be seen from afar: two light dots in front and two red ones behind, without real light
 		var punto := SphereMesh.new(); punto.radius = 0.11; punto.height = 0.22; punto.radial_segments = 8; punto.rings = 4
 		for dati in [[Vector3(-0.62, 0.62, -2.05), Color(1.0, 0.97, 0.85)], [Vector3(0.62, 0.62, -2.05), Color(1.0, 0.97, 0.85)],
 				[Vector3(-0.62, 0.68, 2.05), Color(1.0, 0.08, 0.05)], [Vector3(0.62, 0.68, 2.05), Color(1.0, 0.08, 0.05)]]:

@@ -23,7 +23,7 @@ var end_panel: Control
 var end_title: Label
 var end_text: Label
 var pause: Button
-## "PAUSED" panel with MENÙ and RIPRENDI GARA, over the frozen race.
+## "PAUSED" panel with MENU and RESUME RACE, over the frozen race.
 var pause_panel: Control
 var minimap: Minimap
 const MINIMAP_SIZE := 200.0
@@ -187,9 +187,9 @@ func _layout() -> void:
 
 ## The dashboard (speed, gear, nitro) during the race. The on-screen touch buttons of the phone
 ## version are gone (v0.27, PC only): the car is driven from the keyboard, see Main._setup_input.
-## 8/12 (Stefano: "mi da' ancora sopra tutto il resto il cruscotto vecchio con alcuni dei tasti"): con l'interfaccia
-## nuova (HudGuida) il cruscotto, i tasti ABS/TCS, la mappa e le scritte vecchie non tornano piu' visibili, nemmeno
-## dopo la pausa (show_pause(false) li riaccendeva).
+## 8/12 (Stefano: "it still shows me the old dashboard with some of the buttons on top of everything else"): with the new
+## interface (HudGuida) the dashboard, the ABS/TCS buttons, the map and the old texts no longer become visible, not even
+## after the pause (show_pause(false) turned them back on).
 var interfaccia_nuova := false
 
 func show_controls(on: bool) -> void:
@@ -313,8 +313,8 @@ class SchermoTaglio extends Control:
 		l.size = Vector2(1920, alto)
 		contenuto.add_child(l)
 		return l
-	## 10/12/2026 (Stefano: i nomi dei piloti anche nelle schermate di fine gara): ordine d'arrivo a destra della fascia.
-	## righe: [posizione, nome, tempo, e' il giocatore]
+	## 10/12/2026 (Stefano: the drivers' names in the end-of-race screens too): finishing order on the right of the band.
+	## rows: [position, name, time, is the player]
 	var risultati: PanelContainer
 	func mostra_risultati(righe: Array) -> void:
 		if risultati: risultati.queue_free()

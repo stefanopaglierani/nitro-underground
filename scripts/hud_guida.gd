@@ -1,16 +1,16 @@
 class_name HudGuida
 extends Control
-## TROPICAL RACE - INTERFACCIA DI GUIDA (3/12/2026, disegnata da Stefano). Stile moderno 2.5D con elementi in
-## stile anime: pannelli blu notte con il bordo d'inchiostro spesso, un'ombra solida spostata (profondita') e una
-## striscia di luce in alto. Pezzi:
-##  - MINIMAPPA esagonale in basso a sinistra: l'isola vista dall'alto (isola-x35/gioco/minimappa_isola.png), girata
-##    nel verso di marcia, con lo zoom che si allarga con la velocita'
-##  - (5/12, Stefano: "elimina lo specchietto, porta via troppi fps": niente piu' specchietto retrovisore)
-##  - TEMPI in alto a sinistra (5/12): quattro righe di testo, giro 1-2-3 e totale
-##  - CRUSCOTTO rettangolare in basso (5/12): contagiri a tacche che crescono in altezza (verdi basse, gialle il
-##    doppio, rosse quanto gialle + verdi) e sotto, in fila, spie ABS e TCS, velocita' e marcia
-##  - CLASSIFICA a destra in un riquadro ad angoli spezzati con un leggero rilievo: posizione e nome del pilota
-## Testi in inglese (regola del progetto).
+## TROPICAL RACE - DRIVING INTERFACE (3/12/2026, designed by Stefano). Modern 2.5D style with
+## anime-style elements: midnight blue panels with a thick ink border, an offset solid shadow (depth) and a
+## strip of light at the top. Pieces:
+##  - hexagonal MINIMAP at the bottom left: the island seen from above (isola-x35/gioco/minimappa_isola.png), turned
+##    in the driving direction, with a zoom that widens with speed
+##  - (5/12, Stefano: "remove the mirror, it takes away too many fps": no more rear-view mirror)
+##  - TIMES at the top left (5/12): four lines of text, laps 1-2-3 and total
+##  - rectangular DASHBOARD at the bottom (5/12): rev counter with notches that grow in height (green ones low, yellow twice
+##    as tall, red as tall as yellow + green) and below, in a row, ABS and TCS lights, speed and gear
+##  - STANDINGS on the right in a box with broken corners and a slight relief: position and driver name
+## Texts in English (project rule).
 const INK := Color(0.05, 0.06, 0.11)
 const PANNELLO := Color(0.09, 0.13, 0.27, 0.82)
 const PROFONDO := Color(0.02, 0.03, 0.08, 0.55)
@@ -22,9 +22,9 @@ const FONT_TITOLI := preload("res://assets/fonts/PermanentMarker-Regular.ttf")
 var auto: Car
 var minimappa: Minimappa
 var tempi: Tempi
-var cruscotto: Control      # 11/12: CruscottoV3 (scripts/cruscotto_v3.gd); con CRUSCOTTO_V3 = false torna il vecchio
+var cruscotto: Control      # 11/12: CruscottoV3 (scripts/cruscotto_v3.gd); with CRUSCOTTO_V3 = false the old one returns
 const CRUSCOTTO_V3 := true
-const V3_SCALA_MAX := 1.1    # grandezza del cruscotto V3 su 1080 righe (720 x 270 -> 792 x 297)
+const V3_SCALA_MAX := 1.1    # size of the V3 dashboard on 1080 lines (720 x 270 -> 792 x 297)
 var classifica: Classifica
 
 func _init() -> void:
@@ -40,25 +40,25 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_disponi)
 	_disponi()
 
-## Tutto in proporzione all'altezza dello schermo (progettato su 1080 righe).
+## Everything in proportion to the screen height (designed on 1080 lines).
 func _disponi() -> void:
 	var s := get_viewport_rect().size
 	var k := s.y / 1080.0
 	for c in [minimappa, tempi, cruscotto, classifica]: c.scale = Vector2(k, k)
 	minimappa.position = Vector2(34 * k, s.y - (minimappa.size.y + 120) * k)
 	tempi.position = Vector2(34 * k, 24 * k)
-	classifica.position = Vector2(s.x - (classifica.size.x + 20) * k, s.y * 0.30)      # 40% piu' vicina al bordo (3/12)
+	classifica.position = Vector2(s.x - (classifica.size.x + 20) * k, s.y * 0.30)      # 40% closer to the edge (3/12)
 	if cruscotto is CruscottoV3:
-		# V3: scala uniforme, in basso al centro dello spazio libero tra minimappa e classifica (mai sopra di loro)
+		# V3: uniform scale, at the bottom centre of the free space between minimap and standings (never over them)
 		var sx := minimappa.position.x + minimappa.size.x * k + 16 * k
 		var dx := classifica.position.x - 16 * k
-		var sc := minf(V3_SCALA_MAX * k, (dx - sx) / 690.0)          # 690 = larghezza della cornice (x 15-705)
+		var sc := minf(V3_SCALA_MAX * k, (dx - sx) / 690.0)          # 690 = width of the frame (x 15-705)
 		cruscotto.scale = Vector2(sc, sc)
 		cruscotto.position = Vector2((sx + dx) / 2.0 - 360.0 * sc, s.y - 10 * k - 245.0 * sc)
 	else:
 		cruscotto.position = Vector2(s.x * 0.54 - cruscotto.size.x * k / 2.0, s.y - (cruscotto.size.y + 14) * k)
 
-## Prove: -- --cruscotto-vecchio rimette il cruscotto a 20 tacche (per confrontare gli FPS).
+## Tests: -- --cruscotto-vecchio brings back the 20-notch dashboard (to compare the FPS).
 static func _v3() -> bool:
 	return CRUSCOTTO_V3 and not OS.get_cmdline_user_args().has("--cruscotto-vecchio")
 
@@ -70,7 +70,7 @@ func _process(_delta: float) -> void:
 	minimappa.aggiorna(auto)
 	cruscotto.aggiorna(auto)
 
-## Ombra solida spostata (profondita' 2.5D), riempimento e bordo d'inchiostro.
+## Offset solid shadow (2.5D depth), fill and ink border.
 static func pannello(ci: CanvasItem, punti: PackedVector2Array, riempi := PANNELLO, prof := Vector2(5, 6)) -> void:
 	var ombra := PackedVector2Array()
 	for p in punti: ombra.append(p + prof)
@@ -81,17 +81,17 @@ static func pannello(ci: CanvasItem, punti: PackedVector2Array, riempi := PANNEL
 
 ## ----------------------------------------------------------------------------------------------- MINIMAPPA
 class Minimappa extends Control:
-	var LATO_ISOLA := 20480.0       # lato del quadrato coperto dalla mappa (m)
-	var META := 10240.0             # meta' del lato: la mappa va da -META a +META (centrata su ORIGINE)
+	var LATO_ISOLA := 20480.0       # side of the square covered by the map (m)
+	var META := 10240.0             # half the side: the map goes from -META to +META (centred on ORIGINE)
 	var ORIGINE := Vector2.ZERO
-	## mappa di un circuito: immagine dall'alto e quadrato del mondo che copre (centro, lato)
+	## a circuit's map: top-down image and the world square it covers (centre, side)
 	func imposta(tex: Texture2D, centro: Vector2, lato: float) -> void:
 		mat.set_shader_parameter("mappa", tex); ORIGINE = centro; LATO_ISOLA = lato; META = lato / 2.0
 	var mappa_rect: ColorRect
 	var mat: ShaderMaterial
 	var _zoom := 1100.0
 	func _init() -> void:
-		size = Vector2(364, 316)       # esagono con i lati piatti in alto e in basso (+30%, Stefano 3/12)
+		size = Vector2(364, 316)       # hexagon with flat sides at the top and bottom (+30%, Stefano 3/12)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		mappa_rect = ColorRect.new(); mappa_rect.size = size; mappa_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var sh := Shader.new()
@@ -122,11 +122,11 @@ void fragment() {
 		var r := size.x / 2.0 + m; var c := size / 2.0; var pts := PackedVector2Array()
 		for i in 6: pts.append(c + Vector2(cos(PI / 3.0 * i), sin(PI / 3.0 * i)) * r)
 		return pts
-	var avversari: Array = []       # 5/12: auto degli avversari, frecce rosse sulla mappa
+	var avversari: Array = []       # 5/12: rival cars, red arrows on the map
 	var _sopra: Control
 	var _ang := 0.0
 	var _centro_uv := Vector2.ZERO
-	## da un punto del mondo al punto della minimappa (in pixel del controllo), come fa lo shader al contrario
+	## from a world point to the minimap point (in the control's pixels), as the shader does in reverse
 	func a_mappa(w: Vector3) -> Vector2:
 		var t := Vector2((w.x - ORIGINE.x + META) / LATO_ISOLA, (w.z - ORIGINE.y + META) / LATO_ISOLA) - _centro_uv
 		var c := cos(_ang); var sn := sin(_ang)
@@ -135,7 +135,7 @@ void fragment() {
 		return (q / Vector2(sc, sc * size.y / size.x) + Vector2(0.5, 0.5)) * size
 	func aggiorna(a: Car) -> void:
 		var p := a.global_position
-		_zoom = lerpf(_zoom, clampf(500.0 + absf(a.speed) * 7.0, 500.0, 1200.0), 0.03)      # circuiti: zoom piu' stretto      # zoom piu' ampio (3/12)
+		_zoom = lerpf(_zoom, clampf(500.0 + absf(a.speed) * 7.0, 500.0, 1200.0), 0.03)      # circuits: tighter zoom      # wider zoom (3/12)
 		mat.set_shader_parameter("centro", Vector2((p.x - ORIGINE.x + META) / LATO_ISOLA, (p.z - ORIGINE.y + META) / LATO_ISOLA))
 		mat.set_shader_parameter("ang", a.heading())
 		mat.set_shader_parameter("scala", _zoom / LATO_ISOLA)
@@ -146,7 +146,7 @@ void fragment() {
 		for i in ombra.size(): ombra[i] += Vector2(6, 7)
 		draw_colored_polygon(ombra, PROFONDO)
 
-## bordo e freccia sopra l'immagine della mappa
+## border and arrow over the map image
 class SopraMappa extends Control:
 	var mappa: Minimappa
 	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -155,7 +155,7 @@ class SopraMappa extends Control:
 		draw_polyline(e, INK, 7.0, true)
 		var e2 := mappa._esagono(-6.0); e2.append(e2[0])
 		HudGuida.bordo(self, e2, BLU_ELETTRICO, 3.0)
-		# 5/12 (Stefano): gli avversari, frecce rosse nel loro verso di marcia (solo dentro l'esagono)
+		# 5/12 (Stefano): the rivals, red arrows in their driving direction (only inside the hexagon)
 		var r_dentro := size.x / 2.0 - 16.0
 		for av in mappa.avversari:
 			if not is_instance_valid(av): continue
@@ -163,7 +163,7 @@ class SopraMappa extends Control:
 			if pa.distance_to(size / 2.0) > r_dentro * 0.84: continue
 			var avanti := mappa.a_mappa((av as Node3D).global_position - (av as Node3D).global_transform.basis.z * 20.0) - pa
 			_freccia(pa, avanti.angle() + PI / 2.0, ROSSO_CORSA, 0.8)
-		# l'auto: freccia al centro, sempre verso l'alto (5/12: blu, era verde)
+		# the car: arrow in the centre, always pointing up (5/12: blue, it was green)
 		_freccia(size / 2.0, 0.0, Color(0.1, 0.45, 1.0), 1.0)
 	func _freccia(c: Vector2, ang: float, col: Color, k: float) -> void:
 		var forma := [Vector2(0, -14), Vector2(10, 11), Vector2(0, 5), Vector2(-10, 11)]
@@ -173,12 +173,12 @@ class SopraMappa extends Control:
 		var f2 := freccia.duplicate(); f2.append(freccia[0]); draw_polyline(f2, INK, 3.0, true)
 
 ## ----------------------------------------------------------------------------------------------- TEMPI
-## 5/12 (Stefano): "il tempo sul giro, in alto a sinistra, senza contorni o box, semplicemente 4 righe di testo":
-## giro 1, giro 2, giro 3 (il cronometro aspetta finche' il giro non comincia) e il totale. Nelle gare a tappe
-## (non a circuito) al posto dei giri c'e' la percentuale di percorso fatta.
+## 5/12 (Stefano): "the lap time, at the top left, without outlines or boxes, simply 4 lines of text":
+## lap 1, lap 2, lap 3 (the stopwatch waits until the lap begins) and the total. In stage races
+## (not circuits) instead of the laps there is the percentage of the route covered.
 class Tempi extends Control:
 	const GIRI := 3
-	var giri_fatti: Array = []      # tempi dei giri finiti (s)
+	var giri_fatti: Array = []      # times of the finished laps (s)
 	var totale := 0.0
 	var a_tappe := false
 	var percento := 0.0
@@ -210,28 +210,28 @@ class Tempi extends Control:
 		for i in righe.size(): _riga(36.0 + i * 44.0, righe[i][0], righe[i][1])
 
 ## ----------------------------------------------------------------------------------------------- NEON
-## Terza versione (Stefano 3/12: "molto piu' moderno e flashante, colori al neon, toni accesi, tinte nette").
+## Third version (Stefano 3/12: "much more modern and flashy, neon colours, bright tones, clean tints").
 const NEON_CIANO := Color(0.0, 0.96, 1.0)
-const NEON_VERDE := Color(0.66, 1.0, 0.0)          # verde acido
+const NEON_VERDE := Color(0.66, 1.0, 0.0)          # acid green
 const NEON_ROSA := Color(1.0, 0.08, 0.72)
 const NEON_ARANCIO := Color(1.0, 0.45, 0.0)
 const NEON_GIALLO := Color(1.0, 0.93, 0.0)
-## 4/12 sera (Stefano): "un rosso corsa, un rosso acceso forte" al posto del rosa e dell'arancio
+## 4/12 evening (Stefano): "a racing red, a strong bright red" instead of the pink and the orange
 const ROSSO_CORSA := Color(1.0, 0.03, 0.02)
 
-## Quarta versione (Stefano 4/12): "colori troppo chiari... quei contorni azzurri non mi stanno bene... blu elettrico
-## o blu notte... l'ambiente e le auto sono il bianco, l'interfaccia il nero". Contorni decisi: anima nera spessa e
-## linea blu elettrico piena sopra, quasi senza alone; fondi quasi neri.
+## Fourth version (Stefano 4/12): "colours too light... those light blue outlines do not suit me... electric blue
+## or midnight blue... the environment and the cars are the white, the interface the black". Strong outlines: a thick black core and
+## a solid electric blue line on top, almost without glow; almost black backgrounds.
 const BLU_ELETTRICO := Color(0.05, 0.32, 1.0)
 const BLU_NOTTE := Color(0.02, 0.05, 0.22)
-const FONDO_NERO := Color(0.0, 0.01, 0.04, 0.32)   # 4/12 sera (Stefano): fondi molto piu' trasparenti (era 0.78)
+const FONDO_NERO := Color(0.0, 0.01, 0.04, 0.32)   # 4/12 evening (Stefano): much more transparent backgrounds (it was 0.78)
 
 static func bordo(ci: CanvasItem, pts: PackedVector2Array, col := BLU_ELETTRICO, w := 3.0) -> void:
 	ci.draw_polyline(pts, Color(0, 0, 0, 0.9), w * 3.2, true)
 	ci.draw_polyline(pts, Color(col, 0.35), w * 1.9, true)
 	ci.draw_polyline(pts, col, w, true)
 
-## linea al neon: alone largo, alone medio, colore pieno e anima bianca
+## neon line: wide glow, medium glow, solid colour and a white core
 static func neon(ci: CanvasItem, pts: PackedVector2Array, col: Color, w := 3.0) -> void:
 	ci.draw_polyline(pts, Color(col, 0.10), w * 5.0, true)
 	ci.draw_polyline(pts, Color(col, 0.28), w * 2.4, true)
@@ -239,19 +239,19 @@ static func neon(ci: CanvasItem, pts: PackedVector2Array, col: Color, w := 3.0) 
 	ci.draw_polyline(pts, Color(1, 1, 1, 0.75), maxf(w * 0.35, 1.0), true)
 
 ## ----------------------------------------------------------------------------------------------- CRUSCOTTO
-## Quinta versione (Stefano 5/12): via l'arco. Il contagiri e' un rettangolo di tacche che si accendono un po' alla
-## volta da sinistra: le verdi basse e lunghe, le gialle alte il doppio, le rosse alte quanto gialle + verdi. Sotto,
-## una barra sottile del nitro e poi, tutte in fila una di fianco all'altra, spie ABS e TCS, velocita' e marcia.
+## Fifth version (Stefano 5/12): the arc is gone. The rev counter is a rectangle of notches that light up a few at a
+## time from the left: the green ones low and long, the yellow ones twice as tall, the red ones as tall as yellow + green. Below,
+## a thin nitro bar and then, all in a row side by side, ABS and TCS lights, speed and gear.
 class Cruscotto extends Control:
-	const TACCHE := 20       # 8 verdi, 6 gialle, 6 rosse (11/12, Stefano: di nuovo 20 tacche)
+	const TACCHE := 20       # 8 green, 6 yellow, 6 red (11/12, Stefano: 20 notches again)
 	const VERDI := 8
-	const GIALLE := 14       # fino a questa (esclusa) gialle, poi rosse
+	const GIALLE := 14       # up to this one (excluded) yellow, then red
 	const H_VERDE := 22.0
 	const LARGO := 860.0
 	const BASE_TACCHE := 96.0
 	var giri := 0.0; var vel := 0; var marcia := 1; var nitro := 1.0; var nitro_on := false
 	var abs_on := true; var tcs_on := true; var abs_att := 0.0; var tcs_att := 0.0
-	var danni := 0.0   # 10/12: danni dell'auto (%)
+	var danni := 0.0   # 10/12: the car's damage (%)
 	var font_num: Font
 	var font_testo: Font
 	func _init() -> void:
@@ -277,18 +277,18 @@ class Cruscotto extends Control:
 			draw_rect(r, Color(col, 0.16))
 			var q := clampf(pieno - i, 0.0, 1.0)
 			if q > 0.01:
-				# 11/12 (Stefano): leggero bagliore dietro le tacche accese (tre rettangoli trasparenti, nessun costo)
+				# 11/12 (Stefano): a slight glow behind the lit notches (three transparent rectangles, no cost)
 				var acceso := Rect2(r.position, Vector2(r.size.x * q, r.size.y))
 				draw_rect(acceso.grow(9.0), Color(col, 0.06 * q))
 				draw_rect(acceso.grow(6.0), Color(col, 0.09 * q))
 				draw_rect(Rect2(r.position - Vector2(2, 2), Vector2(r.size.x * q + 4, r.size.y + 4)), Color(col, 0.3))
 				draw_rect(Rect2(r.position, Vector2(r.size.x * q, r.size.y)), col)
-		# nitro: barra sottile sotto le tacche
+		# nitro: thin bar under the notches
 		var nb := Rect2(x0 + 3.0, BASE_TACCHE + 8.0, LARGO - 6.0, 7.0)
 		draw_rect(nb, Color(ROSSO_CORSA, 0.18))
 		if nitro > 0.01:
 			draw_rect(Rect2(nb.position, Vector2(nb.size.x * nitro, nb.size.y)), Color(1, 0.75, 0.7) if nitro_on else ROSSO_CORSA)
-		# in fila sotto il contagiri: ABS, TCS, velocita', marcia
+		# in a row under the rev counter: ABS, TCS, speed, gear
 		var y := 178.0
 		var fs := 64
 		var testo := str(vel)
@@ -304,7 +304,7 @@ class Cruscotto extends Control:
 		draw_string(font_testo, Vector2(x, y), "km/h", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.75, 0.82, 1.0)); x += 92.0
 		_numero(Vector2(x, y), m, fs, NEON_VERDE, Color(0.95, 1.0, 0.85)); x += wm + 8.0
 		draw_string(font_testo, Vector2(x, y), "GEAR", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, NEON_VERDE)
-		# 10/12/2026 (Stefano): danni dell'auto a destra, verdi, gialli dal 50%, rossi dal 90% (lì non passa i 40 km/h)
+		# 10/12/2026 (Stefano): car damage on the right, green, yellow from 50%, red from 90% (there it does not go past 40 km/h)
 		var cd := NEON_VERDE if danni < 50.0 else (NEON_GIALLO if danni < 90.0 else ROSSO_CORSA)
 		var td := "%d%%" % int(danni)
 		var xd := size.x - 14.0 - font_num.get_string_size(td, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
@@ -323,7 +323,7 @@ class Cruscotto extends Control:
 		draw_colored_polygon(pts.slice(0, 6), FONDO_NERO)
 		HudGuida.bordo(self, pts, col, 2.5)
 		if accesa: draw_circle(c, 26, Color(col, 0.22))
-	# simbolo ABS vero: cerchio con la scritta e due archi ai lati
+	# real ABS symbol: a circle with the lettering and two arcs at the sides
 	func _spia_abs(c: Vector2, attiva: bool, accesa: bool) -> void:
 		var col := _colore_spia(attiva, accesa)
 		_anello(c, col, accesa)
@@ -331,7 +331,7 @@ class Cruscotto extends Control:
 		draw_arc(c, 19, deg_to_rad(140), deg_to_rad(220), 10, col, 2.6, true)
 		draw_arc(c, 19, deg_to_rad(-40), deg_to_rad(40), 10, col, 2.6, true)
 		draw_string(font_testo, c + Vector2(-14, 4), "ABS", HORIZONTAL_ALIGNMENT_CENTER, 28, 10, col)
-	# simbolo del controllo di trazione vero: auto con due tracce a S sotto
+	# real traction control symbol: a car with two S-shaped tracks under it
 	func _spia_tcs(c: Vector2, attiva: bool, accesa: bool) -> void:
 		var col := _colore_spia(attiva, accesa)
 		_anello(c, col, accesa)
@@ -346,7 +346,7 @@ class Cruscotto extends Control:
 				s.append(c + Vector2(lato * 7.5 + sin(i * 0.95) * 3.0, 7.0 + i * 2.2))
 			draw_polyline(s, col, 2.4, true)
 
-## Carattere spigoloso (Chakra Petch, licenza OFL) se c'e'; altrimenti quello di sistema. corsivo = inclinato in avanti.
+## Angular font (Chakra Petch, OFL licence) if present; otherwise the system one. corsivo = slanted forward.
 static func font_spigoloso(grassetto: bool, corsivo: bool) -> Font:
 	var file := "res://assets/fonts/ChakraPetch-Bold.ttf" if grassetto else "res://assets/fonts/ChakraPetch-SemiBold.ttf"
 	var base: Font = load(file) if ResourceLoader.exists(file) else ThemeDB.fallback_font
@@ -356,22 +356,22 @@ static func font_spigoloso(grassetto: bool, corsivo: bool) -> Font:
 	return fv
 
 ## ----------------------------------------------------------------------------------------------- CLASSIFICA
-## Terza versione (Stefano 3/12): i contorni ad angoli spezzati restano, fondo grigio chiaro appena visibile, la
-## posizione retroilluminata in verde acido, nome e numero senza riquadri, carattere dritto.
+## Third version (Stefano 3/12): the broken-corner outlines stay, a light grey background barely visible, the
+## position backlit in acid green, name and number without boxes, upright font.
 class Classifica extends Control:
 	var titolo := "FREE ROAM"
 	var nomi: Array = ["YOU"]
 	var io := 0
-	var tempi: Array = []   # 5/12: tempo sul giro sotto ogni nome (testo gia' pronto)
-	var distacchi: Array = []   # 10/12: [testo, freccia] accanto a ogni nome (freccia 1 verde su, -1 rossa giu')
+	var tempi: Array = []   # 5/12: lap time under each name (text already formatted)
+	var distacchi: Array = []   # 10/12: [text, arrow] next to each name (arrow 1 green up, -1 red down)
 	var font_pos: Font
 	var font_nome: Font
 	func _init() -> void:
-		size = Vector2(300, 120)   # 5/12 (Stefano): piu' stretta; 10/12: 60 px in piu' per i distacchi
+		size = Vector2(300, 120)   # 5/12 (Stefano): narrower; 10/12: 60 px more for the gaps
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		font_pos = HudGuida.font_spigoloso(true, false)
 		font_nome = HudGuida.font_spigoloso(false, false)
-	## nomi in ordine di posizione; io = indice del giocatore (riga evidenziata)
+	## names in order of position; io = index of the player (highlighted row)
 	func imposta(t: String, lista: Array, indice_giocatore: int, lista_tempi: Array = [], lista_distacchi: Array = []) -> void:
 		titolo = t; nomi = lista; io = indice_giocatore; tempi = lista_tempi; distacchi = lista_distacchi
 		size.y = 68 + 62 * nomi.size()
@@ -379,7 +379,7 @@ class Classifica extends Control:
 	func _draw() -> void:
 		var w := size.x; var h := size.y; var k := 20.0
 		var forma := PackedVector2Array([Vector2(k, 0), Vector2(w, 0), Vector2(w, h - k), Vector2(w - k, h), Vector2(0, h), Vector2(0, k)])
-		draw_colored_polygon(forma, FONDO_NERO)          # fondo quasi nero (4/12)
+		draw_colored_polygon(forma, FONDO_NERO)          # almost black background (4/12)
 		var b := forma.duplicate(); b.append(forma[0])
 		HudGuida.bordo(self, b, BLU_ELETTRICO, 3.0)
 		draw_string_outline(font_nome, Vector2(24, 38), titolo, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, Color(0, 0, 0, 0.9))
@@ -388,16 +388,16 @@ class Classifica extends Control:
 		for i in nomi.size():
 			var y := 100.0 + i * 62.0
 			var mio := i == io
-			# retroilluminazione della posizione (4/12 sera, Stefano): rossa, stretta attorno al numero, solo per il giocatore
+			# position backlight (4/12 evening, Stefano): red, tight around the number, only for the player
 			if mio:
 				var cp := Vector2(40, y - 15)
 				for q in 4: draw_circle(cp, 22.0 - q * 4.0, Color(ROSSO_CORSA, 0.10 + q * 0.07))
 			draw_string_outline(font_pos, Vector2(26, y), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, 5, Color(0, 0, 0, 0.85))
 			draw_string(font_pos, Vector2(26, y), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color.WHITE)
-			# 5/12 (Stefano): nome in una casella senza fondo, sotto il tempo sul giro in piccolo
+			# 5/12 (Stefano): name in a box without background, the lap time small underneath
 			var nome := String(nomi[i])
 			var fs := 22
-			var largo_nome := w - 168.0   # 10/12: a destra del nome resta il posto per distacco e freccia
+			var largo_nome := w - 168.0   # 10/12: to the right of the name there is room for the gap and the arrow
 			while fs > 14 and font_nome.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > largo_nome - 14: fs -= 1
 			draw_rect(Rect2(72, y - 34, largo_nome, 30), Color(1, 1, 1, 0.85) if mio else Color(BLU_ELETTRICO, 0.8), false, 2.0)
 			if i < distacchi.size() and String(distacchi[i][0]) != "":

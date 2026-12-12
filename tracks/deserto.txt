@@ -1,59 +1,59 @@
-# ROAD 66 - PERCORSO (Stefano 6/12/2026: "Route 66 la trasformiamo non piu' in circuito ma in percorso").
-# 8/12/2026 (Stefano, mappa segnata): partenza nuova da nord, con la strada che arriva da fuori mappa come al
-# traguardo; tolto il vecchio inizio in mezzo al deserto. Strada tutta in piano, a livello del terreno.
-# Mappa di prima in _backup_0612/deserto.txt.
-APERTO
-# INIZIO x z gradi: da dove parte la strada nel mondo e verso dove guarda (90 = sud). Cosi' il resto del
-# percorso resta esattamente dov'era.
-INIZIO -722.3 -1867.4 90
-DRITTO 230
-PARTENZA
-DRITTO 50
-SINISTRA 12 350
-DESTRA 72 250
-DRITTO 230
-DESTRA 15 300
-SINISTRA 19 253
-SINISTRA 38 280
-DRITTO 527
-SINISTRA 70 186
-DESTRA 39 239
-DRITTO 887
-SINISTRA 60 376
-DRITTO 1080
-SINISTRA 70 406
-SINISTRA 21 163
-SINISTRA 62 213
-DRITTO 352
-DESTRA 54 357
-DESTRA 51 439
-SINISTRA 26 301
-DESTRA 37 276
-SINISTRA 43 172
-SINISTRA 52 223
-DRITTO 429
-SINISTRA 17 435
-SINISTRA 47 277
-SINISTRA 26 304
-DESTRA 48 352
-DESTRA 26 324
-DESTRA 74 243
-DESTRA 49 168
-DESTRA 17 177
-DRITTO 450
-DESTRA 46 189
-SINISTRA 39 227
-DRITTO 253
-SINISTRA 20 162
-DESTRA 66 183
-DESTRA 40 230
-DESTRA 52 157
-SINISTRA 49 164
-SINISTRA 35 169
-DRITTO 296
-DESTRA 69 256
-SINISTRA 27 302
-SINISTRA 31 230
-SINISTRA 65 334
-ARRIVO
-DRITTO 350
+# ROAD 66 - ROUTE (Stefano 6/12/2026: "we turn Route 66 from a circuit into a route").
+# 8/12/2026 (Stefano, marked map): new start from the north, with the road coming in from off the map as at the
+# finish; the old beginning in the middle of the desert removed. The road is flat all along, at ground level.
+# Previous map in _backup_0612/deserto.txt.
+OPEN
+# ORIGIN x z degrees: where the road starts in the world and which way it faces (90 = south). This way the rest of the
+# route stays exactly where it was.
+ORIGIN -722.3 -1867.4 90
+STRAIGHT 230
+START
+STRAIGHT 50
+LEFT 12 350
+RIGHT 72 250
+STRAIGHT 230
+RIGHT 15 300
+LEFT 19 253
+LEFT 38 280
+STRAIGHT 527
+LEFT 70 186
+RIGHT 39 239
+STRAIGHT 887
+LEFT 60 376
+STRAIGHT 1080
+LEFT 70 406
+LEFT 21 163
+LEFT 62 213
+STRAIGHT 352
+RIGHT 54 357
+RIGHT 51 439
+LEFT 26 301
+RIGHT 37 276
+LEFT 43 172
+LEFT 52 223
+STRAIGHT 429
+LEFT 17 435
+LEFT 47 277
+LEFT 26 304
+RIGHT 48 352
+RIGHT 26 324
+RIGHT 74 243
+RIGHT 49 168
+RIGHT 17 177
+STRAIGHT 450
+RIGHT 46 189
+LEFT 39 227
+STRAIGHT 253
+LEFT 20 162
+RIGHT 66 183
+RIGHT 40 230
+RIGHT 52 157
+LEFT 49 164
+LEFT 35 169
+STRAIGHT 296
+RIGHT 69 256
+LEFT 27 302
+LEFT 31 230
+LEFT 65 334
+FINISH
+STRAIGHT 350

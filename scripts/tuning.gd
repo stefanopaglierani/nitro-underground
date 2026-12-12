@@ -54,7 +54,7 @@ static func sale_value(id: String) -> int:
 
 
 ## What a part does, for the dealer page. v0.20.4: three times the v0.19 effects (Stefano: the
-## engine at stage 5 gave "veramente poco").
+## engine at stage 5 gave "really very little").
 static func describe(part: int) -> String:
 	match part:
 		0: return "+12% thrust per stage"

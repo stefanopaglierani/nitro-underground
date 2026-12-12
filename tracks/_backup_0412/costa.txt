@@ -1,26 +1,26 @@
-# RIVIERA - mappa del circuito "Costa"
-PARTENZA
-DRITTO 220            # strada in collina, il mare è a sud
-DESTRA 30 150
-SINISTRA 30 150
-DRITTO 100
-GOMITO DESTRA
-DISCESA 7             # si scende verso il mare a tornanti
-DRITTO 110
-TORNANTE SINISTRA 18
-DRITTO 90
-TORNANTE DESTRA 18
-DRITTO 150
-PIANO
-DESTRA 90 40
-DRITTO 260            # lungomare
-CHICANE SINISTRA      # in mezzo al paese
-DRITTO 200
-DESTRA 60 80
-SALITA 6              # risalita verso la collina
-DRITTO 120
-DESTRA 30 60
-DRITTO 100
-GOMITO DESTRA
-PIANO
-DRITTO 40
+# RIVIERA - map of the "Coast" circuit
+START
+STRAIGHT 220            # hill road, the sea is to the south
+RIGHT 30 150
+LEFT 30 150
+STRAIGHT 100
+ELBOW RIGHT
+DESCENT 7             # down to the sea through hairpins
+STRAIGHT 110
+HAIRPIN LEFT 18
+STRAIGHT 90
+HAIRPIN RIGHT 18
+STRAIGHT 150
+FLAT
+RIGHT 90 40
+STRAIGHT 260            # seafront
+CHICANE LEFT      # in the middle of the village
+STRAIGHT 200
+RIGHT 60 80
+CLIMB 6              # climbing back towards the hill
+STRAIGHT 120
+RIGHT 30 60
+STRAIGHT 100
+ELBOW RIGHT
+FLAT
+STRAIGHT 40

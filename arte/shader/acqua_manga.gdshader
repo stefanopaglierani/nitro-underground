@@ -1,13 +1,13 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, unshaded, shadows_disabled;
-// Acqua "manga" per OpenGL (deriva da prova_strade/v6/acqua_gl.gdshader). Colori a FASCE secondo la profondita'
-// (turchese a riva, verde-acqua, blu al largo), schiuma bianca netta sulla riva con una seconda linea che va e viene,
-// scintillii del sole. Profondita' dalla mappa precalcolata (profondita_2048.png), come nella v6.
+// "Manga" water for OpenGL (derived from prova_strade/v6/acqua_gl.gdshader). Colours in BANDS by depth
+// (turquoise at the shore, aqua green, blue offshore), crisp white foam on the shore with a second line that comes and goes,
+// sun glints. Depth from the precomputed map (profondita_2048.png), as in v6.
 global uniform vec4 manga_acqua_riva;
 global uniform vec4 manga_acqua_media;
 global uniform vec4 manga_acqua_largo;
 global uniform vec4 manga_schiuma;
-global uniform vec3 manga_dir_sole;        // direzione verso il sole (mondo)
+global uniform vec3 manga_dir_sole;        // direction towards the sun (world)
 
 uniform sampler2D profondita : filter_linear, repeat_disable;
 uniform sampler2D onde_a : hint_normal, repeat_enable, filter_linear_mipmap;
@@ -25,20 +25,20 @@ void fragment() {
 	vec3 nn = normalize(mix(n1, n2, 0.5) * 2.0 - 1.0);
 	vec2 puv = (wpos.xz + 4096.0) / 8192.0;
 	float p = (puv.x < 0.0 || puv.y < 0.0 || puv.x > 1.0 || puv.y > 1.0) ? 1.0 : texture(profondita, puv).r;
-	float m = p * 25.0 + (nn.x) * 0.6;   // metri, con un po' di onda per bordi delle fasce non dritti
-	// fasce di colore con bordi morbidi ma netti
+	float m = p * 25.0 + (nn.x) * 0.6;   // metres, with a little wave so the band edges are not straight
+	// colour bands with soft but crisp edges
 	vec3 col = manga_acqua_riva.rgb;
 	col = mix(col, manga_acqua_media.rgb, smoothstep(2.2, 2.6, m));
 	col = mix(col, manga_acqua_largo.rgb, smoothstep(8.0, 9.0, m));
 	float alfa = mix(0.55, 1.0, smoothstep(0.5, 2.5, m));
-	// schiuma: bordo fisso sulla riva + linea che avanza e si ritira
+	// foam: fixed edge on the shore + a line that advances and retreats
 	float riva = 1.0 - smoothstep(0.25, 0.4, m);
 	float onda = sin(m * 3.0 - TIME * 1.2);
 	float linea = smoothstep(0.92, 0.97, onda) * (1.0 - smoothstep(0.8, 2.2, m));
 	float schiuma = max(riva, linea) * step(0.35, n1.r * 0.7 + 0.45);
 	col = mix(col, manga_schiuma.rgb, schiuma);
 	alfa = max(alfa, schiuma);
-	// scintillii del sole (riflesso a puntini netti)
+	// sun glints (reflection in crisp dots)
 	vec3 v = normalize(CAMERA_POSITION_WORLD - wpos);
 	vec3 r = reflect(-v, normalize(vec3(nn.x * 0.35, 1.0, nn.y * 0.35)));
 	float sc = smoothstep(0.985, 0.99, dot(r, normalize(manga_dir_sole)));

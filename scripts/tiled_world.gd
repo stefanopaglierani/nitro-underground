@@ -174,4 +174,4 @@ func _finish_one() -> void:
 
 
 func stats_extra() -> String:
-	return "Tessere %d  aggiunta max %d ms  peggior frame %d ms" % [_tiles.size(), _slowest_add_ms, worst_frame_ms]
+	return "Tiles %d  max add %d ms  worst frame %d ms" % [_tiles.size(), _slowest_add_ms, worst_frame_ms]

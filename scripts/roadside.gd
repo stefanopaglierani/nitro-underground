@@ -1,8 +1,8 @@
 class_name Roadside
-## Dressing of the circuits with the "ambientazione vendibile" models of v0.20 (assets/scenery/env,
+## Dressing of the circuits with the "sellable setting" models of v0.20 (assets/scenery/env,
 ## all CC BY 4.0 or CC0, credits in assets/LICENSES.md): plenty of vegetation and rocks, plus a
 ## measured amount of houses, street furniture, industrial bits and power lines, one model per
-## kind of object (Stefano, 2026-11-08: "dove abbiamo cose doppie, ne prendiamo uno solo").
+## kind of object (Stefano, 2026-11-08: "where we have duplicate things, we take only one").
 ##
 ## Each circuit has a kit: a list of entries
 ##   [model, pieces, min height, max height, count, min distance, max distance, flags]
@@ -21,10 +21,10 @@ const DIR := "env/"
 
 ## Mountain pass: forest, scrub and rocks; a farm, a cabin and picnic spots.
 const MOUNTAIN := [
-	# Nitro-Races 4/12/2026 sera: KIT ALPINE CIRCUIT tutto nostro (prima: modelli scaricati e lo chalet di assets/scenery).
-	# Abeti rossi e larici, prato fiorito, chalet di pietra e larice, fienili, chiesetta e campanile, fontane, cataste e
-	# staccionate (arte/piante_nostre, assets/edifici_nostri). Le case hanno la loro altezza vera (misurata). Due copie
-	# chieste per ogni casa: sui pendii ne entra circa la meta' (vogliono terreno piano).
+	# Nitro-Races 4/12/2026 evening: ALPINE CIRCUIT KIT all our own (before: downloaded models and the chalet of assets/scenery).
+	# Spruces and larches, flowering meadow, stone and larch chalets, barns, little church and bell tower, fountains, woodpiles and
+	# fences (arte/piante_nostre, assets/edifici_nostri). The houses have their real height (measured). Two copies
+	# asked for each house: on the slopes about half of them fit (they want flat ground).
 	["nostro_abete_alpino", [], 10.0, 17.0, 110, 14.0, 110.0, ["plant", "solid"]],
 	["nostro_larice", [], 9.0, 14.0, 60, 14.0, 100.0, ["plant", "solid"]],
 	["nostro_abete_alpino", [], 1.2, 3.0, 90, 10.0, 60.0, ["plant", "noshadow"]],
@@ -82,12 +82,12 @@ const COAST := [
 ## Route 66 desert: rocks and dry grass, a gas stop and small-town buildings by the road, junk
 ## around the yards. The old town of the circuit stays as it is.
 const DESERT := [
-	# 8/12 notte (Stefano): via i distributori di benzina ("cosi' sono ridicoli") e le case del kit: le case lungo il
-	# percorso sono quelle western fatte da WesternTown.sparse
+	# 8/12 night (Stefano): petrol stations removed ("like this they are ridiculous") and the kit's houses: the houses along the
+	# route are the western ones made by WesternTown.sparse
 	["grass_patches", [0, 1], 0.5, 1.0, 180, 9.0, 60.0, ["noshadow"]],
 	["shrub", [], 0.5, 0.9, 90, 9.0, 40.0, ["noshadow"]],
 	["bush", [], 0.6, 1.0, 60, 9.5, 40.0, ["noshadow"]],
-	# 8/12 (Stefano, Road 66): via le pareti e le scogliere scansionate (lastre piatte); le rocce sono le nostre in 3D (Desert.roccia)
+	# 8/12 (Stefano, Road 66): the scanned walls and cliffs removed (flat slabs); the rocks are our own 3D ones (Desert.roccia)
 	["tyre", [], 0.7, 0.7, 14, 10.5, 25.0, ["noshadow"]],
 	["propane", [], 1.1, 1.1, 8, 12.0, 25.0, ["noshadow", "loose"]],
 	["barrels_pack", [5, 6, 8, 9], 1.0, 1.0, 14, 11.0, 25.0, ["noshadow", "loose"]],
@@ -106,7 +106,7 @@ const NIGHT_SIDEWALK := [
 	["mailbox", [], 1.25, 1.25, 0, 0.0, 0.0, ["face", "loose", "noshadow"]],
 	["utility_box", [], 1.2, 1.2, 25, 0.0, 0.0, ["face", "solid", "noshadow"]],
 ]
-## 8/12 sera: via gli alberi isolati sul cemento (Stefano); gli alberi di citta' stanno nei parchi (NightCity._build_parks)
+## 8/12 evening: the isolated trees on the concrete removed (Stefano); the city trees are in the parks (NightCity._build_parks)
 const NIGHT_YARDS := [
 	["container", [], 2.6, 2.6, 8, 18.0, 70.0, ["solid", "flat"]],
 	["transformer", [], 4.0, 4.0, 3, 18.0, 70.0, ["face", "solid", "flat"]],
@@ -118,11 +118,11 @@ const NIGHT_YARDS := [
 	["concrete_fence", [], 2.5, 2.5, 8, 16.0, 60.0, ["noshadow"]],
 ]
 
-## 6/12/2026: AUTOBAHN BLACK FOREST (prima Interstate 80, pianura del Midwest). Kit tutto nostro: bosco fitto di abeti
-## neri con qualche faggio, case a graticcio, fattorie scure, aree di servizio (REST AREA), cartelli blu di direzione,
-## paletti bianchi e neri subito fuori dal guardrail, barriere antirumore vicino ai paesi. Bosco fitto entro 70 m dalla strada
-## (sui percorsi Roadside moltiplica i numeri per 4).
-## Altezze delle case = altezza vera misurata nei .glb (assets/edifici_nostri).
+## 6/12/2026: AUTOBAHN BLACK FOREST (before Interstate 80, Midwest plain). Kit all our own: dense forest of black
+## firs with a few beeches, half-timbered houses, dark farms, service areas (REST AREA), blue direction signs,
+## black and white delineator posts just outside the guardrail, noise barriers near the villages. Dense forest within 70 m of the road
+## (on routes Roadside multiplies the numbers by 4).
+## House heights = real height measured in the .glb files (assets/edifici_nostri).
 const HIGHWAY := [
 	["nostro_abete_nero", [], 14.0, 22.0, 800, 14.0, 70.0, ["plant", "solid"]],
 	["nostro_abete_nero", [], 7.0, 12.0, 500, 12.0, 60.0, ["plant", "noshadow"]],
@@ -141,9 +141,9 @@ const HIGHWAY := [
 	["nostro_area_servizio_003", [], 6.0, 6.0, 1, 26.0, 34.0, ["face", "solid", "flat"]],
 	["boulders", [0, 1], 0.7, 1.4, 30, 11.0, 40.0, ["noshadow"]],
 ]
-## 6/12/2026: FRENCH RIVIERA (Costa Azzurra e Provenza, percorso). Kit tutto nostro: pini a ombrello, cipressi e ulivi,
-## filari di lavanda e muretti a secco lungo la strada, ville della Riviera, case di villaggio provenzale e mas di pietra
-## (assets/edifici_nostri, altezze vere misurate). Oleandri e limoni in vaso davanti alle case.
+## 6/12/2026: FRENCH RIVIERA (Côte d'Azur and Provence, route). Kit all our own: umbrella pines, cypresses and olive trees,
+## rows of lavender and dry-stone walls along the road, Riviera villas, Provençal village houses and stone mas
+## (assets/edifici_nostri, real measured heights). Oleanders and potted lemon trees in front of the houses.
 const RIVIERA := [
 	["nostro_pino_domestico", [], 12.0, 16.0, 160, 12.0, 90.0, ["plant", "solid"]],
 	["nostro_cipresso", [], 9.0, 14.0, 90, 11.0, 70.0, ["plant", "solid"]],
@@ -162,8 +162,8 @@ const RIVIERA := [
 	["nostro_mas_provenzale_002", [], 8.34, 8.34, 2, 24.0, 60.0, ["face", "solid", "flat"]],
 	["nostro_mas_provenzale_003", [], 8.34, 8.34, 2, 24.0, 60.0, ["face", "solid", "flat"]],
 ]
-## Isle of Man / Irlanda (6/12/2026): strada di campagna tra muretti a secco grigi e siepi, frassini e ginestrone sulle
-## colline, pecore e balle di fieno nei prati, cottage bianchi, case di pietra e pub colorati.
+## Isle of Man / Ireland (6/12/2026): a country road between grey dry-stone walls and hedges, ash trees and gorse on the
+## hills, sheep and hay bales in the meadows, white cottages, stone houses and colourful pubs.
 const ISLE_OF_MAN := [
 	["nostro_frassino", [], 10.0, 13.0, 140, 12.0, 90.0, ["plant", "solid"]],
 	["nostro_ginestrone", [], 1.5, 2.0, 180, 10.0, 50.0, ["plant", "noshadow"]],
@@ -181,10 +181,10 @@ const ISLE_OF_MAN := [
 	["nostro_pub_irlandese_002", [], 8.34, 8.34, 1, 18.0, 35.0, ["face", "solid", "flat"]],
 	["nostro_pub_irlandese_003", [], 8.34, 8.34, 1, 18.0, 35.0, ["face", "solid", "flat"]],
 ]
-## Grecia (6/12/2026): ulivi, cipressi e pini sulle colline secche, oleandri e muretti a bordo strada, rovine di
-## colonne; case imbiancate con porte blu, case neoclassiche di Atene e taverne. Il Partenone lo mette Greece.
-## Sydney (6/12 sera): eucalipti e cespugli secchi, massi di arenaria, sul porto palazzi e torri d'albergo, nell'entroterra
-## case basse e bungalow. Tutto nostro (eucalipto in arte/piante_nostre, case della libreria modulare).
+## Greece (6/12/2026): olive trees, cypresses and pines on the dry hills, oleanders and low walls at the roadside, column
+## ruins; whitewashed houses with blue doors, Athenian neoclassical houses and tavernas. The Parthenon is placed by Greece.
+## Sydney (6/12 evening): eucalyptus and dry bushes, sandstone boulders, on the harbour apartment blocks and hotel towers, inland
+## low houses and bungalows. All our own (eucalyptus in arte/piante_nostre, houses from the modular library).
 const SYDNEY := [
 	["nostro_eucalipto", [], 15.0, 21.0, 170, 12.0, 90.0, ["plant", "solid"]],
 	["bush", [], 0.8, 1.4, 120, 9.5, 40.0, ["plant", "noshadow"]],
@@ -197,8 +197,8 @@ const SYDNEY := [
 	["nostro_bungalow_001", [], 6.04, 6.04, 4, 18.0, 45.0, ["face", "solid", "flat"]],
 	["nostro_bungalow_002", [], 6.04, 6.04, 4, 18.0, 45.0, ["face", "solid", "flat"]],
 ]
-## 6/12 sera (Stefano: "Dubai e deserto"): grattacieli a vetrata e hotel a torre solo in citta' (Dubai._zona_ok), nel
-## deserto arbusti secchi, ciuffi e massi bassi sulla sabbia.
+## 6/12 evening (Stefano: "Dubai and desert"): glass skyscrapers and hotel towers only in the city (Dubai._zona_ok), in the
+## desert dry shrubs, tufts and low boulders on the sand.
 const DUBAI := [
 	["nostro_torre_tokyo_001", [], 51.0, 51.0, 5, 40.0, 90.0, ["face", "solid", "flat", "citta"]],
 	["nostro_torre_tokyo_002", [], 63.0, 63.0, 5, 40.0, 90.0, ["face", "solid", "flat", "citta"]],
@@ -229,8 +229,8 @@ const GREECE := [
 	["nostro_taverna_greca_002", [], 3.56, 3.56, 1, 18.0, 35.0, ["face", "solid", "flat"]],
 	["nostro_taverna_greca_003", [], 3.56, 3.56, 1, 18.0, 35.0, ["face", "solid", "flat"]],
 ]
-## Tokyo / Giappone antico (6/12/2026): ciliegi in fiore, pini e cipressi, lanterne di pietra a bordo strada, qualche
-## torii; machiya di legno scuro, case tradizionali e palazzine di Tokyo con l'insegna. La pagoda la mette JapanTokyo.
+## Tokyo / ancient Japan (6/12/2026): cherry trees in blossom, pines and cypresses, stone lanterns at the roadside, a few
+## torii; dark wooden machiya, traditional houses and Tokyo apartment blocks with their signs. The pagoda is placed by JapanTokyo.
 const TOKYO := [
 	["nostro_ciliegio", [], 7.0, 9.0, 160, 11.0, 70.0, ["plant", "solid"]],
 	["nostro_pino_domestico", [], 9.0, 13.0, 60, 12.0, 90.0, ["plant", "solid"]],
@@ -243,9 +243,9 @@ const TOKYO := [
 	["nostro_casa_giapponese_001", [], 7.84, 7.84, 2, 20.0, 50.0, ["face", "solid", "flat"]],
 	["nostro_casa_giapponese_002", [], 5.34, 5.34, 2, 20.0, 50.0, ["face", "solid", "flat"]],
 	["nostro_casa_giapponese_003", [], 8.34, 8.34, 2, 20.0, 50.0, ["face", "solid", "flat"]],
-	# 6/12 sera (Stefano: "Tokio la farei partire dalla citta' moderna, e ci farei passare il 70% del giro"): la citta'
-	# moderna (JapanTokyo._zona_ok la tiene nel 70% del giro intorno al via): palazzine RAMEN in prima fila, palazzi
-	# KARAOKE e SUSHI, grattacieli a vetrata in seconda fila. Machiya, case, torii e lanterne solo nel resto del giro.
+	# 6/12 evening (Stefano: "I would start Tokyo from the modern city, and run 70% of the lap through it"): the modern
+	# city (JapanTokyo._zona_ok keeps it in the 70% of the lap around the start): RAMEN apartment blocks in the front row, KARAOKE
+	# and SUSHI buildings, glass skyscrapers in the second row. Machiya, houses, torii and lanterns only in the rest of the lap.
 	["nostro_negozio_tokyo_001", [], 9.56, 9.56, 34, 15.0, 26.0, ["face", "solid", "flat", "citta", "noshadow"]],
 	["nostro_negozio_tokyo_002", [], 9.56, 9.56, 34, 15.0, 26.0, ["face", "solid", "flat", "citta", "noshadow"]],
 	["nostro_negozio_tokyo_003", [], 9.56, 9.56, 34, 15.0, 26.0, ["face", "solid", "flat", "citta", "noshadow"]],
@@ -259,9 +259,9 @@ const TOKYO := [
 	["nostro_torre_tokyo_002", [], 63.0, 63.0, 3, 40.0, 90.0, ["face", "solid", "flat", "citta"]],
 	["nostro_torre_tokyo_003", [], 66.0, 66.0, 3, 40.0, 90.0, ["face", "solid", "flat", "citta"]],
 ]
-## Laghi: boschi di latifoglie e conifere sulle colline, cespugli e rocce sulla riva.
-## Nitro-Races 4/12/2026 sera: KIT ITALIAN LAKES tutto nostro: cipressi, ulivi, oleandri e limoni in vaso, lampioni di ghisa
-## del lungolago e il campanile (le ville e le case dei paesi le mette ItalianLakes._paese, barche e pontili _porticciolo).
+## Lakes: broadleaf and conifer woods on the hills, bushes and rocks on the shore.
+## Nitro-Races 4/12/2026 evening: ITALIAN LAKES KIT all our own: cypresses, olive trees, oleanders and potted lemon trees, cast-iron
+## lakefront street lamps and the bell tower (the villas and village houses are placed by ItalianLakes._paese, boats and jetties by _porticciolo).
 const LAKES := [
 	["nostro_cipresso", [], 9.0, 14.0, 70, 12.0, 90.0, ["plant", "solid"]],
 	["nostro_ulivo", [], 5.0, 7.0, 70, 12.0, 80.0, ["plant", "solid"]],
@@ -277,10 +277,10 @@ const LAKES := [
 	["boulders", [0, 1], 0.7, 1.4, 40, 9.5, 40.0, ["noshadow"]],
 	["picnic_table", [], 0.75, 0.75, 8, 11.0, 15.0, ["flat", "noshadow", "plant"]],
 ]
-## Finlandia: bosco fitto di conifere, tronchi, rocce, poche case di legno (tutto innevato, niente erba verde).
-## Nitro-Races 4/12/2026: KIT RALLY FINLAND tutto nostro: abeti e betulle innevati, cataste di legna (arte/piante_nostre),
-## case finlandesi di legno rosso o giallo, saune e capanni col tetto innevato (libreria modulare, assets/edifici_nostri).
-## Le case hanno la loro altezza vera (misurata), per non stirarle.
+## Finland: dense conifer forest, logs, rocks, a few wooden houses (all snowy, no green grass).
+## Nitro-Races 4/12/2026: RALLY FINLAND KIT all our own: snowy firs and birches, woodpiles (arte/piante_nostre),
+## Finnish houses of red or yellow wood, saunas and sheds with snowy roofs (modular library, assets/edifici_nostri).
+## The houses have their real height (measured), so as not to stretch them.
 const FINLAND := [
 	["nostro_abete_neve", [], 10.0, 18.0, 160, 12.0, 120.0, ["plant", "solid"]],
 	["nostro_abete_neve", [], 6.0, 11.0, 140, 12.0, 120.0, ["plant"]],
@@ -302,7 +302,7 @@ const FINLAND := [
 	["nostro_catasta", [], 1.3, 1.3, 14, 11.0, 30.0, ["face", "solid", "flat", "noshadow"]],
 	["mailbox", [], 1.25, 1.25, 8, 9.6, 10.2, ["face", "loose", "noshadow"]],
 ]
-## New Delhi: cianfrusaglie fra le case, bidoni, gomme, container; sulle colline cespugli e rocce.
+## New Delhi: clutter between the houses, bins, tyres, containers; on the hills bushes and rocks.
 const DELHI := [
 	["trashbag", [], 0.6, 0.8, 80, 9.2, 11.0, ["noshadow"]],
 	["tyre", [], 0.7, 0.7, 30, 9.2, 12.0, ["noshadow"]],
@@ -314,7 +314,7 @@ const DELHI := [
 	["grass_patches", [0, 1], 0.5, 0.9, 160, 9.0, 40.0, ["plant", "noshadow"]],
 	["boulders", [0, 1], 0.8, 1.8, 60, 9.5, 50.0, ["noshadow"]],
 	["rock_face", [], 4.0, 7.0, 12, 14.0, 60.0, ["solid", "sink", "noshadow"]],
-	# Nitro-Races 4/12/2026 (kit New Delhi): tempietti di quartiere e neem lungo la strada
+	# Nitro-Races 4/12/2026 (New Delhi kit): neighbourhood shrines and neem trees along the road
 	["nostro_tempietto", [], 7.9, 7.9, 4, 14.0, 30.0, ["face", "solid", "flat"]],
 	["nostro_neem", [], 7.0, 10.0, 30, 12.0, 60.0, ["plant", "solid"]],
 ]
@@ -343,7 +343,7 @@ static func dress(t: Mountain, level: String) -> void:
 			r._kit(_nostri(DESERT))
 			r._power_line(1.0, 12.0)
 			r._power_line(-1.0, 16.0)
-		"highway":   # 6/12: Autobahn Black Forest (seconda carreggiata a sinistra), niente piu' linea elettrica
+		"highway":   # 6/12: Autobahn Black Forest (second carriageway on the left), no more power line
 			r._kit(_nostri(HIGHWAY))
 		"lakes":
 			r._kit(_nostri(LAKES))
@@ -363,7 +363,7 @@ static func dress(t: Mountain, level: String) -> void:
 			r._kit(_nostri(DUBAI))
 		"delhi":
 			r._kit(_nostri(DELHI))
-			# 10/12: pali sul marciapiede, davanti alle case che ora stanno a filo strada (facciata a 9 m)
+			# 10/12: poles on the pavement, in front of the houses that are now flush with the road (facade at 9 m)
 			r._power_line(1.0, 7.6)
 			r._power_line(-1.0, 7.6)
 		"night":
@@ -377,7 +377,7 @@ var _rng := RandomNumberGenerator.new()
 var _occ := {}  # Vector2i cell (8 m) -> [[Vector2 centre, radius], ...]
 var _batches := {}  # [model, piece, chunk, shadow] -> transforms
 var _body: StaticBody3D
-var _rocce := {}      # rocce nostre raccolte dai kit (Rocce.aggiungi), disegnate in _flush
+var _rocce := {}      # our own rocks collected from the kits (Rocce.aggiungi), drawn in _flush
 
 
 # ---------- Free space ----------
@@ -456,14 +456,14 @@ static func _box(model: String, piece: int) -> AABB:
 
 func _entry(e: Array) -> void:
 	var model: String = e[0]
-	var roccia: bool = Rocce.KIT.has(model)      # 8/12: rocce nostre in 3D al posto dei modelli scaricati
+	var roccia: bool = Rocce.KIT.has(model)      # 8/12: our own 3D rocks instead of the downloaded models
 	if not roccia and not Scenery.exists(DIR + model):
 		return
 	var pieces: Array = e[1]
 	var flags: Array = e[7]
 	var want: int = maxi(1, roundi(int(e[4]) * Perf.density()))
-	# 6/12/2026: i percorsi sono lunghi 13-15 km (i circuiti 2-4): il kit si allarga con la strada (fino a 4 volte),
-	# altrimenti gli stessi oggetti sparsi su una strada 5 volte piu' lunga sembrerebbero spariti. Le case uniche restano 1.
+	# 6/12/2026: the routes are 13-15 km long (the circuits 2-4): the kit grows with the road (up to 4 times),
+	# otherwise the same objects scattered on a road 5 times longer would seem to have disappeared. Unique houses stay 1.
 	if _t.aperta and int(e[4]) > 1:
 		want = roundi(want * clampf(_t.pts.size() * Mountain.SAMPLE_STEP / 3000.0, 1.0, 4.0))
 	var n := _t.pts.size()
@@ -478,7 +478,7 @@ func _entry(e: Array) -> void:
 		var half := Vector2(box.size.x, box.size.z) * s / 2.0
 		var radius := half.length() * (0.8 if "solid" in flags else 0.6)
 		var k := _rng.randi() % n
-		# 6/12 sera: un livello puo' dire in quale parte del giro va un modello (Tokyo: citta' moderna / tradizionale)
+		# 6/12 evening: a level can say in which part of the lap a model goes (Tokyo: modern / traditional city)
 		if _t.has_method("_zona_ok") and not _t._zona_ok(model, k):
 			continue
 		var side := 1.0 if _rng.randf() < 0.5 else -1.0
@@ -500,7 +500,7 @@ func _entry(e: Array) -> void:
 			hi = maxf(hi, g)
 		if hi - lo > (1.2 if "flat" in flags else 3.0):
 			continue
-		# 6/12: un livello puo' tenere libera una zona (Greece: la vista dal rettilineo al Partenone)
+		# 6/12: a level can keep an area free (Greece: the view from the straight to the Parthenon)
 		if _t.has_method("_kit_ok") and not _t._kit_ok(centre.x, centre.z):
 			continue
 		if "plant" in flags and not _t._plant_ok(centre.x, centre.z, h):
@@ -541,7 +541,7 @@ func _sidewalks(kit: Array) -> void:
 	var front := Mountain.RAIL_OFFSET + NightCity.SIDEWALK
 	for e in kit:
 		var list: Array = (e as Array).duplicate()
-		list[5] = Mountain.RAIL_OFFSET + 0.8   # Tropical Race (4/12): fuori dalla banchina (prima a 7,2 m: sull'asfalto delle curve)
+		list[5] = Mountain.RAIL_OFFSET + 0.8   # Tropical Race (4/12): outside the shoulder (before at 7.2 m: on the asphalt of the corners)
 		list[6] = front - 1.0
 		_entry(list)
 
@@ -563,8 +563,8 @@ func _add(model: String, piece: int, xf: Transform3D, box: AABB, s: float, flags
 			_t.add_child(_body)
 		var col := CollisionShape3D.new()
 		var size := box.size * s
-		# Tropical Race (4/12): gli alberi hanno la collisione solo sul tronco. Prima avevano una scatola grande come
-		# tutta la chioma (fino a 9 x 12 x 9 m): un muro invisibile attorno alle foglie, anche a bordo strada.
+		# Tropical Race (4/12): trees have collision only on the trunk. Before they had a box as big as
+		# the whole crown (up to 9 x 12 x 9 m): an invisible wall around the leaves, even at the roadside.
 		var albero := not ("face" in flags) and not ("sink" in flags) and ("plant" in flags or model in ["oak", "trees_collection", "oak_set"])
 		if albero:
 			var tr := CylinderShape3D.new()
@@ -586,18 +586,18 @@ func _add(model: String, piece: int, xf: Transform3D, box: AABB, s: float, flags
 		_body.add_child(col)
 
 
-## 6/12 sera: le scritte delle insegne grandi (libreria case: "insegna_testo", che il glb non contiene) come Label3D
-## in mezzo all'ultimo piano, come in libreria_modulare/godot/prova_casa.gd. Piani dei modelli: case/<modello>.json.
+## 6/12 evening: the lettering of the big signs (house library: "insegna_testo", which the glb does not contain) as Label3D
+## in the middle of the top floor, as in libreria_modulare/godot/prova_casa.gd. Floor plans of the models: case/<model>.json.
 const SCRITTE := [["palazzo_tokyo_sushi", "SUSHI"], ["palazzo_tokyo", "KARAOKE"], ["negozio_tokyo", "RAMEN"]]
 const PIANI := {"palazzo_tokyo_001": 10, "palazzo_tokyo_002": 10, "palazzo_tokyo_003": 8, "palazzo_tokyo_sushi_001": 5,
 	"palazzo_tokyo_sushi_002": 5, "palazzo_tokyo_sushi_003": 5, "negozio_tokyo_001": 3, "negozio_tokyo_002": 3,
 	"negozio_tokyo_003": 3}
 
-## 6/12 notte (Stefano: "tutte quelle scritte ramen e sushi sono decisamente troppe, teniamone solo 4/5, per il resto
-## parole a caso ma scritte in ideogrammi giapponesi, e magari luci al neon e schermi che proiettano immagini").
-## Solo le prime INGLESI restano in inglese; le altre insegne sono parole giapponesi vere (negozi, quartieri, cose).
-## Sotto ogni scritta un tubo al neon; palazzine e palazzi bassi hanno anche un'insegna verticale con due neon ai lati;
-## i palazzi alti hanno uno schermo gigante e i neon sugli spigoli.
+## 6/12 night (Stefano: "all those ramen and sushi signs are definitely too many, let's keep only 4/5, for the rest
+## random words but written in Japanese ideograms, and maybe neon lights and screens that project images").
+## Only the first INGLESI stay in English; the other signs are real Japanese words (shops, districts, things).
+## Under each lettering a neon tube; apartment blocks and low buildings also have a vertical sign with two neon tubes at the sides;
+## the tall buildings have a giant screen and neon on the corners.
 const INGLESI := {"RAMEN": 2, "SUSHI": 2, "KARAOKE": 1}
 const PAROLE := ["東京", "新宿", "渋谷", "銀座", "居酒屋", "薬局", "書店", "銀行", "花屋", "温泉", "映画", "写真", "喫茶", "珈琲",
 	"百貨店", "焼肉", "天ぷら", "ホテル", "カメラ", "ゲーム", "時計", "音楽", "電気", "酒", "茶", "本", "夢", "光", "星", "桜",
@@ -606,14 +606,14 @@ const NEON := [Color(1.0, 0.2, 0.5), Color(0.2, 0.9, 1.0), Color(1.0, 0.85, 0.2)
 	Color(1.0, 0.45, 0.15), Color(0.78, 0.5, 1.0), Color(1.0, 1.0, 1.0)]
 const SCHERMI := [[1, 2, 3], [4, 5, 6], [2, 5, 1]]   # assets/schermi/schermo_N.png
 var _inglesi_messe := {}
-var _rng_insegne := RandomNumberGenerator.new()   # a parte: non sposta la posa delle case
-var _neon: Array = []            # [Transform3D della scatola (gia' scalata), Color]
+var _rng_insegne := RandomNumberGenerator.new()   # separate: it does not shift the placement of the houses
+var _neon: Array = []            # [Transform3D of the box (already scaled), Color]
 var _mat_schermi: Array = []
 static var _font_jp: Font
 
 static func font_giapponese() -> Font:
 	if _font_jp == null:
-		# Font del sistema (su Windows Yu Gothic / Meiryo): non si distribuisce nessun file di font con il gioco.
+		# System font (on Windows Yu Gothic / Meiryo): no font file is shipped with the game.
 		var f := SystemFont.new()
 		f.font_names = PackedStringArray(["Yu Gothic UI", "Yu Gothic", "Meiryo", "MS Gothic", "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans"])
 		f.font_weight = 700
@@ -663,13 +663,13 @@ func _scritta_insegna(model: String, xf: Transform3D, box: AABB, s: float) -> vo
 	var base := Transform3D(xf.basis.orthonormalized(), xf.origin)
 	var largo := box.size.x * s
 	var alto := int(PIANI[nome]) * 3.0 + 0.56                # zoccolo 0,56 m
-	var y := alto - 1.5                                      # meta' dell'ultimo piano
-	var z := box.size.z * s / 2.0 - 0.41                     # davanti al muro del fronte (la pensilina sporge 0,79)
+	var y := alto - 1.5                                      # middle of the top floor
+	var z := box.size.z * s / 2.0 - 0.41                     # in front of the front wall (the canopy sticks out 0.79)
 	_etichetta(base, Vector3(0, y, z), testo, 128, col)
 	_barra(base, Vector3(0, y - 1.15, z), Vector3(minf(largo * 0.7, 9.0), 0.12, 0.1), col)
 	var scuro := Color(0.06, 0.05, 0.09)
 	if "palazzo_tokyo" in nome and not ("sushi" in nome):
-		# schermo gigante in mezzo alla facciata, cornice scura, neon sugli spigoli
+		# giant screen in the middle of the facade, dark frame, neon on the corners
 		if _mat_schermi.is_empty():
 			for k in SCHERMI.size():
 				var m := ShaderMaterial.new()
@@ -695,9 +695,9 @@ func _scritta_insegna(model: String, xf: Transform3D, box: AABB, s: float) -> vo
 		for lato: float in [-1.0, 1.0]:
 			_barra(base, Vector3(lato * (largo / 2.0 - 0.25), alto / 2.0 + 2.0, z), Vector3(0.14, alto - 5.0, 0.12), col2)
 	else:
-		# insegna verticale: tavola scura con gli ideogrammi uno sotto l'altro e un neon per lato
+		# vertical sign: a dark board with the ideograms one under the other and a neon tube on each side
 		var parola: String = PAROLE[r.randi() % PAROLE.size()]
-		var spazio := y - 1.6 - 3.9                          # dal tetto della pensilina a sotto la scritta grande
+		var spazio := y - 1.6 - 3.9                          # from the canopy roof to under the big lettering
 		var quante := clampi(int(spazio / 1.2), 2, parola.length())
 		parola = parola.substr(0, quante)
 		var colonne := PackedStringArray()
@@ -714,8 +714,8 @@ func _scritta_insegna(model: String, xf: Transform3D, box: AABB, s: float) -> vo
 		_etichetta(base, Vector3(x, yv, z + 0.08), "\n".join(colonne), 80, Color(1, 1, 1).lerp(col3, 0.35))
 
 
-## 6/12 notte (Stefano: "le case appoggiano sopra al prato invece che su del cemento", su tutti i tracciati): sotto ogni
-## edificio del kit una piazzola di cemento, un po' piu' larga della pianta, con i fianchi che scendono nel terreno.
+## 6/12 night (Stefano: "the houses sit on the lawn instead of on concrete", on all the tracks): under every
+## kit building a concrete pad, a little wider than the footprint, with sides that go down into the terrain.
 const SENZA_PIAZZOLA := ["barriera_antirumore", "catasta"]
 var _piazzole: SurfaceTool
 
@@ -750,7 +750,7 @@ func _piazzola(model: String, xf: Transform3D, box: AABB, s: float, citta: bool)
 		var b := ang[(i + 1) % 4]
 		var giu := Vector3(0, 2.5, 0)
 		var nrm := (b - a).cross(Vector3.UP).normalized()
-		for tri in [[a, b, b - giu, a, b - giu, a - giu], [b, a, a - giu, b, a - giu, b - giu]]:   # nei due versi
+		for tri in [[a, b, b - giu, a, b - giu, a - giu], [b, a, a - giu, b, a - giu, b - giu]]:   # in both directions
 			for v: Vector3 in tri:
 				st.set_normal(nrm)
 				st.set_uv(Vector2(v.x + v.z, v.y) * 0.25)
@@ -799,7 +799,7 @@ func _flush() -> void:
 			parts = Scenery.pieces(DIR + model)[piece]["parts"]
 		var size := _box(model, piece).size * (xfs[0] as Transform3D).basis.get_scale().y
 		var vis := clampf(size.y * 30.0, 80.0, 500.0)
-		# 6/12 sera (FPS): i palazzi della citta' (flag "citta") sono pesanti: si vedono fino a 260 m (i grattacieli 420)
+		# 6/12 evening (FPS): the city buildings (flag "citta") are heavy: they are seen up to 260 m (the skyscrapers 420)
 		if "citta" in key[4]:
 			vis = 420.0 if size.y > 40.0 else 260.0
 		shadow = shadow and size.y > 4.0 and not ("plant" in key[4])
@@ -987,13 +987,13 @@ static func _pole_meshes() -> Array:
 	return _split_cache
 
 
-## Tropical Race (4/12/2026, Stefano: "utilizziamo tutto quello che abbiamo salvato"): piante, rocce e case dei kit
-## diventano le NOSTRE: piante nostre (arte/piante_nostre) e case della libreria modulare (assets/edifici_nostri).
-## Il resto (cassette della posta, cabine, tavoli, pompe di benzina, barili...) resta com'e', in stile B2.
+## Tropical Race (4/12/2026, Stefano: "let's use everything we have saved"): plants, rocks and houses of the kits
+## become OUR OWN: our own plants (arte/piante_nostre) and houses from the modular library (assets/edifici_nostri).
+## The rest (letterboxes, booths, tables, petrol pumps, barrels...) stays as it is, in style B2.
 const NOSTRI := {
 	"palm": "nostro_palma", "pine_tree": "nostro_pino", "oak": "nostro_albero", "oak_set": "nostro_albero",
 	"bush": "nostro_cespuglio", "shrub": "nostro_cespuglio", "vegetation_pack": "nostro_felce", "grass_patches": "nostro_felce",
-	# 8/12: rocce, massi, pareti e scogliere dei kit sono le rocce nostre in 3D (Rocce.KIT, vedi _entry)
+	# 8/12: rocks, boulders, walls and cliffs of the kits are our own 3D rocks (Rocce.KIT, see _entry)
 	"suburban_house": "nostro_casa_003", "shabby_house": "nostro_casa_007", "house_mobile": "nostro_bungalow_001",
 	"brick_house": "nostro_casa_012", "wooden_house": "nostro_casa_pescatori_002", "rural_set": "nostro_negozio_001",
 	"warehouse": "nostro_magazzino_portuale_001", "container_building": "nostro_magazzino_portuale_003",

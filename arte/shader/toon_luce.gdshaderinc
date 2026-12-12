@@ -1,14 +1,14 @@
-// Luce "manga" condivisa (Tropical Race, Art Style Test, 24/11/2026). Compatibile con OpenGL/Compatibility (verificato).
-// La luce del sole non sfuma in modo realistico ma passa a FASCE (illuminato / in ombra) con un bordo morbido
-// regolabile. Nella parte in ombra si aggiunge una tinta colorata (tipica degli anime) cosi' le ombre non sono grigie.
-// I valori sono "global uniform" (uguali per tutti i materiali): li imposta arte/stile_manga.gd per ogni variante.
-global uniform float manga_soglia;        // da che inclinazione la superficie va in ombra (-1..1)
-global uniform float manga_morbidezza;    // larghezza del bordo luce/ombra
-global uniform vec4 manga_tinta_ombra;    // colore aggiunto nelle zone in ombra
-global uniform float manga_forza_ombra;   // quanto colore aggiungere in ombra
-global uniform float manga_mezzatinta;    // 0 = due fasce; >0 aggiunge una fascia intermedia
-// 11/12 prova "fumetto moderno" (scripts/stile_fumetto.gd): punto luce netto sulle superfici lucide. 0 = spento
-// (stile B2 come prima); le superfici opache (ROUGHNESS 1) non lo ricevono mai.
+// Shared "manga" light (Tropical Race, Art Style Test, 24/11/2026). Compatible with OpenGL/Compatibility (verified).
+// Sunlight does not fade realistically but changes in BANDS (lit / in shadow) with an adjustable soft
+// edge. In the shaded part a coloured tint is added (typical of anime) so the shadows are not grey.
+// The values are "global uniforms" (the same for all materials): arte/stile_manga.gd sets them for each variant.
+global uniform float manga_soglia;        // from which tilt the surface goes into shadow (-1..1)
+global uniform float manga_morbidezza;    // width of the light/shadow edge
+global uniform vec4 manga_tinta_ombra;    // colour added in the shaded areas
+global uniform float manga_forza_ombra;   // how much colour to add in shadow
+global uniform float manga_mezzatinta;    // 0 = two bands; >0 adds an intermediate band
+// 11/12 "modern comic" test (scripts/stile_fumetto.gd): crisp highlight on glossy surfaces. 0 = off
+// (style B2 as before); matte surfaces (ROUGHNESS 1) never get it.
 global uniform float manga_spec;
 
 void light() {
@@ -19,8 +19,8 @@ void light() {
 		luce *= mix(1.0 - manga_mezzatinta * 0.4, 1.0, alta);
 	}
 	if (!LIGHT_IS_DIRECTIONAL) {
-		// luci delle auto e lampioni (30/11): solo luce che si spegne con la distanza, niente tinta d'ombra
-		// (fuori dal loro raggio ATTENUATION e' 0 e la tinta coloriva di viola strade e marciapiedi interi)
+		// car lights and street lamps (30/11): only light that fades with distance, no shadow tint
+		// (outside their range ATTENUATION is 0 and the tint coloured whole roads and pavements purple)
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * luce * ATTENUATION;
 	} else {
 		float ombra_proiettata = smoothstep(0.35, 0.65, ATTENUATION);

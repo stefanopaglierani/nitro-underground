@@ -1,9 +1,9 @@
-// Nitro-Races (11/12/2026, Stefano): danni visibili delle auto. Condiviso da toon_danni e contorno_danni.
-// Ogni auto ha i suoi materiali (scripts/danni_visivi.gd) con fino a 8 ammaccature nello spazio del modello:
-//   ammacca_pos[i] = centro (xyz) e raggio (w); ammacca_dir[i] = direzione della spinta (xyz) e profondita' in metri (w).
-// Le superfici vicine vengono spinte verso l'interno con un'increspatura (lamiera accartocciata).
-// Il cofano (scatola cofano_min/cofano_max, superfici rivolte in su) sparisce quando cofano_via = 1: il pezzo vola via
-// come corpo a parte.
+// Nitro-Races (11/12/2026, Stefano): visible car damage. Shared by toon_danni and contorno_danni.
+// Each car has its own materials (scripts/danni_visivi.gd) with up to 8 dents in model space:
+//   ammacca_pos[i] = centre (xyz) and radius (w); ammacca_dir[i] = direction of the push (xyz) and depth in metres (w).
+// The nearby surfaces are pushed inwards with a ripple (crumpled sheet metal).
+// The hood (box cofano_min/cofano_max, surfaces facing up) disappears when cofano_via = 1: the piece flies off
+// as a separate body.
 uniform int n_ammacche = 0;
 uniform vec4 ammacca_pos[8];
 uniform vec4 ammacca_dir[8];
@@ -19,7 +19,7 @@ float danni_rumore(vec3 p) {
 	return sin(p.x * 23.0 + sin(p.z * 17.0) * 1.7) * sin(p.z * 19.0 + p.y * 13.0) * 0.5 + 0.5;
 }
 
-// sposta il vertice (spazio del modello) e torna quanto la zona e' rovinata (0..1+)
+// moves the vertex (model space) and returns how damaged the area is (0..1+)
 // (i varying li assegna vertex(): danni_prepara)
 float danni_deforma(inout vec3 v, inout vec3 n) {
 	float zona = 0.0;
@@ -30,7 +30,7 @@ float danni_deforma(inout vec3 v, inout vec3 n) {
 		if (f <= 0.0) continue;
 		float r = danni_rumore(v * 3.0 + float(i));
 		v += d.xyz * d.w * f * (0.65 + 0.7 * r);
-		// pieghe: la normale si storce, la luce a fasce disegna le grinze
+		// creases: the normal twists, the banded light draws the wrinkles
 		vec3 g = vec3(cos(v.x * 31.0 + v.y * 7.0), cos(v.y * 29.0 + v.z * 5.0), cos(v.z * 27.0 + v.x * 3.0));
 		n = normalize(n + g * f * clamp(d.w * 9.0, 0.0, 1.2));
 		zona += f * clamp(d.w * 9.0, 0.15, 1.0);
@@ -43,8 +43,8 @@ bool danni_cofano_tolto() {
 		&& all(greaterThan(pos_modello, cofano_min)) && all(lessThan(pos_modello, cofano_max));
 }
 
-// graffi e vernice saltata: righe nella direzione di marcia (z), lamiera scoperta e fondo grigio dove il colpo e' forte,
-// pieghe scure nella lamiera accartocciata
+// scratches and chipped paint: lines in the driving direction (z), bare metal and grey primer where the hit is strong,
+// dark creases in the crumpled sheet metal
 vec3 danni_colore(vec3 c) {
 	if (zona_danno <= 0.01) return c;
 	float k = clamp(zona_danno, 0.0, 1.0);

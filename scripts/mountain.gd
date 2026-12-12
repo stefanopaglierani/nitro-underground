@@ -13,13 +13,13 @@ const LANE := 3.0  # traffic drives this far right of the centre line
 const CELL := 4.0  # terrain grid
 const CHUNK := 32  # terrain cells per chunk side
 const BLEND := 44.0  # terrain meets the natural ground this far from the road centre
-## 4/12/2026 (Stefano: "eliminare tutti quei crepacci e quei burroni attorno"): the bank between the road and the
+## 4/12/2026 (Stefano: "remove all those crevasses and ravines around it"): the bank between the road and the
 ## natural ground is never steeper than about 1 in SLOPE_RUN, so it may reach out to BLEND_FAR from the road centre.
 const SLOPE_RUN := 3.5
 const BLEND_FAR := 130.0
-## 6/12 sera: un livello puo' volere scarpate ripide (Sydney: le pareti del canyon). Di serie restano dolci.
+## 6/12 evening: a level can want steep embankments (Sydney: the canyon walls). By default they stay gentle.
 var slope_run := SLOPE_RUN
-## Circuiti con celle grandi e pareti ripide (Riviera): il terreno non sale mai sopra strada e marciapiede.
+## Circuits with big cells and steep walls (Riviera): the terrain never rises above the road and pavement.
 var senza_dossi := false
 var senza_dossi_extra := 0.5
 var blend_min := BLEND
@@ -35,9 +35,9 @@ const TREE_DIR := "res://assets/props/trees/"
 ## Realistic conifers from assets/scenery (see Scenery). All of them line the road; the light
 ## first one also fills the far slopes. Used instead of TREES when present.
 const SCENERY_TREES := ["pine", "spruce", "scots_pine", "pine_scan"]
-## Nitro-Races (4/12/2026): un circuito puo' usare altri alberi (Rally Finland: abeti e betulle innevati, kit nostro).
+## Nitro-Races (4/12/2026): a circuit can use other trees (Rally Finland: snowy firs and birches, our own kit).
 var scenery_trees: Array = SCENERY_TREES
-## Alpine Circuit (kit nostro, 4/12/2026 sera): abeti rossi (anche lontano) e larici. Lo imposta Main.make_level.
+## Alpine Circuit (our own kit, 4/12/2026 evening): spruces (in the distance too) and larches. Set by Main.make_level.
 const ALPINE_TREES := ["nostro_abete_alpino", "nostro_abete_alpino", "nostro_larice", "nostro_abete_alpino"]
 ## Grass clump textures (Yughues grass packs, CC0).
 const GRASS := ["grass_01", "grass_02", "grass_04"]
@@ -49,20 +49,20 @@ var limits: PackedFloat32Array  # corner speed at each sample, m/s
 var line_off := PackedFloat32Array()  # racing line: offset to the right of the centre at each sample
 var line_speed := PackedFloat32Array()  # speed along the racing line, braking and accelerating
 var start_i := 0
-## 6/12/2026 (Stefano: "Rally Finland dovra' rimanere una gara lungo le strade tortuose... Route 66 dovra' rispettare
-## la tipologia di strada reale"): larghezza della strada per livello. Di base 12 m (4 corsie); strade_strette() la
-## porta a 2 corsie.
+## 6/12/2026 (Stefano: "Rally Finland must stay a race along twisty roads... Route 66 must respect
+## the real type of road"): road width per level. 12 m by default (4 lanes); strade_strette() the
+## brings it down to 2 lanes.
 var road_half := ROAD_HALF
 var rail_offset := RAIL_OFFSET
 var lane := LANE
 var corsie := 4
-## 6/12/2026: usura dell'asfalto (0 nuovo .. 1 molto rovinato) e colore dentro le crepe (neve, sabbia), vedi
-## arte/shader/asfalto_manga.gdshader. Prova senza toccare il codice: -- --usura=0.6
-var usura := 0.3   # di base usura leggera (proposta 6/12, in attesa della scelta di Stefano)
+## 6/12/2026: asphalt wear (0 new .. 1 very worn) and colour inside the cracks (snow, sand), see
+## arte/shader/asfalto_manga.gdshader. Test without touching the code: -- --usura=0.6
+var usura := 0.3   # light wear by default (proposal of 6/12, waiting for Stefano's choice)
 var tinta_crepe := Color(0.05, 0.05, 0.06)
 
 
-## Strada di campagna a 2 corsie: `mezza` = mezza carreggiata d'asfalto, `banchina` = ghiaia fino al guardrail.
+## Two-lane country road: `mezza` = half the asphalt carriageway, `banchina` = gravel up to the guardrail.
 func strada_stretta(mezza := 3.6, banchina := 1.4) -> void:
 	road_half = mezza
 	rail_offset = mezza + banchina + 0.1
@@ -82,7 +82,7 @@ var _min := Vector2.ZERO  # terrain grid origin (x, z)
 var _gw := 0  # terrain vertices per side
 var _heights := PackedFloat32Array()
 var _road_d := PackedFloat32Array()  # distance from each terrain vertex to the road centre
-var _road_k := PackedInt32Array()   # per ogni vertice del terreno, il punto della strada piu' vicino
+var _road_k := PackedInt32Array()   # for each terrain vertex, the nearest road point
 ## Height of the lowest point of the road; -INF keeps the loop where the grade profile puts it.
 var road_floor := -INF
 ## Farthest the road goes from the centre (set with the road line).
@@ -98,19 +98,19 @@ var verge_tint := Color(1.25, 1.22, 1.15)
 ## Map of the circuit (tracks/<layout_id>.txt, see TrackLayout); empty: the old round formula.
 var layout_id := ""
 var layout: TrackLayout
-## 4/12 (circuiti nuovi): quanti checkpoint ha il giro (l'autostrada ne ha meno, molto distanti).
+## 4/12 (new circuits): how many checkpoints the lap has (the motorway has fewer, very far apart).
 var checkpoints := CHECKPOINTS
-## Lato delle celle del terreno (CELL); l'autostrada, enorme, le ha piu' grandi.
+## Side of the terrain cells (CELL); the motorway, being huge, has bigger ones.
 var cella := CELL
-## 10/12/2026: metri di terreno piano oltre la banchina prima della scarpata (Rally Finland ne vuole di piu')
+## 10/12/2026: metres of flat ground beyond the shoulder before the embankment (Rally Finland wants more)
 var spalla := 4.0
-## 4/12 (autostrada, Stefano): seconda carreggiata parallela, a questa distanza a destra (+) o a sinistra (-) del
-## centro della strada di gara; 0 = nessuna. Ha il suo asfalto del Road Generator, i suoi guardrail e il traffico
-## in senso opposto; il terreno e' spianato anche sotto di lei.
+## 4/12 (motorway, Stefano): a second parallel carriageway, at this distance to the right (+) or left (-) of the
+## centre of the racing road; 0 = none. It has its own Road Generator asphalt, its own guardrails and traffic
+## in the opposite direction; the terrain is flattened under it too.
 var carreggiata_b := 0.0
-## Macchine del traffico (Main.TRAFFIC_CARS di base; New Delhi ne vuole di piu').
+## Traffic cars (Main.TRAFFIC_CARS by default; New Delhi wants more).
 var traffico := -1
-## 8/12/2026: colore delle rocce nostre in 3D (scripts/rocce.gd) di questo circuito.
+## 8/12/2026: colour of our own 3D rocks (scripts/rocce.gd) for this circuit.
 var tinta_rocce := Color(0.6, 0.62, 0.66)
 
 
@@ -134,14 +134,14 @@ func build_steps() -> Array:
 		["Track", _make_road_line],
 		["Mountains", _build_terrain],
 		["Asphalt", _build_road],
-		["Guardrail", _build_rails],  # 4/12 (Stefano): guardrail di nuovo, a pezzi da 4 m che si staccano negli urti forti
+		["Guardrail", _build_rails],  # 4/12 (Stefano): guardrail again, in 4 m pieces that break off in hard hits
 		["Trees", _build_trees],
 		["Grass", _build_grass],
 		["Rocks and signs", _build_rocks],
-		# 4/12 sera (kit Alpine nostro): niente piu' lo chalet scaricato, le case nostre le mette Roadside
+		# 4/12 evening (our own Alpine kit): no more downloaded chalet, Roadside places our own houses
 		["Houses, cones and signs", func(): Scenery.dress_road(self, false)],
 		["Scenery", func(): Roadside.dress(self, "mountain")],
-		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
+		# ["Ramps", _build_ramps],  # 4/12 evening (Stefano): jumps removed, they were only for testing the physics
 		["Racing line", _build_racing_line],
 	]
 
@@ -235,8 +235,8 @@ func _make_road_line() -> void:
 			start_i = k
 
 
-## 9/12/2026: un livello puo' cambiare un pezzo del tracciato della mappa (visto dall'alto, prima del ricampionamento),
-## per esempio una deviazione dentro un paese (Italian Lakes). Di base resta com'e'.
+## 9/12/2026: a level can change a piece of the map's track (seen from above, before resampling),
+## for example a detour through a village (Italian Lakes). By default it stays as it is.
 func _ritocca_tracciato(raw: Array[Vector2]) -> Array[Vector2]:
 	return raw
 
@@ -350,10 +350,10 @@ func _build_terrain() -> void:
 				# 4/12: the bank is as wide as it needs to be to stay gentle (no more cliffs or ravines beside the road).
 				var run := clampf(absf(nat - bed) * slope_run, blend_min - flat_r, BLEND_FAR - flat_r)
 				_heights[i] = lerpf(bed, nat, smoothstep(flat_r, flat_r + run, d))
-				# 6/12 notte (Stefano, Riviera: "i piedi delle montagne che non vadano sopra l'asfalto"): un triangolo
-				# del terreno e' largo fino a cella*1,42; se uno dei suoi vertici sale, la faccia inclinata arriva fin
-				# sopra la strada. Quindi tutti i vertici che possono toccare strada e marciapiede non superano il
-				# letto della strada (possono stare sotto: i vuoti che fanno da ponticello restano).
+				# 6/12 night (Stefano, Riviera: "the feet of the mountains must not go over the asphalt"): a triangle
+				# of the terrain is up to cell*1.42 wide; if one of its vertices rises, the sloping face reaches over
+				# the road. So all the vertices that can touch road and pavement do not exceed the
+				# road bed (they can stay below: the gaps that act as little bridges remain).
 				if senza_dossi and d < rail_offset + senza_dossi_extra + cella * 1.42:
 					_heights[i] = minf(_heights[i], bed)
 
@@ -366,7 +366,7 @@ func _build_terrain() -> void:
 			var mesh := _terrain_chunk(cx * CHUNK, cz * CHUNK, mat)
 			var mi := MeshInstance3D.new()
 			mi.mesh = mesh
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # 4/12 (FPS): il terreno riceve le ombre ma non le fa
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # 4/12 (FPS): the terrain receives shadows but does not cast them
 			add_child(mi)
 			var col := CollisionShape3D.new()
 			col.shape = mesh.create_trimesh_shape()
@@ -383,8 +383,8 @@ func _terrain_material() -> Material:
 	return mat
 
 
-## Quanto e' pavimentato (0-1) il terreno in (x, z): k = punto della strada piu' vicino, d = distanza dalla strada.
-## I livelli con una citta' lo ridefiniscono (Tokyo, Dubai).
+## How paved (0-1) the terrain is at (x, z): k = nearest road point, d = distance from the road.
+## The levels with a city redefine it (Tokyo, Dubai).
 func _cemento(_k: int, _d: float, _x: float, _z: float) -> float:
 	return 0.0
 
@@ -405,7 +405,7 @@ func _terrain_chunk(x0: int, z0: int, mat: Material) -> ArrayMesh:
 			var hu := _heights[mini(gz + 1, _gw - 1) * _gw + gx]
 			normals.append(Vector3(hl - hr, 2.0 * cella, hd - hu).normalized())
 			var near := 1.0 - smoothstep(rail_offset + 2.0, rail_offset + 8.0, _road_d[i])
-			# 6/12 notte: il verde dice allo shader dove il terreno e' pavimentato (citta': cemento, non prato)
+			# 6/12 night: the green tells the shader where the terrain is paved (city: concrete, not lawn)
 			var cem := _cemento(_road_k[i], _road_d[i], _min.x + gx * cella, _min.y + gz * cella) if _road_d[i] < INF else 0.0
 			colors.append(Color(near, cem, 0))
 	for z in CHUNK:
@@ -447,14 +447,14 @@ func _road_dist_at(x: float, z: float) -> float:
 	var gx := clampi(roundi((x - _min.x) / cella), 0, _gw - 1)
 	var gz := clampi(roundi((z - _min.y) / cella), 0, _gw - 1)
 	var d := _road_d[gz * _gw + gx]
-	# 6/12 notte (Riviera, celle da 10 m: "ciuffi d'erba in mezzo all'asfalto"): con le celle grandi la distanza del
-	# vertice piu' vicino sbaglia anche di 7 m. Vicino alla strada si misura quella vera, dai punti del tracciato.
+	# 6/12 night (Riviera, 10 m cells: "tufts of grass in the middle of the asphalt"): with big cells the distance of the
+	# nearest vertex is wrong by up to 7 m. Near the road the real one is measured, from the track points.
 	if cella > 6.0 and d < 45.0:
 		return _dist_strada_vera(x, z)
 	return d
 
 
-var _griglia_punti := {}   # Vector2i(cella da 16 m) -> indici dei punti della strada li' dentro
+var _griglia_punti := {}   # Vector2i(16 m cell) -> indices of the road points inside it
 
 func _dist_strada_vera(x: float, z: float) -> float:
 	if _griglia_punti.is_empty():
@@ -492,21 +492,21 @@ func _pbr(folder: String) -> BaseMaterial3D:
 
 func _build_road() -> void:
 	if aperta: _chiusure()
-	# Tropical Race (4/12): la strada fatta con Godot Road Generator e cotta da tools/cuoci_strada.tscn, appoggiata sul
-	# tracciato e sul terreno gia' sagomato. Se manca (o mentre la si cuoce) resta il nastro d'asfalto di prima.
+	# Tropical Race (4/12): the road made with Godot Road Generator and baked by tools/cuoci_strada.tscn, laid on the
+	# track and on the already shaped terrain. If it is missing (or while it is being baked) the old asphalt ribbon stays.
 	var cotta := "res://assets/strade/%s.scn" % _id_circuito()
 	if not OS.has_environment("NO_CUCINA_STRADA") and ResourceLoader.exists(cotta):
 		var strada := (load(cotta) as PackedScene).instantiate()
-		# La collisione NON e' quella dei pezzi del Road Generator: fra un pezzo e l'altro ha fessure, e nelle curve
-		# strette i pezzi si sovrappongono a quote diverse (gradini fino a 18 cm, colpi "invisibili"). Si usa il nastro
-		# liscio del tracciato, lo stesso su cui e' sagomato il terreno; il Road Generator resta solo da vedere.
+		# The collision is NOT that of the Road Generator pieces: between one piece and the next it has gaps, and in tight
+		# corners the pieces overlap at different heights (steps up to 18 cm, "invisible" bumps). The smooth ribbon
+		# of the track is used, the same the terrain is shaped on; the Road Generator is only for looks.
 		var vecchia := strada.get_node_or_null("Collisione")
 		if vecchia: strada.remove_child(vecchia); vecchia.free()
 		_metti_usura(strada)
 		add_child(strada)
 		var corpo := StaticBody3D.new(); corpo.name = "CollisioneStrada"; add_child(corpo)
-		# 6/12/2026 (Stefano: "piccoli dossi, ma cose veramente microscopiche che non devono far sobbalzare l'auto"):
-		# il piano su cui corrono le ruote ondeggia di 1-2,5 cm (di piu' dove l'asfalto e' rovinato), su onde di 4-15 m.
+		# 6/12/2026 (Stefano: "small bumps, but really microscopic things that must not make the car jump"):
+		# the surface the wheels run on undulates by 1-2.5 cm (more where the asphalt is worn), on waves of 4-15 m.
 		var dossi := 0.008 + 0.017 * usura
 		var nastri := [_ribbon([-rail_offset, rail_offset], 0.0, 8.0, dossi)]
 		var bordi := [-rail_offset, rail_offset]
@@ -569,7 +569,7 @@ func _metti_usura(strada: Node) -> void:
 				mi.set_surface_override_material(s, mat)
 
 
-## 6/12/2026 (percorsi): la strada aperta finisce con una barriera bianca e rossa ai due capi.
+## 6/12/2026 (routes): the open road ends with a white and red barrier at both ends.
 func _chiusure() -> void:
 	var largo := 2.0 * rail_offset + 2.0
 	var corpo := StaticBody3D.new(); add_child(corpo)
@@ -584,7 +584,7 @@ func _chiusure() -> void:
 		var base := Transform3D(Basis.looking_at(t, Vector3.UP), centro)
 		var col := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = Vector3(w, 2.0, 1.2)
 		col.shape = box; col.transform = base.translated_local(Vector3(0, 1.0, 0)); corpo.add_child(col)
-		# fasce bianche e rosse da 2 m
+		# white and red bands of 2 m
 		var pezzi := int(w / 2.0)
 		for q in pezzi:
 			var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(w / pezzi, 1.1, 1.0)
@@ -594,7 +594,7 @@ func _chiusure() -> void:
 
 
 ## Strip along the whole loop between two lateral offsets. Texture repeats every `tile` metres.
-## Onda dei dossi microscopici (-1..1) al campione k, lato 0 = sinistra, 1 = destra (un po' diversi: leggero rollio).
+## Wave of the microscopic bumps (-1..1) at sample k, side 0 = left, 1 = right (slightly different: a light roll).
 func _dosso(k: int, lato: float) -> float:
 	var x := float(k)
 	return sin(x * 0.85 + lato * 1.7) * 0.5 + sin(x * 0.31 + 2.1 * lato + 0.4) * 0.35 + sin(x * 1.63 + lato) * 0.15
@@ -699,7 +699,7 @@ func _build_rails() -> void:
 			var k2 := _k(k + 2)
 			if k2 == k: continue
 			sections.append([pts[k] + _right(k) * side * rail_offset, pts[k2] + _right(k2) * side * rail_offset])
-			if carreggiata_b != 0.0:   # la seconda carreggiata: i due guardrail in mezzo sono doppi, uno per parte
+			if carreggiata_b != 0.0:   # the second carriageway: the two middle guardrails are doubled, one for each side
 				var o := carreggiata_b + side * rail_offset
 				sections.append([pts[k] + _right(k) * o, pts[k2] + _right(k2) * o])
 	var rails := GuardRails.new()
@@ -1014,8 +1014,8 @@ func _chevron_texture() -> ImageTexture:
 
 func _build_rocks() -> void:
 	_build_signs()
-	# 8/12 (Stefano: "rocce e sassi piatti... li sostituiamo in tutti i circuiti"): i massi caduti nelle trincee
-	# sono le rocce nostre in 3D (scripts/rocce.gd) al posto dei modelli scaricati.
+	# 8/12 (Stefano: "flat rocks and stones... let's replace them in all the circuits"): the boulders fallen in the cuttings
+	# are our own 3D rocks (scripts/rocce.gd) instead of the downloaded models.
 	var rocce := {}
 	var placed := 0
 	var tries := 0
@@ -1189,7 +1189,7 @@ func setup_environment(parent: Node) -> void:
 	sun.light_energy = 1.25
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 70.0   # 4/12 (FPS): era 140
+	sun.directional_shadow_max_distance = 70.0   # 4/12 (FPS): it was 140
 	parent.add_child(sun)
 
 
@@ -1298,9 +1298,9 @@ func race_checkpoints() -> Array[Vector3]:
 
 
 func start_grid(count: int) -> Array:
-	# 10/12/2026 (Stefano: "il primo in griglia sta sulla linea di partenza/arrivo, gli altri dietro"): prima le auto
-	# partivano davanti alla linea. Ora il muso del primo e' sulla linea e gli altri sono dietro, sfalsati a destra
-	# e a sinistra, uno ogni 6 m (12 m tra le file).
+	# 10/12/2026 (Stefano: "the first on the grid stands on the start/finish line, the others behind"): before, the cars
+	# started ahead of the line. Now the nose of the first is on the line and the others are behind, staggered to the right
+	# and to the left, one every 6 m (12 m between the rows).
 	var out := []
 	var k := start_i
 	var dietro := 0.0
@@ -1339,7 +1339,7 @@ func traffic_lane(rng: RandomNumberGenerator) -> Dictionary:
 			_lane_curve.add_point(pts[k])
 		if not aperta: _lane_curve.add_point(pts[0])
 	if carreggiata_b != 0.0:
-		# autostrada: ogni carreggiata a senso unico, 2 corsie per senso (a 1,5 e 4,5 m dal centro della carreggiata)
+		# motorway: each carriageway one-way, 2 lanes per direction (at 1.5 and 4.5 m from the centre of the carriageway)
 		var corsia := 1.5 if rng.randf() < 0.5 else 4.5
 		if rng.randf() < 0.5:
 			return {"curve": _lane_curve, "offset": corsia, "dir": 1.0, "loop": not aperta, "cruise": Vector2(20.0, 28.0)}
@@ -1352,20 +1352,20 @@ func traffic_lane(rng: RandomNumberGenerator) -> Dictionary:
 		return {"curve": _lane_curve_b, "offset": corsia, "dir": -1.0, "loop": not aperta, "cruise": Vector2(20.0, 28.0)}
 	return {"curve": _lane_curve, "offset": lane, "dir": 1.0 if rng.randf() < 0.5 else -1.0, "loop": not aperta}
 
-## nome del circuito come in Main.make_level (coast, mountain, desert, night)
+## name of the circuit as in Main.make_level (coast, mountain, desert, night)
 func _id_circuito() -> String:
 	var f: String = (get_script() as Script).resource_path.get_file().get_basename()
 	return {"night_city": "night"}.get(f, f)
 
 
-## 4/12 (circuiti nuovi): un paese delle NOSTRE case (libreria modulare, EdificiNostri) lungo la strada, fra le frazioni
-## del giro da0 e a0 (dalla partenza), su tutti e due i lati (lati), in `file` file una dietro l'altra. Fra una casa e
-## l'altra uno spazio fra varco.x e varco.y metri; la prima fila sta a `stacco` metri dal guardrail. Sul pendio le case
-## hanno lo zoccolo. Torna quante case ha messo.
-## 6/12 sera (Stefano, Riviera e Isola di Man: "un marciapiede glielo metterei piuttosto dei guardrail"): marciapiede
-## lungo la strada dove `dove.call(k, lato)` dice di si': largo `largo` m, cordolo alto `cordolo` m, lastricato con la
-## texture `tex` (ripetuta ogni `metri` m) tinta `colore`. Ci si sale con l'auto (collisione). Con `parapetto` > 0 il
-## bordo esterno ha un muretto pieno alto cosi' (m) sui lati per cui `dove_muro.call(k, lato)` e' vero: tiene le auto.
+## 4/12 (new circuits): a village of OUR OWN houses (modular library, EdificiNostri) along the road, between the lap
+## fractions da0 and a0 (from the start), on both sides (lati), in `file` rows one behind the other. Between one house and
+## the next a gap between varco.x and varco.y metres; the first row stands `stacco` metres from the guardrail. On a slope the houses
+## have a plinth. Returns how many houses it placed.
+## 6/12 evening (Stefano, Riviera and Isle of Man: "I would give it a pavement rather than guardrails"): a pavement
+## along the road where `dove.call(k, lato)` says yes: `largo` m wide, kerb `cordolo` m high, paved with the
+## texture `tex` (repeated every `metri` m) tinted `colore`. Cars can drive onto it (collision). With `parapetto` > 0 the
+## outer edge has a solid wall that tall (m) on the sides where `dove_muro.call(k, lato)` is true: it holds the cars.
 func _marciapiedi(dove: Callable, largo := 2.0, cordolo := 0.14, colore := Color(0.5, 0.5, 0.48), tex := "", metri := 2.5, parapetto := 0.0, dove_muro := Callable()) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1390,8 +1390,8 @@ func _marciapiedi(dove: Callable, largo := 2.0, cordolo := 0.14, colore := Color
 				var alto := Vector3(0, cordolo + parapetto, 0)
 				var giu := Vector3(0, 1.5, 0)
 				var p1c := pts[k] + r1 * (b + 0.4); var p2c := pts[k2] + r2 * (b + 0.4)
-				_quad_uv(muro, p1b + su, p2b + su, p2b + alto, p1b + alto, side, metri)      # faccia verso la strada
-				_quad_uv(muro, p1b + alto, p2b + alto, p2c + alto, p1c + alto, side, metri)  # sopra
+				_quad_uv(muro, p1b + su, p2b + su, p2b + alto, p1b + alto, side, metri)      # face towards the road
+				_quad_uv(muro, p1b + alto, p2b + alto, p2c + alto, p1c + alto, side, metri)  # top
 				_quad_uv(muro, p1c + alto, p2c + alto, p2c - giu, p1c - giu, side, metri)    # faccia esterna
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
@@ -1417,7 +1417,7 @@ func _marciapiedi(dove: Callable, largo := 2.0, cordolo := 0.14, colore := Color
 	var mm := muro.commit()
 	if mm.get_surface_count() > 0:
 		var mat2 := mat.duplicate() as StandardMaterial3D
-		mat2.albedo_color = Color(colore.r * 0.62, colore.g * 0.6, colore.b * 0.58)   # il muretto piu' scuro del lastricato
+		mat2.albedo_color = Color(colore.r * 0.62, colore.g * 0.6, colore.b * 0.58)   # the wall darker than the paving
 		var mi2 := MeshInstance3D.new()
 		mi2.mesh = mm
 		mi2.material_override = mat2
@@ -1428,8 +1428,8 @@ func _marciapiedi(dove: Callable, largo := 2.0, cordolo := 0.14, colore := Color
 		body.add_child(col2)
 
 
-## Una viuzza: striscia d'asfalto larga 6 m che attraversa il circuito al punto k, `lungo` m per parte, appoggiata al
-## terreno. Tutte le viuzze di un livello vanno nello stesso SurfaceTool `st` (poi _viuzze_fine).
+## A little street: a 6 m wide strip of asphalt that crosses the circuit at point k, `lungo` m on each side, laid on the
+## terrain. All the little streets of a level go into the same SurfaceTool `st` (then _viuzze_fine).
 func _viuzza(st: SurfaceTool, k: int, lungo := 45.0) -> void:
 	var r := _right(k)
 	var av := tangents[k] * 3.0
@@ -1459,8 +1459,8 @@ func _viuzze_fine(st: SurfaceTool) -> void:
 	add_child(mi)
 
 
-## Contorno nero marcato per un monumento grande (lo stile B2 lo da' solo agli oggetti piccoli): guscio rovesciato
-## (arte/shader/contorno_monumento.gdshader) visibile fino a `dist` m, spesso al massimo `spesso` m.
+## Strong black outline for a big monument (style B2 only gives it to small objects): inverted hull
+## (arte/shader/contorno_monumento.gdshader) visible up to `dist` m, at most `spesso` m thick.
 func _contorno_forte(nodo: Node, spesso := 0.22, dist := 600.0) -> void:
 	var c := ShaderMaterial.new()
 	c.shader = load("res://arte/shader/contorno_monumento.gdshader")
@@ -1479,13 +1479,13 @@ func _quad_uv(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, s
 	var vert := absf((b - a).cross(d - a).normalized().y) < 0.5   # faccia verticale: v = quota
 	var ord := [a, b, c, a, c, d] if side > 0.0 else [a, c, b, a, d, c]
 	if vert:
-		ord = [a, b, c, a, c, d, a, c, b, a, d, c]   # le facce verticali da tutti e due i lati (lo stile B2 taglia il retro)
+		ord = [a, b, c, a, c, d, a, c, b, a, d, c]   # the vertical faces from both sides (style B2 culls the back)
 	for v: Vector3 in ord:
 		st.set_uv(Vector2(v.x + v.z, v.y) / metri if vert else Vector2(v.x, v.z) / metri)
 		st.add_vertex(v)
 
 
-## 9/12/2026: `posto_ok`, se c'e', dice se una casa (centro x,z e mezza diagonale) ci sta (Italian Lakes: non sulle stradine).
+## 9/12/2026: `posto_ok`, if present, says whether a house (centre x,z and half diagonal) fits (Italian Lakes: not on the little streets).
 func _paese(da0: float, a0: float, tipi: Array, lati: Array, file: int, stacco: float, varco: Vector2, vista := 320.0, posto_ok := Callable()) -> int:
 	var body := StaticBody3D.new()
 	add_child(body)
@@ -1507,13 +1507,13 @@ func _paese(da0: float, a0: float, tipi: Array, lati: Array, file: int, stacco: 
 				var hgt: float = mod.misure.y
 				var off := rail_offset + fondo + dpt / 2.0
 				var p := pts[k] + _right(k) * side * off
-				var basis := Basis.looking_at(-_right(k) * side, Vector3.UP)  # facciata verso la strada
+				var basis := Basis.looking_at(-_right(k) * side, Vector3.UP)  # facade towards the road
 				var ok := _road_dist_at(p.x, p.z) > off - 3.0
 				var lo := INF
 				var hi := -INF
 				for c in [Vector2(-w, -dpt), Vector2(w, -dpt), Vector2(-w, dpt), Vector2(w, dpt)]:
 					var q := p + basis * Vector3(c.x / 2.0, 0, c.y / 2.0)
-					if _road_dist_at(q.x, q.z) < rail_offset + 2.0: ok = false   # un'altra strada li' vicino
+					if _road_dist_at(q.x, q.z) < rail_offset + 2.0: ok = false   # another road close by
 					var g := ground_height(q.x, q.z)
 					lo = minf(lo, g); hi = maxf(hi, g)
 				if ok and posto_ok.is_valid() and not posto_ok.call(p.x, p.z, Vector2(w, dpt).length() / 2.0): ok = false
@@ -1531,7 +1531,7 @@ func _paese(da0: float, a0: float, tipi: Array, lati: Array, file: int, stacco: 
 					col.transform = Transform3D(basis, Vector3(p.x, lo + (hgt + base) / 2.0, p.z))
 					body.add_child(col)
 					for g in house.find_children("*", "GeometryInstance3D", true, false):
-						(g as GeometryInstance3D).visibility_range_end = vista if fila == 0 else vista * 0.55   # la fila dietro si vede solo da vicino (FPS)
+						(g as GeometryInstance3D).visibility_range_end = vista if fila == 0 else vista * 0.55   # the back row is seen only up close (FPS)
 					messe += 1
 					piu_fondo = maxf(piu_fondo, dpt)
 				else:

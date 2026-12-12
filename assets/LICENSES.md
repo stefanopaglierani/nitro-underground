@@ -1,18 +1,18 @@
-# Registro licenze degli asset
+# Asset licence register
 
-Ogni file in `assets/` deve comparire qui, con fonte, autore, licenza alla data del download e modifiche fatte.
+Every file in `assets/` must appear here, with source, author, licence at the date of download and changes made.
 
-Tutti gli asset attuali vengono da [Poly Haven](https://polyhaven.com) e sono **CC0 1.0** (pubblico dominio): uso commerciale libero, modifiche libere, attribuzione non obbligatoria (la diamo comunque per correttezza). Licenza verificata su https://polyhaven.com/license il 2026-10-28.
+All the first assets came from [Poly Haven](https://polyhaven.com) and are **CC0 1.0** (public domain): free commercial use, free changes, attribution not required (we give it anyway, out of fairness). Licence checked at https://polyhaven.com/license on 2026-10-28.
 
-## HDRI (tolti dal repository l'08/11/2026)
+## HDRI (removed from the repository on 08/11/2026)
 
-I cieli HDRI di Poly Haven (CC0: Modern Evening Street, Cobblestone Street Night, Modern Buildings Night, Dresden Station Night, Kloofendal 48d Partly Cloudy Pure Sky) non erano più usati dal gioco, che disegna il cielo con gli shader `comic_sky` e `night_sky`, ed erano già esclusi dall'APK. Sono stati tolti per alleggerire il repository; restano scaricabili da Poly Haven se serviranno.
+The Poly Haven HDRI skies (CC0: Modern Evening Street, Cobblestone Street Night, Modern Buildings Night, Dresden Station Night, Kloofendal 48d Partly Cloudy Pure Sky) were no longer used by the game, which draws the sky with the `comic_sky` and `night_sky` shaders, and were already excluded from the APK. They were removed to lighten the repository; they can still be downloaded from Poly Haven if they are needed.
 
-## Texture PBR — `assets/materials/`
+## PBR textures — `assets/materials/`
 
-Ogni cartella contiene colore (`diff`), normal OpenGL (`nor_gl`) e ARM (occlusione, rugosità, metallo). I file `.tres` sono materiali Godot creati da noi che usano queste texture.
+Each folder contains colour (`diff`), OpenGL normal (`nor_gl`) and ARM (occlusion, roughness, metal). The `.tres` files are Godot materials created by us that use these textures.
 
-| Cartella | Asset | Autore | Link | Licenza | Download | Usata da |
+| Folder | Asset | Author | Link | Licence | Download | Used by |
 |---|---|---|---|---|---|---|
 | `asphalt_02/` | Asphalt 02 | Rob Tuytel | https://polyhaven.com/a/asphalt_02 | CC0 1.0 | 2026-10-28 | road_asphalt.tres, road_asphalt_wet.tres |
 | `clean_asphalt/` | Clean Asphalt | Dimitrios Savva | https://polyhaven.com/a/clean_asphalt | CC0 1.0 | 2026-10-28 | road_asphalt_clean.tres |
@@ -22,205 +22,207 @@ Ogni cartella contiene colore (`diff`), normal OpenGL (`nor_gl`) e ARM (occlusio
 | `brick_wall_10/` | Brick Wall 10 | Dimitrios Savva | https://polyhaven.com/a/brick_wall_10 | CC0 1.0 | 2026-10-28 | wall_brick.tres |
 | `box_profile_metal_sheet/` | Box Profile Metal Sheet | Amal Kumar | https://polyhaven.com/a/box_profile_metal_sheet | CC0 1.0 | 2026-10-28 | wall_metal_sheet.tres |
 
-Modifiche: nessuna ai file immagine (risoluzione 1K). `road_asphalt_wet.tres` scurisce il colore e abbassa la rugosità per simulare l'asfalto bagnato.
+Changes: none to the image files (1K resolution). `road_asphalt_wet.tres` darkens the colour and lowers the roughness to simulate wet asphalt.
 
-## Modelli 3D (oggetti di strada) — `assets/props/`
+## 3D models (street objects) — `assets/props/`
 
-Formato glTF 2.0 (`.gltf` + `.bin` + texture 1K), importato direttamente da Godot.
+glTF 2.0 format (`.gltf` + `.bin` + 1K textures), imported directly by Godot.
 
-| Cartella | Asset | Autore | Triangoli | Link | Licenza | Download | Modifiche |
+| Folder | Asset | Author | Triangles | Link | Licence | Download | Changes |
 |---|---|---|---|---|---|---|---|
-| `street_lamp_02/` | Street Lamp 02 | Josh Dean | 20.338 | https://polyhaven.com/a/street_lamp_02 | CC0 1.0 | 2026-10-28 | Nessuna |
-| `security_light/` | Security Light | Maximilian Schuster | 4.668 | https://polyhaven.com/a/security_light | CC0 1.0 | 2026-10-28 | Nessuna |
-| `utility_box_01/` | Utility Box 01 | James Ray Cock | 4.404 | https://polyhaven.com/a/utility_box_01 | CC0 1.0 | 2026-10-28 | Nessuna |
-| `utility_box_02/` | Utility Box 02 | James Ray Cock | 6.268 | https://polyhaven.com/a/utility_box_02 | CC0 1.0 | 2026-10-28 | Nessuna |
-| `barrel_03/` | Barrel 03 | Serhii Khromov | 1.473 | https://polyhaven.com/a/barrel_03 | CC0 1.0 | 2026-10-28 | Nessuna |
-| `concrete_road_barrier_02/` | Concrete Road Barrier 02 | Amal Kumar | 42.578 | https://polyhaven.com/a/concrete_road_barrier_02 | CC0 1.0 | 2026-10-28 | Nessuna |
-| `covered_car/` | Covered Car | MP | 12.592 | https://polyhaven.com/a/covered_car | CC0 1.0 | 2026-10-28 | Nessuna |
-| `wooden_crate_02/` | Wooden Crate 02 | James Ray Cock. Jurita Burger | 5.176 | https://polyhaven.com/a/wooden_crate_02 | CC0 1.0 | 2026-10-28 | Nessuna |
-| `plastic_crate_02/` | Plastic Crate 02 | Fabi_G | 5.840 | https://polyhaven.com/a/plastic_crate_02 | CC0 1.0 | 2026-10-28 | Nessuna |
+| `street_lamp_02/` | Street Lamp 02 | Josh Dean | 20,338 | https://polyhaven.com/a/street_lamp_02 | CC0 1.0 | 2026-10-28 | None |
+| `security_light/` | Security Light | Maximilian Schuster | 4,668 | https://polyhaven.com/a/security_light | CC0 1.0 | 2026-10-28 | None |
+| `utility_box_01/` | Utility Box 01 | James Ray Cock | 4,404 | https://polyhaven.com/a/utility_box_01 | CC0 1.0 | 2026-10-28 | None |
+| `utility_box_02/` | Utility Box 02 | James Ray Cock | 6,268 | https://polyhaven.com/a/utility_box_02 | CC0 1.0 | 2026-10-28 | None |
+| `barrel_03/` | Barrel 03 | Serhii Khromov | 1,473 | https://polyhaven.com/a/barrel_03 | CC0 1.0 | 2026-10-28 | None |
+| `concrete_road_barrier_02/` | Concrete Road Barrier 02 | Amal Kumar | 42,578 | https://polyhaven.com/a/concrete_road_barrier_02 | CC0 1.0 | 2026-10-28 | None |
+| `covered_car/` | Covered Car | MP | 12,592 | https://polyhaven.com/a/covered_car | CC0 1.0 | 2026-10-28 | None |
+| `wooden_crate_02/` | Wooden Crate 02 | James Ray Cock. Jurita Burger | 5,176 | https://polyhaven.com/a/wooden_crate_02 | CC0 1.0 | 2026-10-28 | None |
+| `plastic_crate_02/` | Plastic Crate 02 | Fabi_G | 5,840 | https://polyhaven.com/a/plastic_crate_02 | CC0 1.0 | 2026-10-28 | None |
 
-Nota: `street_lamp_02` (20 mila triangoli) e `concrete_road_barrier_02` (42 mila) sono pesanti per un telefono se ripetuti molte volte; prima dell'uso in massa andranno semplificati (LOD o riduzione poligoni) e la modifica andrà annotata qui.
+Note: `street_lamp_02` (20 thousand triangles) and `concrete_road_barrier_02` (42 thousand) are heavy for a phone if repeated many times; before mass use they will have to be simplified (LOD or polygon reduction) and the change noted here.
 
-## KayKit City Builder Bits 1.0 (tolto nella v0.14)
+## KayKit City Builder Bits 1.0 (removed in v0.14)
 
-Il pack KayKit (CC0, Kay Lousberg) dava solo le auto low poly di riserva: è stato tolto dal repository il 05/11/2026 con le altre auto low poly.
+The KayKit pack (CC0, Kay Lousberg) only provided the spare low-poly cars: it was removed from the repository on 05/11/2026 together with the other low-poly cars.
 
-## Percorso di montagna (Poly Haven)
+## Mountain road (Poly Haven)
 
-| File e uso | Tipo | Asset | Autore | Link | Licenza | Download | Modifiche |
+| File and use | Type | Asset | Author | Link | Licence | Download | Changes |
 |---|---|---|---|---|---|---|---|
-| `assets/materials/aerial_grass_rock/`, erba del terreno (colorata più verde nello shader) | Texture 1K | Aerial Grass Rock | Rob Tuytel | https://polyhaven.com/a/aerial_grass_rock | CC0 1.0 | 2026-10-29 | Nessuna |
-| `assets/materials/aerial_beach_01/`, sabbia della spiaggia (circuito Costa) | Texture 1K | Aerial Beach 01 | Rob Tuytel | https://polyhaven.com/a/aerial_beach_01 | CC0 1.0 | 2026-10-30 | Nessuna |
-| `assets/materials/rocky_terrain_02/`, terreno vicino alla strada | Texture 1K | Rocky Terrain 02 | Amal Kumar | https://polyhaven.com/a/rocky_terrain_02 | CC0 1.0 | 2026-10-29 | Nessuna |
-| `assets/materials/rock_face/`, pareti di roccia | Texture 1K | Rock Face | Greg Zaal, Dario Barresi | https://polyhaven.com/a/rock_face | CC0 1.0 | 2026-10-29 | Nessuna |
-| `assets/props/rock_09/`, massi a bordo strada | Modello glTF | Rock 09 | Jenelle van Heerden | https://polyhaven.com/a/rock_09 | CC0 1.0 | 2026-10-29 | Nessuna |
-| `assets/props/moon_rock_02/`, massi a bordo strada | Modello glTF | Moon Rock 02 | Rico Cilliers, Greg Zaal, Jenelle van Heerden | https://polyhaven.com/a/moon_rock_02 | CC0 1.0 | 2026-10-29 | Nessuna |
-| `assets/props/rock_face_01/`, roccia a bordo strada | Modello glTF | Rock Face 01 | Dario Barresi | https://polyhaven.com/a/rock_face_01 | CC0 1.0 | 2026-10-29 | Nessuna |
+| `assets/materials/aerial_grass_rock/`, terrain grass (tinted greener in the shader) | 1K texture | Aerial Grass Rock | Rob Tuytel | https://polyhaven.com/a/aerial_grass_rock | CC0 1.0 | 2026-10-29 | None |
+| `assets/materials/aerial_beach_01/`, beach sand (Coast circuit) | 1K texture | Aerial Beach 01 | Rob Tuytel | https://polyhaven.com/a/aerial_beach_01 | CC0 1.0 | 2026-10-30 | None |
+| `assets/materials/rocky_terrain_02/`, terrain near the road | 1K texture | Rocky Terrain 02 | Amal Kumar | https://polyhaven.com/a/rocky_terrain_02 | CC0 1.0 | 2026-10-29 | None |
+| `assets/materials/rock_face/`, rock walls | 1K texture | Rock Face | Greg Zaal, Dario Barresi | https://polyhaven.com/a/rock_face | CC0 1.0 | 2026-10-29 | None |
+| `assets/props/rock_09/`, roadside boulders | glTF model | Rock 09 | Jenelle van Heerden | https://polyhaven.com/a/rock_09 | CC0 1.0 | 2026-10-29 | None |
+| `assets/props/moon_rock_02/`, roadside boulders | glTF model | Moon Rock 02 | Rico Cilliers, Greg Zaal, Jenelle van Heerden | https://polyhaven.com/a/moon_rock_02 | CC0 1.0 | 2026-10-29 | None |
+| `assets/props/rock_face_01/`, roadside rock | glTF model | Rock Face 01 | Dario Barresi | https://polyhaven.com/a/rock_face_01 | CC0 1.0 | 2026-10-29 | None |
 
-I pini, i guardrail e la strada della montagna sono generati dal codice (`scripts/mountain.gd`), non sono asset esterni. `clean_asphalt` (già registrato sopra) è usato anche per le banchine.
+The mountain's pines, guardrails and road are generated by code (`scripts/mountain.gd`), they are not external assets. `clean_asphalt` (already recorded above) is also used for the verges.
 
-## Libreria di modelli da OpenGameArt (tolta dal repository l'08/11/2026)
+## Model library from OpenGameArt (removed from the repository on 08/11/2026)
 
-Scaricati il 2026-10-29 da https://opengameart.org (dominio aperto da Stefano). Tutti i pacchetti sono marcati **CC0** sulla loro pagina OpenGameArt (verificato pagina per pagina al download). Fino all'08/11/2026 stavano in `assets/library/` (104 MB, con `.gdignore`, mai nell'APK). Su decisione di Stefano la cartella è stata tolta dal repository, come già si fa con la libreria dei modelli nuovi, che vive fuori dal repository: i due modelli già presi (tabella qui sotto) restano nel gioco. Gli elenchi qui sotto restano come registro della provenienza; i pacchetti si possono riscaricare dalle pagine indicate.
+Downloaded on 2026-10-29 from https://opengameart.org (domain opened by Stefano). Every pack is marked **CC0** on its OpenGameArt page (checked page by page at download). Until 08/11/2026 they were in `assets/library/` (104 MB, with `.gdignore`, never in the APK). At Stefano's decision the folder was removed from the repository, as is already done with the library of new models, which lives outside the repository: the two models already taken (table below) stay in the game. The lists below remain as a record of provenance; the packs can be downloaded again from the pages given.
 
-Modifiche comuni a tutti i pacchetti: tenuti solo i formati che Godot legge (glTF/GLB, FBX, OBJ). Tolti i file `.blend`, i collegamenti `.url`/`.html` e i doppioni in altri formati. Le immagini di anteprima sono state ridotte a 960 px in JPG. Le texture `.tga` sono state convertite in PNG (le diffuse e le speculari delle barriere Yughues in JPG), e i `.mtl` sono stati aggiornati di conseguenza.
+Changes common to all the packs: only the formats Godot reads were kept (glTF/GLB, FBX, OBJ). The `.blend` files, the `.url`/`.html` links and duplicates in other formats were removed. The preview images were reduced to 960 px JPG. The `.tga` textures were converted to PNG (the diffuse and specular maps of the Yughues barriers to JPG), and the `.mtl` files were updated accordingly.
 
-| Cartella | Contenuto | Autore | Pagina | Licenza |
+
+| Folder | Contents | Author | Page | Licence |
 |---|---|---|---|---|
-| `kenney_racing_kit/` | 71 pezzi di pista glTF (rettilinei, curve, barriere, gomme, bandiere, tribune, auto da corsa) | Kenney | https://opengameart.org/content/racing-kit | CC0 (`License.txt`) |
-| `kenney_city_kit_roads/` | 95 pezzi GLB di strade, incroci, ponti, segnaletica, lampioni | Kenney | https://opengameart.org/content/city-kit-roads | CC0 (`License.txt`) |
-| `kenney_nature_kit/` | 329 modelli glTF di natura (alberi, pini, rocce, cespugli, erba, sentieri, staccionate) | Kenney | https://opengameart.org/content/nature-kit | CC0 (`License.txt`) |
-| `quaternius_textured_trees/` | 45 alberi FBX con texture (pini, betulle, aceri, alberi secchi) | Quaternius | https://opengameart.org/content/lowpoly-textured-trees | CC0 (versione pubblicata su OpenGameArt nel 2020, prima del cambio di licenza di Quaternius) |
-| `emaceart_meadows/` | 276 GLB di prato: erba, fiori, cespugli, sassi, alberi | EmacEArt | https://opengameart.org/content/free-remastered-free-mid-poly-meadows | CC0 |
-| `yughues_grass/` | Ciuffi d'erba realistici con texture alfa, una sottocartella per pacchetto | Yughues (Nobiax) | https://opengameart.org/content/grass-pack-01 , -02 , -03 | CC0 (`readme.txt`; l'autore chiede, senza obbligo, un link al risultato) |
-| `yughues_concrete_barriers/` | 5 barriere di cemento realistiche FBX/OBJ con texture | Yughues (Nobiax) | https://opengameart.org/content/concrete-barriers | CC0 (`readme.txt`) |
-| `calinou_concrete_barrier/` | Barriera di cemento OBJ con texture | Calinou | https://opengameart.org/content/concrete-barrier | CC0 |
-| `lucianpavel_concrete_barrier/` | Barriera di cemento FBX (senza texture) | Lucian Pavel | https://opengameart.org/content/concrete-barrier-pbrunity-unreal | CC0 |
-| `calinou_traffic_cone/` | Cono stradale OBJ con texture | Calinou | https://opengameart.org/content/traffic-cone-0 | CC0 |
-| `milkandbanana_traffic_road/` | 132 GLB: coni, transenne, blocchi stradali, tombini, lampioni, idranti | MilkAndBanana | https://opengameart.org/content/traffic-road-assets | CC0 (`License.txt`) |
-| `hernandack_steel_fence/` | Recinzione modulare acciaio e cemento OBJ | hernandack | https://opengameart.org/content/low-poly-steel-fence-with-concrete-modular | CC0 |
-| `eracoon_landscape_v1/`, `eracoon_landscape_v2/` | 86 OBJ di paesaggio (rocce, alberi, erba, cespugli) | eracoon | https://opengameart.org/content/landscape-asset-v1 , https://opengameart.org/content/landscape-asset-v2 | CC0 (`license.txt`) |
-| `elnineo_racing_circuit/` | Circuito completo FBX con texture | elnineo | https://opengameart.org/content/racing-circuit | CC0 |
-| `fsp_modular_racetrack/` | 20 pezzi di pista OBJ | Keith at Fertile Soil Productions | https://opengameart.org/content/modular-racetrack-3d-models | CC0 |
+| `kenney_racing_kit/` | 71 glTF track pieces (straights, bends, barriers, tyres, flags, grandstands, race cars) | Kenney | https://opengameart.org/content/racing-kit | CC0 (`License.txt`) |
+| `kenney_city_kit_roads/` | 95 GLB pieces of roads, junctions, bridges, road signs, street lamps | Kenney | https://opengameart.org/content/city-kit-roads | CC0 (`License.txt`) |
+| `kenney_nature_kit/` | 329 glTF nature models (trees, pines, rocks, bushes, grass, paths, fences) | Kenney | https://opengameart.org/content/nature-kit | CC0 (`License.txt`) |
+| `quaternius_textured_trees/` | 45 textured FBX trees (pines, birches, maples, dead trees) | Quaternius | https://opengameart.org/content/lowpoly-textured-trees | CC0 (version published on OpenGameArt in 2020, before Quaternius changed licence) |
+| `emaceart_meadows/` | 276 meadow GLBs: grass, flowers, bushes, stones, trees | EmacEArt | https://opengameart.org/content/free-remastered-free-mid-poly-meadows | CC0 |
+| `yughues_grass/` | Realistic grass tufts with alpha textures, one subfolder per pack | Yughues (Nobiax) | https://opengameart.org/content/grass-pack-01 , -02 , -03 | CC0 (`readme.txt`; the author asks, without obligation, for a link to the result) |
+| `yughues_concrete_barriers/` | 5 realistic textured FBX/OBJ concrete barriers | Yughues (Nobiax) | https://opengameart.org/content/concrete-barriers | CC0 (`readme.txt`) |
+| `calinou_concrete_barrier/` | Textured OBJ concrete barrier | Calinou | https://opengameart.org/content/concrete-barrier | CC0 |
+| `lucianpavel_concrete_barrier/` | FBX concrete barrier (no textures) | Lucian Pavel | https://opengameart.org/content/concrete-barrier-pbrunity-unreal | CC0 |
+| `calinou_traffic_cone/` | Textured OBJ traffic cone | Calinou | https://opengameart.org/content/traffic-cone-0 | CC0 |
+| `milkandbanana_traffic_road/` | 132 GLBs: cones, barricades, road blocks, manholes, street lamps, hydrants | MilkAndBanana | https://opengameart.org/content/traffic-road-assets | CC0 (`License.txt`) |
+| `hernandack_steel_fence/` | Modular steel and concrete OBJ fence | hernandack | https://opengameart.org/content/low-poly-steel-fence-with-concrete-modular | CC0 |
+| `eracoon_landscape_v1/`, `eracoon_landscape_v2/` | 86 landscape OBJs (rocks, trees, grass, bushes) | eracoon | https://opengameart.org/content/landscape-asset-v1 , https://opengameart.org/content/landscape-asset-v2 | CC0 (`license.txt`) |
+| `elnineo_racing_circuit/` | A complete textured FBX circuit | elnineo | https://opengameart.org/content/racing-circuit | CC0 |
+| `fsp_modular_racetrack/` | 20 OBJ track pieces | Keith at Fertile Soil Productions | https://opengameart.org/content/modular-racetrack-3d-models | CC0 |
 
-Il 05/11/2026 (v0.14) sono state tolte dalla libreria tutte le auto low poly (Kenney Car Kit, rgsdev, Alexander123, mabaci, GGBotNet, byzmod3d, Lyricsz, tutte CC0): il gioco usa solo auto dettagliate.
+On 05/11/2026 (v0.14) all the low-poly cars were removed from the library (Kenney Car Kit, rgsdev, Alexander123, mabaci, GGBotNet, byzmod3d, Lyricsz, all CC0): the game only uses detailed cars.
 
-Note: sono quasi tutti modelli low poly o "mid poly", non realistici. Non scaricati perché troppo pesanti per un telefono: le rocce fotogrammetriche di Yughues (120–165 MB l'una) e il Mossy Rock Environment Pack (237 MB); sono comunque CC0 e si possono prendere se servono. Non scaricato perché esiste solo in formato `.blend` (qui non c'è Blender per convertirlo): Spruce Deforestation Models (abeti, CC0).
+Notes: they are almost all low-poly or "mid-poly" models, not realistic. Not downloaded because too heavy for a phone: Yughues' photogrammetry rocks (120–165 MB each) and the Mossy Rock Environment Pack (237 MB); they are CC0 anyway and can be taken if needed. Not downloaded because it only exists in `.blend` format (there is no Blender here to convert it): Spruce Deforestation Models (firs, CC0).
 
-### Modelli della libreria usati nel gioco (v0.4)
+### Library models used in the game (v0.4)
 
-| File e uso | Preso da | Modifiche |
+| File and use | Taken from | Changes |
 |---|---|---|
-| `assets/props/trees/*.fbx` e texture, pini e betulle della montagna | `library/quaternius_textured_trees/` (Quaternius, CC0 su OpenGameArt) | Solo Pine_1, 2, 3, 5 e Birch_1, 3. In gioco: ingranditi da 1,7 a 2,7 volte e foglie scurite |
-| `assets/props/grass/grass_01.png`, `grass_02.png`, `grass_04.png`, ciuffi d'erba a bordo strada | `library/yughues_grass/` (Yughues, CC0) | Solo la texture diffusa con alfa, rinominata. In gioco: due quadrati incrociati, colore più verde |
+| `assets/props/trees/*.fbx` and textures, the mountain's pines and birches | `library/quaternius_textured_trees/` (Quaternius, CC0 on OpenGameArt) | Only Pine_1, 2, 3, 5 and Birch_1, 3. In the game: enlarged 1.7 to 2.7 times and leaves darkened |
+| `assets/props/grass/grass_01.png`, `grass_02.png`, `grass_04.png`, roadside grass tufts | `library/yughues_grass/` (Yughues, CC0) | Only the diffuse texture with alpha, renamed. In the game: two crossed quads, greener colour |
 
-## Auto tolte dal repository (06/11/2026)
+## Cars removed from the repository (06/11/2026)
 
-Su richiesta di Stefano, con la v0.15 sono stati cancellati dal repository i file di tutte le auto che non si potrebbero vendere o che il gioco non usa più: la cartella `assets/cars_sketchfab/` intera (McLaren 600LT, Porsche 911 GT3, Skyline R34 "Brian", Ford F-150 Raptor R, RAM 1500 TRX, Charger 1970, Corvette Z06, BMW M3 GTR, Supra A80, Mercedes W203, Ford Mondeo Police, Mustang GT 2013 e le auto Sketchfab della v0.6) e, dal traffico, Corvette 1969, Camaro 2012, Camaro ZL1, GMC Sierra e Mercedes 190E. Restano nella cronologia git e nella cartella del PC di Stefano. Le auto low poly rgsdev, Kenney e KayKit (CC0) erano già state tolte il 05/11/2026.
+At Stefano's request, with v0.15 the files of every car that could not be sold or that the game no longer uses were deleted from the repository: the whole `assets/cars_sketchfab/` folder (McLaren 600LT, Porsche 911 GT3, Skyline R34 "Brian", Ford F-150 Raptor R, RAM 1500 TRX, Charger 1970, Corvette Z06, BMW M3 GTR, Supra A80, Mercedes W203, Ford Mondeo Police, Mustang GT 2013 and the Sketchfab cars of v0.6) and, from traffic, Corvette 1969, Camaro 2012, Camaro ZL1, GMC Sierra and Mercedes 190E. They remain in the git history and in the folder on Stefano's PC. The rgsdev, Kenney and KayKit low-poly cars (CC0) had already been removed on 05/11/2026.
 
-## Audio delle auto — `assets/audio/`
+## Car audio — `assets/audio/`
 
-Usati da `scripts/car_audio.gd`. Stesso set di suoni per tutte le auto.
+Used by `scripts/car_audio.gd`. The same set of sounds for every car.
 
-### Suoni generati da noi (CC0)
+### Sounds generated by us (CC0)
 
-Creati da zero con `tools/audio/make_engine_sounds.py` (nessun campione esterno), quindi rilasciati CC0 come il resto del codice audio.
+Created from scratch with `tools/audio/make_engine_sounds.py` (no external samples), so released as CC0 like the rest of the audio code.
 
-| File | Cos'è |
+| File | What it is |
 |---|---|
-| `engine_on_*.wav`, `engine_off_*.wav` | Motore V8 a 1000, 2000, 3200, 4500, 6000 e 7600 giri, con gas aperto (on) e chiuso (off). Loop senza stacco. |
-| `wind.wav` | Vento e rotolamento, sale con la velocità |
-| `nitro_loop.wav` | Soffio del nitro |
-| `blowoff.wav` | "Pssh" della valvola del turbo quando si molla il gas o si cambia marcia |
-| `pop_0..2.wav` | Scoppiettii dello scarico in rilascio |
-| `starter.wav` | Motorino di avviamento |
+| `engine_on_*.wav`, `engine_off_*.wav` | V8 engine at 1000, 2000, 3200, 4500, 6000 and 7600 rpm, on throttle (on) and off throttle (off). Seamless loops. |
+| `wind.wav` | Wind and rolling noise, rises with speed |
+| `nitro_loop.wav` | Nitro hiss |
+| `blowoff.wav` | The turbo valve's "pssh" when you lift off or change gear |
+| `pop_0..2.wav` | Exhaust crackles on lift-off |
+| `starter.wav` | Starter motor |
 
-### Registrazioni scaricate
+### Downloaded recordings
 
-Tutte **CC0 1.0**, licenza verificata sulla pagina di ogni suono il 2026-10-30. Da Freesound abbiamo usato l'anteprima MP3 di alta qualità (stesso suono, stessa licenza). Tagli fatti con `tools/audio/slice_recordings.py`: ritaglio, mono 32 kHz, normalizzazione, dissolvenze.
+All **CC0 1.0**, licence checked on each sound's page on 2026-10-30. From Freesound we used the high-quality MP3 preview (same sound, same licence). Cuts made with `tools/audio/slice_recordings.py`: trimming, mono 32 kHz, normalisation, fades.
 
-| File | Suono originale | Autore | Link | Licenza | Modifiche |
+| File | Original sound | Author | Link | Licence | Changes |
 |---|---|---|---|---|---|
-| `crash_heavy.wav` | Car Crash | squareal | https://freesound.org/people/squareal/sounds/237375/ | CC0 1.0 | Tagliato 0,37–3,6 s |
-| `crash_medium.wav` | Hood Impact | LPA134 | https://freesound.org/people/LPA134/sounds/329516/ | CC0 1.0 | Tagliato 0,13–2,0 s |
-| `land_thud.wav` | Hood Impact | LPA134 | https://freesound.org/people/LPA134/sounds/329516/ | CC0 1.0 | 0,13–0,9 s, filtrato sotto 700 Hz (tonfo dell'atterraggio) |
-| `crash_metal.wav` | Metal Hit 2 | dslrguide | https://freesound.org/people/dslrguide/sounds/321482/ | CC0 1.0 | Tagliato 0,13–1,3 s |
-| `crash_light.wav` | Fast Collision | qubodup | https://freesound.org/people/qubodup/sounds/332056/ | CC0 1.0 | Normalizzato |
-| `gear_1.wav`, `gear_2.wav` | Elantra Gear Shift | mrmccormack | https://freesound.org/people/mrmccormack/sounds/116598/ | CC0 1.0 | Due cambiate ritagliate |
-| `tyre_squeal.wav` | Chrysler LHS tire squeal 03 | audible-edge | https://freesound.org/people/audible-edge/sounds/71738/ | CC0 1.0 | 8,3–9,35 s, reso un loop |
-| `handbrake.wav` | Car Parking Brake (Car Sound Effects Pack) | ggbotnet | https://opengameart.org/content/car-sound-effects-pack-low-quality | CC0 1.0 | Normalizzato |
+| `crash_heavy.wav` | Car Crash | squareal | https://freesound.org/people/squareal/sounds/237375/ | CC0 1.0 | Cut 0.37–3.6 s |
+| `crash_medium.wav` | Hood Impact | LPA134 | https://freesound.org/people/LPA134/sounds/329516/ | CC0 1.0 | Cut 0.13–2.0 s |
+| `land_thud.wav` | Hood Impact | LPA134 | https://freesound.org/people/LPA134/sounds/329516/ | CC0 1.0 | 0.13–0.9 s, filtered below 700 Hz (landing thud) |
+| `crash_metal.wav` | Metal Hit 2 | dslrguide | https://freesound.org/people/dslrguide/sounds/321482/ | CC0 1.0 | Cut 0.13–1.3 s |
+| `crash_light.wav` | Fast Collision | qubodup | https://freesound.org/people/qubodup/sounds/332056/ | CC0 1.0 | Normalised |
+| `gear_1.wav`, `gear_2.wav` | Elantra Gear Shift | mrmccormack | https://freesound.org/people/mrmccormack/sounds/116598/ | CC0 1.0 | Two gear changes cut out |
+| `tyre_squeal.wav` | Chrysler LHS tire squeal 03 | audible-edge | https://freesound.org/people/audible-edge/sounds/71738/ | CC0 1.0 | 8.3–9.35 s, made into a loop |
+| `handbrake.wav` | Car Parking Brake (Car Sound Effects Pack) | ggbotnet | https://opengameart.org/content/car-sound-effects-pack-low-quality | CC0 1.0 | Normalised |
 
-### Traffico dalla v0.14 (05/11/2026) — `assets/cars_traffic/`
+### Traffic since v0.14 (05/11/2026) — `assets/cars_traffic/`
 
-Scaricati a mano da Stefano su Sketchfab (cartella "Auto-scaricate" del suo PC), tutti **CC BY 4.0**. File non modificati; in gioco sono preparati da `tools/bake_cars.gd` in `assets/cars_baked/` e le texture sono compresse a 512 px. Sono marchi reali con nomi inventati in gioco (Cruiser '67, Kraft Berlina '98).
+Downloaded by hand by Stefano from Sketchfab (the "Auto-scaricate" folder on his PC), all **CC BY 4.0**. Files not changed; in the game they are prepared by `tools/bake_cars.gd` into `assets/cars_baked/` and the textures are compressed to 512 px. They are real brands with invented names in the game (Cruiser '67, Kraft Berlina '98).
 
-| File | Uso | Modello | Autore | Licenza | Pagina |
+| File | Use | Model | Author | Licence | Page |
 |---|---|---|---|---|---|
-| `cars_traffic/impala_1967.glb` | traffico | Chevrolet Impala 1967 | Eques_inferno | CC BY 4.0 | https://sketchfab.com/3d-models/chevrolet-impala-1967-bce35ef0c10d41fdb3f7d8c4225144d2 |
-| `cars_traffic/bmw_e46.glb` | traffico | Low Poly Car - BMW E46 1998 | ROH3D | CC BY 4.0 | https://sketchfab.com/3d-models/low-poly-car-bmw-e46-1998-d9bfd8126e754164b48ded833c017bbf |
+| `cars_traffic/impala_1967.glb` | traffic | Chevrolet Impala 1967 | Eques_inferno | CC BY 4.0 | https://sketchfab.com/3d-models/chevrolet-impala-1967-bce35ef0c10d41fdb3f7d8c4225144d2 |
+| `cars_traffic/bmw_e46.glb` | traffic | Low Poly Car - BMW E46 1998 | ROH3D | CC BY 4.0 | https://sketchfab.com/3d-models/low-poly-car-bmw-e46-1998-d9bfd8126e754164b48ded833c017bbf |
 
-Tropical Race, 04/12/2026 (Stefano: "elimina tutto quello che riguarda la polizia"): tolti dal gioco gli inseguimenti e le auto della polizia. I modelli (Police car di jeandiz, Illinois '90 e Negotiator '80 di DanielZhabotinsky, Crown Victoria di haoliu95), le versioni preparate in `cars_baked/` e `audio/siren.wav` sono stati spostati in `NitroUnderground/DA-ELIMINARE/Tropical-Race-polizia-0412`.
+Tropical Race, 04/12/2026 (Stefano: "remove everything to do with the police"): police chases and police cars removed from the game. The models (Police car by jeandiz, Illinois '90 and Negotiator '80 by DanielZhabotinsky, Crown Victoria by haoliu95), the prepared versions in `cars_baked/` and `audio/siren.wav` were moved to `NitroUnderground/DA-ELIMINARE/Tropical-Race-polizia-0412`.
 
-### Auto vendibili della v0.15 (06/11/2026) — `assets/cars_cc/`
+### Sellable cars of v0.15 (06/11/2026) — `assets/cars_cc/`
 
-Su richiesta di Stefano il gioco usa solo auto che si potrebbero vendere: tutte **CC BY 4.0**, scaricate da Sketchfab il 06/11/2026 (elenco in `/mnt/project-files/nitro-underground/assets-auto/vendibili/CREDITI.md` e nella cartella "Auto-scaricate" del suo PC). Uso commerciale ammesso citando l'autore.
-Le auto di marchi reali hanno in gioco un **nome inventato** e, dove il logo è un pezzo separato del modello, il logo è nascosto dal catalogo (`"hide"` in `scripts/car_catalog.gd`). I loghi dipinti dentro le texture e la forma riconoscibile delle carrozzerie restano: prima di una vendita vanno controllati.
-In gioco ogni auto è preparata da `tools/bake_cars.gd` in `assets/cars_baked/` (girata, scalata, saldata, alleggerita). Texture compresse, 1024 px (512 per il traffico).
-Scaricate ma non usate: Muscle Car Concept (ViktorKom; il modello ha porte e cofano aperti) e Mazda RX-7 FD (Lexyc16; il modello ha una posa sbagliata nel file): non sono nel repository.
+At Stefano's request the game only uses cars that could be sold: all **CC BY 4.0**, downloaded from Sketchfab on 06/11/2026 (list in `/mnt/project-files/nitro-underground/assets-auto/vendibili/CREDITI.md` and in the "Auto-scaricate" folder on his PC). Commercial use allowed with credit to the author.
+Real-brand cars have an **invented name** in the game and, where the logo is a separate piece of the model, the logo is hidden by the catalogue (`"hide"` in `scripts/car_catalog.gd`). Logos painted inside the textures and the recognisable shape of the bodies remain: they must be checked before any sale.
+In the game every car is prepared by `tools/bake_cars.gd` into `assets/cars_baked/` (turned, scaled, welded, lightened). Compressed textures, 1024 px (512 for traffic).
+Downloaded but not used: Muscle Car Concept (ViktorKom; the model has open doors and hood) and Mazda RX-7 FD (Lexyc16; the model has a wrong pose in the file): they are not in the repository.
 
-| File | Nome in gioco | Modello originale | Autore | Pagina | Marchio e modifiche |
+| File | Name in the game | Original model | Author | Page | Brand and changes |
 |---|---|---|---|---|---|
-| `phoenix_455_71.glb` | Phoenix 455 | Phoenix 455 '71 - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/phoenix-455-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896 | inventata |
-| `tiara_gt_83_tuned.glb` | Tiara GT '83 Tuned | Tiara GT '83 Tuned - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/tiara-gt-83-tuned-low-poly-model-59a0eaaa2af144b2956957e7032d0221 | inventata |
-| `saba_v12_95.glb` | Saba V12 '95 | Saba V12 '95 - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957 | inventata |
-| `goblin_v12.glb` | Goblin V12 | Fictional supercar - V12 Goblin | ollitei | https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786 | inventata |
+| `phoenix_455_71.glb` | Phoenix 455 | Phoenix 455 '71 - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/phoenix-455-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896 | invented |
+| `tiara_gt_83_tuned.glb` | Tiara GT '83 Tuned | Tiara GT '83 Tuned - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/tiara-gt-83-tuned-low-poly-model-59a0eaaa2af144b2956957e7032d0221 | invented |
+| `saba_v12_95.glb` | Saba V12 '95 | Saba V12 '95 - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/saba-v12-95-low-poly-model-3ab977050c334c13b6abb5de078b4957 | invented |
+| `goblin_v12.glb` | Goblin V12 | Fictional supercar - V12 Goblin | ollitei | https://sketchfab.com/3d-models/fictional-supercar-v12-goblin-0a20e49ad5774d778567cb5c3f345786 | invented |
 | `skyline_r34_gtr.glb` | Kaze R-34 | Nissan Skyline R34 GT-R | Lexyc16 | https://sketchfab.com/3d-models/nissan-skyline-r34-gt-r-ff8fb2251dfa4bb9979e7022c5a6666c | Nissan |
-| `nsx_1990.glb` | Nova SX '90 | Honda NSX 1990 | Lexyc16 | https://sketchfab.com/3d-models/honda-nsx-1990-1cc15628a00a4739a6b6c01128927c8d | Honda; targhe nascoste |
-| `silvia_s13.glb` | Shiro 13 | 1992 Nissan Silvia S13 | lstance | https://sketchfab.com/3d-models/1992-nissan-silvia-s13-6fa8f1948f954e3b980b5e96f203815a | Nissan; scritta e stemma posteriori nascosti |
+| `nsx_1990.glb` | Nova SX '90 | Honda NSX 1990 | Lexyc16 | https://sketchfab.com/3d-models/honda-nsx-1990-1cc15628a00a4739a6b6c01128927c8d | Honda; plates hidden |
+| `silvia_s13.glb` | Shiro 13 | 1992 Nissan Silvia S13 | lstance | https://sketchfab.com/3d-models/1992-nissan-silvia-s13-6fa8f1948f954e3b980b5e96f203815a | Nissan; rear lettering and badge hidden |
 | `silvia_s14.glb` | Shiro 14 | Nissan 200SX Silvia S14 | Lexyc16 | https://sketchfab.com/3d-models/nissan-200sx-silvia-s14-f2a917a924734a89a020e7f970e55e7c | Nissan |
-| `miata_na.glb` | Petalo Roadster | Mazda Miata MX-5 NA | Lexyc16 | https://sketchfab.com/3d-models/mazda-miata-mx-5-na-d51fcd44b74f4daf8012c41e0400c041 | Mazda; nascosto il pannello di sfondo che la sollevava (v0.16) |
-| `nissan_z_proto.glb` | Zenith Proto | Nissan Z Proto | Lexyc16 | https://sketchfab.com/3d-models/nissan-z-proto-db9a5f7ae9d84a0fb01cac96afe3e69c | Nissan; stemmi ancora dipinti nella texture |
+| `miata_na.glb` | Petalo Roadster | Mazda Miata MX-5 NA | Lexyc16 | https://sketchfab.com/3d-models/mazda-miata-mx-5-na-d51fcd44b74f4daf8012c41e0400c041 | Mazda; the backdrop panel that lifted it hidden (v0.16) |
+| `nissan_z_proto.glb` | Zenith Proto | Nissan Z Proto | Lexyc16 | https://sketchfab.com/3d-models/nissan-z-proto-db9a5f7ae9d84a0fb01cac96afe3e69c | Nissan; badges still painted in the texture |
 | `porsche_930.glb` | Falco Turbo '75 | Porsche 911 (930) Turbo 1975 | Lexyc16 | https://sketchfab.com/3d-models/porsche-911-930-turbo-1975-de1ffd344c41481892511f7fd332c136 | Porsche |
-| `bmw_m3_e30.glb` | Kraft Sport '87 | [FREE] BMW M3 E30 | TinoD2 | https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422 | BMW; stemmi e loghi dei freni nascosti |
+| `bmw_m3_e30.glb` | Kraft Sport '87 | [FREE] BMW M3 E30 | TinoD2 | https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422 | BMW; badges and brake logos hidden |
 | `datsun_280z.glb` | Sakura GT '78 | [FREE] Datsun 280Z | TinoD2 | https://sketchfab.com/3d-models/free-datsun-280z-0789ab2ece9442de94b3c41595e0ecbd | Datsun |
-| `delta_integrale.glb` | Sterrato Evo | FREE Lancia Delta HF Integrale evo 2 | begemot.988888 | https://sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7 | Lancia; stemma nascosto, adesivi di sponsor ancora nella texture |
-| `carter_98.glb` | Carter '98 (traffico) | Carter '98 - Low Poly Model | DanielZhabotinsky | https://sketchfab.com/3d-models/carter-98-low-poly-model-3af773617c7f481da2ba5d307412ce35 | inventata |
-| `conquer_89_pickup.glb` | Conquer '89 Pickup (traffico) | Conquer '89 Pickup - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f | inventata |
-| `cutlass_71.glb` | Monarch '71 (traffico) | Oldsmobile Cutlass Supreme Sedan '71 | barbo-autos | https://sketchfab.com/3d-models/oldsmobile-cutlass-supreme-sedan-71-78f76d386a4341b0b71745bdc50fd5ab | Oldsmobile; stemmi nascosti |
-| `ace_11.glb` | Ace '11 (traffico) | Ace '11 - Low Poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd | inventata |
-| `sigil_07.glb` | Sigil '07 (traffico) | Sigil '07 - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1 | inventata; stemmi nascosti |
-| `shvan_92.glb` | Ambulanza Shvan '92 (traffico) | Shvan '92 Ambulance - Low Poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/shvan-92-ambulance-low-poly-model-2856dd3c61f940909dced9a5c0379484 | inventata |
-| `lightbody_90_tow.glb` | Carro attrezzi Lightbody '90 (traffico) | Lightbody '90 MD Tow Truck - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7 | inventata |
-| `lct_3000_07.glb` | LCT 3000 '07 (traffico) | LCT 3000 '07- Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052 | inventato |
-| `town_bus.glb` | Autobus di città (traffico) | Generic Town Bus | own.guest | https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd | inventato; alleggerito da 55 a 25 mila triangoli |
+| `delta_integrale.glb` | Sterrato Evo | FREE Lancia Delta HF Integrale evo 2 | begemot.988888 | https://sketchfab.com/3d-models/free-lancia-delta-hf-integrale-evo-2-85614131e0dc4613a948472aaa935fc7 | Lancia; badge hidden, sponsor stickers still in the texture |
+| `carter_98.glb` | Carter '98 (traffic) | Carter '98 - Low Poly Model | DanielZhabotinsky | https://sketchfab.com/3d-models/carter-98-low-poly-model-3af773617c7f481da2ba5d307412ce35 | invented |
+| `conquer_89_pickup.glb` | Conquer '89 Pickup (traffic) | Conquer '89 Pickup - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/conquer-89-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f | invented |
+| `cutlass_71.glb` | Monarch '71 (traffic) | Oldsmobile Cutlass Supreme Sedan '71 | barbo-autos | https://sketchfab.com/3d-models/oldsmobile-cutlass-supreme-sedan-71-78f76d386a4341b0b71745bdc50fd5ab | Oldsmobile; badges hidden |
+| `ace_11.glb` | Ace '11 (traffic) | Ace '11 - Low Poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/ace-11-low-poly-model-055ff8a21b8d4d279debca089e2fafcd | invented |
+| `sigil_07.glb` | Sigil '07 (traffic) | Sigil '07 - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/sigil-07-low-poly-model-22abe5284d4c4b55920b8462eb24a8c1 | invented; badges hidden |
+| `shvan_92.glb` | Shvan '92 ambulance (traffic) | Shvan '92 Ambulance - Low Poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/shvan-92-ambulance-low-poly-model-2856dd3c61f940909dced9a5c0379484 | invented |
+| `lightbody_90_tow.glb` | Lightbody '90 tow truck (traffic) | Lightbody '90 MD Tow Truck - Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/lightbody-90-md-tow-truck-low-poly-model-5cba208001c64e8ea164f89e4dde91e7 | invented |
+| `lct_3000_07.glb` | LCT 3000 '07 (traffic) | LCT 3000 '07- Low poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/lct-3000-07-low-poly-model-3be03b6a43aa41898c9ca806b8787052 | invented |
+| `town_bus.glb` | City bus (traffic) | Generic Town Bus | own.guest | https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd | invented; lightened from 55 to 25 thousand triangles |
 
-### Auto in prova al Dealer della v0.28 (22/11/2026) — solo `assets/cars_baked/`
+### Cars on trial at the Dealer in v0.28 (22/11/2026) — only `assets/cars_baked/`
 
-Stefano: "nel Dealer fammi trovare TUTTE le auto a disposizione per il progetto, così posso fare una cernita". Sono le altre
-20 auto della cartella `Asset-3D\Auto` del suo PC, tutte **CC BY 4.0** (autore, licenza e pagina letti dai dati dentro ogni .glb).
-Nel repository c'è **solo la versione preparata** da `tools/bake_cars.gd` (`assets/cars_baked/<id>.res`); gli originali restano
-in `Asset-3D\Auto` e, per prepararle di nuovo, vanno copiati in `assets/cars_new/` (i .glb sono ignorati da git ed esclusi dalla build).
-**Tropical Race, 04/12/2026:** le versioni preparate leggono le texture estratte dai .glb (`assets/cars_new/<file>_N.png`), che prima non erano nel
-repository: per questo 10 auto non si caricavano. Ora quelle texture sono nel repository e nella build (compresse, 1024 px).
-Tolte su richiesta di Stefano ("da cancellare senza pietà"): Muscle Concept, Rotore FD, Bokaroo '67, El Alamo '78, Rancher '50 Custom,
-Lightbody Lifted '85, Land Explorer, Militare M10 '86, Steppa 4x4 e Trail 4x4 (jeep del traffico): file preparati spostati in
+Stefano: "in the Dealer let me find ALL the cars available for the project, so I can make a selection". They are the other
+20 cars in the `Asset-3D\Auto` folder on his PC, all **CC BY 4.0** (author, licence and page read from the data inside each .glb).
+Only the **prepared version** made by `tools/bake_cars.gd` (`assets/cars_baked/<id>.res`) is in the repository; the originals stay
+in `Asset-3D\Auto` and, to prepare them again, they must be copied into `assets/cars_new/` (the .glb files are ignored by git and excluded from the build).
+**Tropical Race, 04/12/2026:** the prepared versions read the textures extracted from the .glb files (`assets/cars_new/<file>_N.png`), which were not in the
+repository before: that is why 10 cars did not load. Now those textures are in the repository and in the build (compressed, 1024 px).
+Removed at Stefano's request ("to be deleted without mercy"): Muscle Concept, Rotore FD, Bokaroo '67, El Alamo '78, Rancher '50 Custom,
+Lightbody Lifted '85, Land Explorer, Militare M10 '86, Steppa 4x4 and Trail 4x4 (traffic jeep): prepared files moved to
 `NitroUnderground/DA-ELIMINARE/Tropical-Race-auto-0412`.
-Le maschere di verniciatura `cars_traffic/bmw_e46_vernice.png` e `cars_traffic/impala_1967_vernice.png` (04/12/2026) sono ricavate da Claude
-dalle texture di quei modelli (stessa licenza CC BY 4.0 e stessi autori).
-Poco dopo (Stefano: "cancella senza ritegno") tolte anche Pickup Hilo, Rancher '80 Lifted, Sakura 4x4, Stella G, Off-Road Racer,
-Buggy Dune, Jump Buggy e Ranger 90 (Defender del traffico): file in `NitroUnderground/DA-ELIMINARE/Tropical-Race-auto-0412-bis`.
-Le auto di marchi reali hanno un **nome inventato**, ma loghi e scritte del modello **non sono ancora stati tolti**: prima di
-tenerle (e comunque prima di una vendita) vanno controllate. Muscle Car Concept ha porte e cofano aperti nel file e la RX-7 una
-posa sbagliata (vedi sopra): sono al Dealer così come sono, per la cernita.
+The paint masks `cars_traffic/bmw_e46_vernice.png` and `cars_traffic/impala_1967_vernice.png` (04/12/2026) were derived by Claude
+from those models' textures (same CC BY 4.0 licence and same authors).
 
-| File originale | Nome in gioco (id) | Modello originale | Autore | Pagina | Marchio |
+Shortly afterwards (Stefano: "delete without restraint") Pickup Hilo, Rancher '80 Lifted, Sakura 4x4, Stella G, Off-Road Racer,
+Buggy Dune, Jump Buggy and Ranger 90 (traffic Defender) were removed too: files in `NitroUnderground/DA-ELIMINARE/Tropical-Race-auto-0412-bis`.
+The real-brand cars have an **invented name**, but the model's logos and lettering **have not been removed yet**: before
+keeping them (and in any case before a sale) they must be checked. Muscle Car Concept has open doors and hood in the file and the RX-7 a
+wrong pose (see above): they are at the Dealer as they are, for the selection.
+
+| Original file | Name in the game (id) | Original model | Author | Page | Brand |
 |---|---|---|---|---|---|
-| `2000_mercedes_c-class_w203.glb` | Stella C '00 (`stella_c00`) | 2000 Mercedes C-class W203 | RES1N | https://sketchfab.com/3d-models/2000-mercedes-c-class-w203-6cf3d6203793450ba9e6a572fc164c77 | Mercedes-Benz; senza texture |
+| `2000_mercedes_c-class_w203.glb` | Stella C '00 (`stella_c00`) | 2000 Mercedes C-class W203 | RES1N | https://sketchfab.com/3d-models/2000-mercedes-c-class-w203-6cf3d6203793450ba9e6a572fc164c77 | Mercedes-Benz; no textures |
 | `2012_chevrolet_camaro_zl1.glb` | Corsaro ZL '12 (`corsaro_zl`) | 2012 Chevrolet Camaro ZL1 | Ddiaz Design | https://sketchfab.com/3d-models/2012-chevrolet-camaro-zl1-cf2c1a032fa14828b94176ad526821f3 | Chevrolet |
-| `chevrolet_c10_pickup_1963.glb` | Pickup C10 '63 (`pickup_63`) | Low Poly Car - Chevrolet C10 Pickup 1963 | tedpermana | https://sketchfab.com/3d-models/low-poly-car-chevrolet-c10-pickup-1963-679354c151984747bb74310ec5af8995 | Chevrolet; in centimetri, riscalato |
+| `chevrolet_c10_pickup_1963.glb` | Pickup C10 '63 (`pickup_63`) | Low Poly Car - Chevrolet C10 Pickup 1963 | tedpermana | https://sketchfab.com/3d-models/low-poly-car-chevrolet-c10-pickup-1963-679354c151984747bb74310ec5af8995 | Chevrolet; in centimetres, rescaled |
 | `mercedes_190e_evo_1982_3d_model_free.glb` | Stella 190 Evo (`stella_190`) | Mercedes 190E EVO 1982 3D Model Free | Betier Models | https://sketchfab.com/3d-models/mercedes-190e-evo-1982-3d-model-free-15e5576f4b724f2db357165caed3492b | Mercedes-Benz |
 
-## Paesaggio realistico (Sketchfab, CC-BY 4.0) — `assets/scenery/`
+## Realistic landscape (Sketchfab, CC-BY 4.0) — `assets/scenery/`
 
-Modelli scaricati il 2026-10-30 in formato glTF dall'API di Sketchfab. Licenza **CC Attribution 4.0** (uso commerciale consentito, attribuzione obbligatoria: i crediti qui sotto vanno riportati anche nei titoli di coda del gioco). Modifiche comuni a tutti: texture ridotte a 1024 px; il gioco converte le foglie in alpha scissor e le tinge (scripts/scenery.gd).
+Models downloaded on 2026-10-30 in glTF format through the Sketchfab API. Licence **CC Attribution 4.0** (commercial use allowed, attribution required: the credits below must also appear in the game's end credits). Changes common to all: textures reduced to 1024 px; the game converts the leaves to alpha scissor and tints them (scripts/scenery.gd).
 
-| Cartella | Modello | Autore | Link | Modifiche |
+| Folder | Model | Author | Link | Changes |
 |---|---|---|---|---|
-| `pine/` | Pine Tree [Game-ready] | Wenedi | https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478 | Bordi trasparenti delle foglie riempiti di verde (niente alone bianco) |
-| `spruce/` | Spruce tree | Georgeous (intice184) | https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944 | Come sopra |
-| `scots_pine/` | Pine Tree | evolveduk | https://sketchfab.com/3d-models/pine-tree-d45218a3fab349e5b1de040f29e7b6f9 | Come sopra |
-| `pine_scan/` | Pine tree 01 | POLYSCAN (POLYSCAN3D) | https://sketchfab.com/3d-models/pine-tree-01-ba7c8f8e1cb549b3a3a30f1221386c8c | Come sopra |
-| `alpine_chalet/` | Alpine Chalet house | Gerhald | https://sketchfab.com/3d-models/alpine-chalet-house-2ac40506a2d74e60be6e9df6657a6367 | Nessuna |
-| `traffic_cone/` | Traffic cone (Game ready) | PT34 | https://sketchfab.com/3d-models/traffic-cone-game-ready-8cdac192abd044988c314eeb6377a3a0 | Nessuna (non ancora usato: i coni vengono dal pacchetto barriere) |
-| `street_signs/` | Worn street signs | Nicolai Kilstrup (nkilstrup) | https://sketchfab.com/3d-models/worn-street-signs-e8a1cfe8e0254e4e8b9edaf96c23e259 | Nessuna |
-| `barriers/` | Barrier & Traffic Cone Pack | Sabri Ayeş (sabriayes) | https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a | Nessuna |
+| `pine/` | Pine Tree [Game-ready] | Wenedi | https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478 | Transparent leaf edges filled with green (no white halo) |
+| `spruce/` | Spruce tree | Georgeous (intice184) | https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944 | As above |
+| `scots_pine/` | Pine Tree | evolveduk | https://sketchfab.com/3d-models/pine-tree-d45218a3fab349e5b1de040f29e7b6f9 | As above |
+| `pine_scan/` | Pine tree 01 | POLYSCAN (POLYSCAN3D) | https://sketchfab.com/3d-models/pine-tree-01-ba7c8f8e1cb549b3a3a30f1221386c8c | As above |
+| `alpine_chalet/` | Alpine Chalet house | Gerhald | https://sketchfab.com/3d-models/alpine-chalet-house-2ac40506a2d74e60be6e9df6657a6367 | None |
+| `traffic_cone/` | Traffic cone (Game ready) | PT34 | https://sketchfab.com/3d-models/traffic-cone-game-ready-8cdac192abd044988c314eeb6377a3a0 | None (not used yet: the cones come from the barrier pack) |
+| `street_signs/` | Worn street signs | Nicolai Kilstrup (nkilstrup) | https://sketchfab.com/3d-models/worn-street-signs-e8a1cfe8e0254e4e8b9edaf96c23e259 | None |
+| `barriers/` | Barrier & Traffic Cone Pack | Sabri Ayeş (sabriayes) | https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a | None |
 
-## Ambientazioni v0.11 (Sketchfab, CC-BY 4.0) — `assets/scenery/*.glb`
+## v0.11 environments (Sketchfab, CC-BY 4.0) — `assets/scenery/*.glb`
 
-Scaricati il 2026-10-31 in formato GLB dall'API di Sketchfab, non modificati. Licenza **CC Attribution 4.0**: crediti da riportare anche nei titoli di coda se il gioco viene pubblicato. Prefisso del file = circuito che li usa (`city_` Città di notte, `coast_` Costa, `desert_` Deserto). La città li mostra di notte con un materiale che accende le finestre (`shaders/city_facade.gdshader`).
+Downloaded on 2026-10-31 in GLB format through the Sketchfab API, not changed. Licence **CC Attribution 4.0**: credits to be shown in the end credits too if the game is published. File prefix = the circuit that uses them (`city_` Night City, `coast_` Coast, `desert_` Desert). The city shows them at night with a material that lights the windows (`shaders/city_facade.gdshader`).
 
-| File | Modello | Autore | Pagina |
+| File | Model | Author | Page |
 |---|---|---|---|
 | `city_downtown_set.glb` | Downtown Buildings Set - Low Poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/downtown-buildings-set-low-poly-model-7378e7fb9c914c39880d9913a6f4e1d6 |
 | `city_midcity_set.glb` | Midcity Buildings Set - Low Poly model | DanielZhabotinsky | https://sketchfab.com/3d-models/midcity-buildings-set-low-poly-model-d5cbc471d20c4c9da31c3df656648916 |
@@ -247,13 +249,13 @@ Scaricati il 2026-10-31 in formato GLB dall'API di Sketchfab, non modificati. Li
 | `desert_desert_rocks.glb` | Desert \| Rocks \| Stones \| Pack | yadrogames | https://sketchfab.com/3d-models/desert-rocks-stones-pack-c2208f5ccc004f1681d27de67fe75799 |
 | `desert_desert_cliff.glb` | Desert Cliff 6 | WireframeArt | https://sketchfab.com/3d-models/desert-cliff-6-ed2e9c7e976e4768868481e4a5c63f6f |
 
-La libreria completa scaricata (58 modelli, anche quelli non ancora usati) è nella cartella del progetto `nitro-underground/libreria-3d/`, con i crediti in `CREDITI.md`.
+The full downloaded library (58 models, including those not used yet) is in the project folder `nitro-underground/libreria-3d/`, with the credits in `CREDITI.md`.
 
-## Ambientazione v0.21 (Sketchfab CC BY 4.0 e Poly Haven CC0) — `assets/scenery/env/`
+## v0.21 environment (Sketchfab CC BY 4.0 and Poly Haven CC0) — `assets/scenery/env/`
 
-Scaricati l'8/11/2026 (libreria nei file di progetto: `libreria-3d/ambientazione-vendibile/`, numeri come nella pagina di proposta). Tutti con licenza commerciale; i CC BY 4.0 vanno citati anche nei titoli di coda. Modifiche comuni: texture ridotte a 256-1024 px (JPEG dove non c'è trasparenza) e importate compresse a 512 px; i modelli più pesanti sono stati alleggeriti (colonna Triangoli: originale → nel gioco). Li dispone `scripts/roadside.gd`. Per i tipi doppi ne è stato preso uno solo (scelta di Stefano dell'8/11/2026).
+Downloaded on 8/11/2026 (library in the project files: `libreria-3d/ambientazione-vendibile/`, numbers as on the proposal page). All with a commercial licence; the CC BY 4.0 ones must also be credited in the end credits. Common changes: textures reduced to 256-1024 px (JPEG where there is no transparency) and imported compressed at 512 px; the heaviest models were lightened (Triangles column: original → in the game). They are placed by `scripts/roadside.gd`. For duplicated types only one was taken (Stefano's choice of 8/11/2026).
 
-| File | N. | Modello | Autore | Fonte | Licenza | Triangoli | Link |
+| File | No. | Model | Author | Source | Licence | Triangles | Link |
 |---|---|---|---|---|---|---|---|
 | `bush.glb` | 1 | Real Bush | marblesstudio | Sketchfab | CC BY 4.0 | 472 | https://sketchfab.com/3d-models/none-62618c3260b142cfb7ef499d75a8d21a |
 | `rock_scan.glb` | 2 | Stránská rock 1 | 3dhdscan | Sketchfab | CC BY 4.0 | 84283 → 16157 | https://sketchfab.com/3d-models/none-4118802ad14243d59f34c2be3fa77cd4 |
@@ -307,43 +309,44 @@ Scaricati l'8/11/2026 (libreria nei file di progetto: `libreria-3d/ambientazione
 | `tyre.glb` | 105 | Old Tyre | MP | Poly Haven | CC0 | 2880 | https://polyhaven.com/a/old_tyre |
 | `power_pole.glb` | 109 | Electrical Powerline Pole (Free Asset) | tiedtke | Sketchfab | CC BY 4.0 | 40006 → 3971 | https://sketchfab.com/3d-models/none-001a960897dd46c9a6a439e5fb1167f8 |
 
-## Interfaccia — `assets/ui/`
+## Interface — `assets/ui/`
 
-| File | Cosa è | Fonte | Licenza | Modifiche |
+| File | What it is | Source | Licence | Changes |
 |---|---|---|---|---|
-| `garage_bg.jpg` | Sfondo del garage iniziale | Ricavata da un'immagine fornita da Stefano Paglierani il 07/11/2026 (il vecchio caricamento, tolto l'11/12/2026) | Come sopra | Ritagliata senza il cofano |
-| `start_bg.jpg` | Sfondo della pagina START (scritta NITRO RACERS, auto in derapata al tramonto) | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG 1672×941 |
-| `dealer_bg_1112.jpg` | Sfondo del dealer dall'11/12 (showroom futuristico con pedana) | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG |
-| `workshop_bg.jpg` | Sfondo della nuova pagina WORKSHOP (tuning e verniciatura) | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG |
-| `circuits_bg.jpg` | Sfondo della scelta del circuito (mappamondo al neon), provvisorio | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertita in JPG |
-| `loading/<circuito>.jpg` | Le 14 pagine di caricamento gara, una per circuito. Contengono cartelli e insegne anche in greco, giapponese, hindi e arabo (con l'inglese accanto), bandiere nazionali, lo scudo della Route 66 e il logo NR | Immagine fornita da Stefano Paglierani l'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertite in JPG |
-| `loading/<circuito>_front.png` | Trave in alto e baule a destra di ogni pagina di caricamento, messi sopra la serranda perché scorra dietro | Ricavata dalle immagini di Stefano dell'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Ritagliate, trasparenti fuori dal ritaglio |
-| `loading_door_1112.png` | La serranda delle nuove pagine di caricamento | Ricavata dalle immagini di Stefano dell'11/12/2026 | Fornita da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Da `workshop_bg.jpg`: lamelle ripetute, bordo basso con la maniglia |
+| `garage_bg.jpg` | Background of the starting garage | Derived from a picture supplied by Stefano Paglierani on 07/11/2026 (the old loading screen, removed on 11/12/2026) | As above | Cropped without the hood |
+| `start_bg.jpg` | Background of the START page (NITRO RACERS lettering, a car drifting at sunset) | Picture supplied by Stefano Paglierani on 11/12/2026 | Supplied by Stefano for the game (origin and rights to be confirmed before publishing) | Converted to a 1672×941 JPG |
+| `dealer_bg_1112.jpg` | Dealer background since 11/12 (futuristic showroom with a platform) | Picture supplied by Stefano Paglierani on 11/12/2026 | Supplied by Stefano for the game (origin and rights to be confirmed before publishing) | Converted to JPG |
+| `workshop_bg.jpg` | Background of the new WORKSHOP page (tuning and paint) | Picture supplied by Stefano Paglierani on 11/12/2026 | Supplied by Stefano for the game (origin and rights to be confirmed before publishing) | Converted to JPG |
+| `circuits_bg.jpg` | Background of the circuit choice (neon world map), provisional | Picture supplied by Stefano Paglierani on 11/12/2026 | Supplied by Stefano for the game (origin and rights to be confirmed before publishing) | Converted to JPG |
+| `loading/<circuit>.jpg` | The 14 race loading pages, one per circuit. They contain signs in Greek, Japanese, Hindi and Arabic as well (with English next to them), national flags, the Route 66 shield and the NR logo | Picture supplied by Stefano Paglierani on 11/12/2026 | Supplied by Stefano for the game (origin and rights to be confirmed before publishing) | Converted to JPG |
+| `loading/<circuit>_front.png` | The beam at the top and the car boot on the right of each loading page, placed over the roller door so that it slides behind them | Derived from Stefano's pictures of 11/12/2026 | Supplied by Stefano for the game (origin and rights to be confirmed before publishing) | Cut out, transparent outside the cut-out |
+| `loading_door_1112.png` | The roller door of the new loading pages | Derived from Stefano's pictures of 11/12/2026 | Supplied by Stefano for the game (origin and rights to be confirmed before publishing) | From `workshop_bg.jpg`: repeated slats, bottom edge with the handle |
+| `banners/<circuit>.jpg` | The 14 panoramic 3:1 banners of the circuit preview under the world map (one per circuit, matched to the internal identifier). They contain signs in Hindi and Japanese as well (with English next to them), national flags, the Route 66 shield | Pictures supplied by Stefano Paglierani on 11/12/2026 (folder Nuovi Background/Banners) | Works supplied by Stefano for the game (origin and rights to be confirmed before publishing) | Converted from PNG to JPG (quality 92), same size 2172×724, no retouching |
 
-## Font — `assets/fonts/`
+## Fonts — `assets/fonts/`
 
-| File | Cosa è | Fonte | Licenza | Modifiche |
+| File | What it is | Source | Licence | Changes |
 |---|---|---|---|---|
-| `PermanentMarker-Regular.ttf` | Font "a pennarello" delle scritte neon del dealer (v0.20) | [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) di Font Diner, da [google/fonts](https://github.com/google/fonts/tree/main/apache/permanentmarker) (08/11/2026) | Apache 2.0 (uso commerciale permesso; testo in `PermanentMarker-LICENSE.txt`) | — |
-| `ChakraPetch-Bold.ttf`, `ChakraPetch-SemiBold.ttf` | Font dell'interfaccia di gara e del menu di Tropical Race (04/12/2026) | [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) di Cadson Demak, da google/fonts | SIL Open Font License 1.1 (uso commerciale permesso; testo in `ChakraPetch-OFL.txt`) | — |
+| `PermanentMarker-Regular.ttf` | The "marker pen" font of the dealer's neon lettering (v0.20) | [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) by Font Diner, from [google/fonts](https://github.com/google/fonts/tree/main/apache/permanentmarker) (08/11/2026) | Apache 2.0 (commercial use allowed; text in `PermanentMarker-LICENSE.txt`) | — |
+| `ChakraPetch-Bold.ttf`, `ChakraPetch-SemiBold.ttf` | Font of the race interface and of the Tropical Race menu (04/12/2026) | [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) by Cadson Demak, from google/fonts | SIL Open Font License 1.1 (commercial use allowed; text in `ChakraPetch-OFL.txt`) | — |
 
-Le icone al neon della v0.20 (garage, bomboletta, chiave e cacciavite, pezzi del tuning) sono
-disegnate nel codice (`scripts/neon.gd`): nostre, nessun file.
+The neon icons of v0.20 (garage, spray can, spanner and screwdriver, tuning parts) are
+drawn in the code (`scripts/neon.gd`): our own, no files.
 
-## Icone dell'interfaccia — `assets/ui/icons/`
+## Interface icons — `assets/ui/icons/`
 
-| File | Cosa è | Fonte | Licenza | Modifiche |
+| File | What it is | Source | Licence | Changes |
 |---|---|---|---|---|
-| 18 file `*.png` (garage, dealer, race_start, map, my_cars, for_sale, tuning, paint, shop, switch_car, wallet, confirm, reset, garage_upgrade, previous, next, currency, star_currency) | Icone di garage e dealer (v0.22.2; sostituiscono gli SVG della v0.22.1, ritirati) | Foglio "Glossy Racing Garage UI Icon Sheet" (50 icone), fornito da Stefano Paglierani l'08/11/2026 | Fornite da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Ritagliate dal foglio, sfondo reso trasparente, 256×256; `wallet.png` è una copia di `currency.png` |
+| 18 `*.png` files (garage, dealer, race_start, map, my_cars, for_sale, tuning, paint, shop, switch_car, wallet, confirm, reset, garage_upgrade, previous, next, currency, star_currency) | Garage and dealer icons (v0.22.2; they replace the SVGs of v0.22.1, withdrawn) | The "Glossy Racing Garage UI Icon Sheet" (50 icons), supplied by Stefano Paglierani on 08/11/2026 | Supplied by Stefano for the game (origin and rights to be confirmed before publishing) | Cut out of the sheet, background made transparent, 256×256; `wallet.png` is a copy of `currency.png` |
 
-## Mondi generati — `assets/worlds/`
+## Generated worlds — `assets/worlds/`
 
-`isola_gara.scn` è stato creato con gli strumenti privati UPTG e UPRG e contiene al suo interno i
-modelli qui sotto, scaricati nel 2026 da Sketchfab con le licenze indicate. Modifiche: modelli uniti
-in un solo oggetto, riportati a una scala realistica, texture ridotte a 512 pixel al massimo,
-normal map tolte. Terreno, strade e villaggi sono generati.
+`isola_gara.scn` was created with the private tools UPTG and UPRG and contains inside it the
+models below, downloaded in 2026 from Sketchfab with the licences shown. Changes: models merged
+into a single object, brought back to a realistic scale, textures reduced to 512 pixels at most,
+normal maps removed. Terrain, roads and villages are generated.
 
-| Modello | Autore | Fonte | Licenza | Link |
+| Model | Author | Source | Licence | Link |
 |---|---|---|---|---|
 | Real Bush | marblesstudio | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-62618c3260b142cfb7ef499d75a8d21a |
 | Cliffs | bumstrum | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-14fe5023840146179c8515093e88fae0 |
@@ -373,53 +376,52 @@ normal map tolte. Terreno, strade e villaggi sono generati.
 | Propane Tank | Slinc | Poly Haven | CC0 | https://polyhaven.com/a/propane_tank |
 | Old Tyre | MP | Poly Haven | CC0 | https://polyhaven.com/a/old_tyre |
 
-`isola_x5/` è l'isola grande a tessere, fatta con gli stessi strumenti e con modelli dalla stessa
-libreria. L'elenco dei modelli che usa, con autori e licenze, è in
+`isola_x5/` is the big tiled island, made with the same tools and with models from the same
+library. The list of the models it uses, with authors and licences, is in
 [`assets/worlds/isola_x5/credits.md`](worlds/isola_x5/credits.md).
 
-`isola_tropicale/` (v0.30) è l'isola tropicale del periodo Unreal: terreno, strade e posizioni della
-vegetazione sono **generati dal nostro generatore** (cartella Isola-Tropicale del PC di Stefano, seme
-1977), quindi senza licenze di terzi. `tools/import_isola_tropicale.gd` li porta nelle tessere. Le
-piante e le rocce sono modelli **già nel repository** e già registrati qui sopra, alleggeriti: palma
-`assets/scenery/coast_arabic_palm.glb` (Arabic Palmtree, rodrigogelmi), albero `env/oak.glb`, pino
-`env/pine_tree.glb`, erba `env/grass_patches.glb`, rocce `env/boulders.glb`. I modelli Fab della
-cartella Asset-3D\Fab **non** sono usati (la loro licenza non permette di metterli nel repository).
+`isola_tropicale/` (v0.30) is the tropical island from the Unreal period: terrain, roads and vegetation
+positions are **generated by our generator** (Isola-Tropicale folder on Stefano's PC, seed
+1977), so without third-party licences. `tools/import_isola_tropicale.gd` brings them into the tiles. The
+plants and rocks are models **already in the repository** and already recorded above, lightened: palm
+`assets/scenery/coast_arabic_palm.glb` (Arabic Palmtree, rodrigogelmi), tree `env/oak.glb`, pine
+`env/pine_tree.glb`, grass `env/grass_patches.glb`, rocks `env/boulders.glb`. The Fab models in the
+Asset-3D\Fab folder are **not** used (their licence does not allow putting them in the repository).
 
-## Strade dei circuiti e minimappe (Tropical Race, 04/12/2026)
+## Circuit roads and minimaps (Tropical Race, 04/12/2026)
 
-| Cosa | Da dove | Licenza |
+| What | Where from | Licence |
 |---|---|---|
-| `addons/road-generator/` | Plugin [Godot Road Generator](https://github.com/TheDuckCow/godot-road-generator) v0.9.5 di Moo-Ack! Productions (TheDuckCow) | MIT (testo in `addons/road-generator/LICENSE`) |
-| `assets/strade/<circuito>.scn` | Strade degli 8 circuiti (l'Interstate con due carreggiate) generate col plugin dal nostro tracciato (`tools/cuoci_strada.tscn`) e salvate come mesh, con il nostro materiale `arte/stile/asfalto_manga.tres` | nostre |
-| `assets/minimappe/<circuito>.png/.json` | Foto dall'alto dei circuiti fatte dal gioco stesso (`tools/fotografa_circuito.tscn`) | nostre |
+| `addons/road-generator/` | The [Godot Road Generator](https://github.com/TheDuckCow/godot-road-generator) plugin v0.9.5 by Moo-Ack! Productions (TheDuckCow) | MIT (text in `addons/road-generator/LICENSE`) |
+| `assets/strade/<circuit>.scn` | Roads of the 8 circuits (the Interstate with two carriageways) generated with the plugin from our own track (`tools/cuoci_strada.tscn`) and saved as meshes, with our own material `arte/stile/asfalto_manga.tres` | our own |
+| `assets/minimappe/<circuit>.png/.json` | Top-down photos of the circuits taken by the game itself (`tools/fotografa_circuito.tscn`) | our own |
 
-| `banners/<circuito>.jpg` | I 14 banner panoramici 3:1 dell'anteprima del circuito sotto il mappamondo (uno per circuito, abbinati all'identificativo interno). Contengono cartelli e insegne anche in hindi e giapponese (con l'inglese accanto), bandiere nazionali, lo scudo della Route 66 | Immagini fornite da Stefano Paglierani l'11/12/2026 (cartella Nuovi Background/Banners) | Opere fornite da Stefano per il gioco (origine e diritti da confermare prima della pubblicazione) | Convertite da PNG a JPG (qualità 92), stessa misura 2172×724, nessun ritocco |
-## Kit ambientali dei circuiti (Nitro-Races, 04/12/2026)
+## Circuit environment kits (Nitro-Races, 04/12/2026)
 
-Fatti da zero da noi, niente modelli o foto scaricati: licenza nostra, nessun credito di terzi.
+Made from scratch by us, no downloaded models or photos: our own licence, no third-party credits.
 
-| Cosa | Come e' fatto | Licenza |
+| What | How it is made | Licence |
 |---|---|---|
-| `assets/edifici_nostri/casa_finlandese_*.glb`, `sauna_*.glb`, `capanno_*.glb` | Kit Rally Finland: case della nostra libreria modulare (Blender + Python, Kit-Tropical-Race/builder-edifici, tipi nuovi in `regole_edifici.json`), muri con la texture di assi disegnata da noi (`texture_kit/disegna_texture_kit.py`) dentro il .glb | nostre |
-| `arte/piante_nostre/abete_neve.tscn`, `betulla_neve.tscn`, `catasta.tscn` (+ `_mesh.res`) | Kit Rally Finland: geometria da `arte/piante_nostre/costruisci_piante.gd` (`--solo=...`) | nostre |
-| `arte/piante_nostre/texture/abete_neve.png`, `corteccia_betulla.png`, `rametti_betulla.png`, `catasta_testate.png`, `catasta_lato.png` | Disegnate in Python da `arte/piante_nostre/disegna_texture_piante.py` | nostre |
-| `assets/edifici_nostri/casa_indiana_*.glb`, `negozio_indiano_*.glb` | Kit New Delhi: libreria modulare, muri con intonaco scolorito e saracinesche disegnati da noi (`texture_kit/disegna_texture_kit.py`) | nostre |
-| `assets/edifici_nostri/palazzina_mattoni_*.glb`, `magazzino_mattoni_*.glb`, `diner_*.glb` | Kit Chicago Night: libreria modulare, mattoni disegnati da noi | nostre |
-| `arte/piante_nostre/neem.tscn`, `banyan.tscn`, `tempietto.tscn`, `serbatoio.tscn` (+ `_mesh.res`), `texture/chioma_neem.png`, `chioma_banyan.png` | Kit New Delhi: `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
-| `assets/western/planks.png`, `shingles.png` | Paese western di Road 66 (`scripts/western_town.gd`): assi di legno e scandole disegnate da noi in Python (PIL), 8/12/2026; edifici e rocce del deserto (`Desert.roccia`) fatti nel codice, nessun file | nostre |
-| `assets/edifici_nostri/chalet_*.glb`, `fienile_*.glb`, `chiesetta_*.glb`, `campanile_*.glb` | Kit Alpine Circuit: libreria modulare, piano terra in pietra, assi di larice e tetti di lose disegnati da noi (`pietra`, `assi`, `lose`, `intonaco_lago`) | nostre |
-| `assets/edifici_nostri/villa_lago_*.glb`, `casa_lago_*.glb`, `campanile_lago_*.glb` | Kit Italian Lakes: libreria modulare, intonaco a calce e coppi disegnati da noi (`intonaco_lago`, `coppi`, `pietra`) | nostre |
-| `arte/piante_nostre/abete_alpino`, `larice`, `fiori`, `fontana`, `staccionata`, `cipresso`, `ulivo`, `oleandro`, `limone_vaso`, `barca`, `pontile`, `lampione` (`.tscn` + `_mesh.res`) e `texture/abete_alpino.png`, `larice.png`, `fiori.png`, `chioma_cipresso.png`, `chioma_ulivo.png`, `chioma_oleandro.png`, `chioma_limone.png` | Kit Alpine e Italian Lakes: `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
-| `arte/piante_nostre/abete_nero`, `faggio`, `felce`, `frassino`, `cartello_autobahn`, `barriera_antirumore`, `cespuglio`, `siepe`, `paletto`, `balla_fieno` (`.tscn` + `_mesh.res`) e `texture/abete_nero.png`, `chioma_faggio.png`, `chioma_frassino.png`, `felce.png`, `cartello_autobahn.png`, `barriera_antirumore.png`, `cespuglio.png`, `siepe.png` | Kit Autobahn Black Forest e arredi di campagna (6/12/2026): `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
-| `arte/piante_nostre/pino_domestico`, `lavanda`, `muretto`, `muretto_grigio`, `ginestrone`, `pecora` (`.tscn` + `_mesh.res`) e `texture/chioma_pino_domestico.png`, `lavanda.png`, `chioma_ginestrone.png` | Kit French Riviera e Isle of Man (6/12/2026): `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
-| `arte/piante_nostre/partenone`, `colonna_rovina` (`.tscn` + `_mesh.res`) e `texture/marmo.png` | Kit Grecia (6/12/2026): tempio a colonne disegnato da noi, ispirato al Partenone (monumento antico, nessun marchio) | nostre |
-| `arte/piante_nostre/ciliegio`, `torii`, `lanterna_pietra`, `pagoda` (`.tscn` + `_mesh.res`) e `texture/chioma_ciliegio.png` | Kit Tokyo (6/12/2026): `costruisci_piante.gd` e `disegna_texture_piante.py` | nostre |
-| `arte/piante_nostre/eucalipto`, `opera_house` (`.tscn` + `_mesh.res`) e `texture/chioma_eucalipto.png` | Kit Sydney (6/12/2026): eucalipto (chioma del frassino ricolorata) e teatro a vele disegnato da noi, ispirato alla Opera House di Sydney (edificio reale: nessun logo o marchio, forma semplificata nostra) | nostre |
-| `arte/piante_nostre/torre_dubai` (`.tscn` + `_mesh.res`) | Kit Dubai (6/12/2026): torre a gradoni a tre ali alta 300 m, disegnata da noi, ispirata al Burj Khalifa (edificio reale: nessun logo o marchio, forma semplificata nostra) | nostre |
-| `assets/edifici_nostri/fattoria_foresta_nera_*`, `casa_graticcio_*`, `area_servizio_*`, `villa_riviera_*`, `casa_villaggio_provenza_*`, `mas_provenzale_*`, `casa_pietra_manx_*`, `cottage_irlandese_*`, `pub_irlandese_*`, `casa_pescatori_*`, `casa_cicladica_*`, `casa_neoclassica_*`, `taverna_greca_*`, `machiya_*`, `casa_giapponese_*`, `negozio_tokyo_*`, `palazzo_tokyo_*`, `palazzo_tokyo_sushi_*`, `torre_tokyo_*`, `hotel_torre_*`, `palazzo_residenziale_*`, `bungalow_*`, `banca_*`, `casino_*`, `magazzino_portuale_*`, `ristorante_hotel_*`, `supermercato_*` (`.glb` e texture `_*.png` accanto) | Kit dei circuiti nuovi (6/12/2026) e dei porti: libreria modulare (`assembla_casa.py` + `regole_edifici.json`), intonaci, legni, pietre e vetrate disegnati da noi (`texture_kit/disegna_texture_kit.py`). Le scritte delle insegne di Tokyo (RAMEN, KARAOKE, SUSHI) sono Label3D col font ChakraPetch (OFL) | nostre |
+| `assets/edifici_nostri/casa_finlandese_*.glb`, `sauna_*.glb`, `capanno_*.glb` | Rally Finland kit: houses from our modular library (Blender + Python, Kit-Tropical-Race/builder-edifici, new types in `regole_edifici.json`), walls with the board texture drawn by us (`texture_kit/disegna_texture_kit.py`) inside the .glb | our own |
+| `arte/piante_nostre/abete_neve.tscn`, `betulla_neve.tscn`, `catasta.tscn` (+ `_mesh.res`) | Rally Finland kit: geometry from `arte/piante_nostre/costruisci_piante.gd` (`--solo=...`) | our own |
+| `arte/piante_nostre/texture/abete_neve.png`, `corteccia_betulla.png`, `rametti_betulla.png`, `catasta_testate.png`, `catasta_lato.png` | Drawn in Python by `arte/piante_nostre/disegna_texture_piante.py` | our own |
+| `assets/edifici_nostri/casa_indiana_*.glb`, `negozio_indiano_*.glb` | New Delhi kit: modular library, walls with faded plaster and roller shutters drawn by us (`texture_kit/disegna_texture_kit.py`) | our own |
+| `assets/edifici_nostri/palazzina_mattoni_*.glb`, `magazzino_mattoni_*.glb`, `diner_*.glb` | Chicago Night kit: modular library, bricks drawn by us | our own |
+| `arte/piante_nostre/neem.tscn`, `banyan.tscn`, `tempietto.tscn`, `serbatoio.tscn` (+ `_mesh.res`), `texture/chioma_neem.png`, `chioma_banyan.png` | New Delhi kit: `costruisci_piante.gd` and `disegna_texture_piante.py` | our own |
+| `assets/western/planks.png`, `shingles.png` | Road 66 western town (`scripts/western_town.gd`): wooden planks and shingles drawn by us in Python (PIL), 8/12/2026; the desert's buildings and rocks (`Desert.roccia`) made in code, no files | our own |
+| `assets/edifici_nostri/chalet_*.glb`, `fienile_*.glb`, `chiesetta_*.glb`, `campanile_*.glb` | Alpine Circuit kit: modular library, stone ground floor, larch boards and stone-slab roofs drawn by us (`pietra`, `assi`, `lose`, `intonaco_lago`) | our own |
+| `assets/edifici_nostri/villa_lago_*.glb`, `casa_lago_*.glb`, `campanile_lago_*.glb` | Italian Lakes kit: modular library, lime plaster and clay tiles drawn by us (`intonaco_lago`, `coppi`, `pietra`) | our own |
+| `arte/piante_nostre/abete_alpino`, `larice`, `fiori`, `fontana`, `staccionata`, `cipresso`, `ulivo`, `oleandro`, `limone_vaso`, `barca`, `pontile`, `lampione` (`.tscn` + `_mesh.res`) and `texture/abete_alpino.png`, `larice.png`, `fiori.png`, `chioma_cipresso.png`, `chioma_ulivo.png`, `chioma_oleandro.png`, `chioma_limone.png` | Alpine and Italian Lakes kits: `costruisci_piante.gd` and `disegna_texture_piante.py` | our own |
+| `arte/piante_nostre/abete_nero`, `faggio`, `felce`, `frassino`, `cartello_autobahn`, `barriera_antirumore`, `cespuglio`, `siepe`, `paletto`, `balla_fieno` (`.tscn` + `_mesh.res`) and `texture/abete_nero.png`, `chioma_faggio.png`, `chioma_frassino.png`, `felce.png`, `cartello_autobahn.png`, `barriera_antirumore.png`, `cespuglio.png`, `siepe.png` | Autobahn Black Forest kit and countryside props (6/12/2026): `costruisci_piante.gd` and `disegna_texture_piante.py` | our own |
+| `arte/piante_nostre/pino_domestico`, `lavanda`, `muretto`, `muretto_grigio`, `ginestrone`, `pecora` (`.tscn` + `_mesh.res`) and `texture/chioma_pino_domestico.png`, `lavanda.png`, `chioma_ginestrone.png` | French Riviera and Isle of Man kits (6/12/2026): `costruisci_piante.gd` and `disegna_texture_piante.py` | our own |
+| `arte/piante_nostre/partenone`, `colonna_rovina` (`.tscn` + `_mesh.res`) and `texture/marmo.png` | Greece kit (6/12/2026): a columned temple drawn by us, inspired by the Parthenon (an ancient monument, no trademark) | our own |
+| `arte/piante_nostre/ciliegio`, `torii`, `lanterna_pietra`, `pagoda` (`.tscn` + `_mesh.res`) and `texture/chioma_ciliegio.png` | Tokyo kit (6/12/2026): `costruisci_piante.gd` and `disegna_texture_piante.py` | our own |
+| `arte/piante_nostre/eucalipto`, `opera_house` (`.tscn` + `_mesh.res`) and `texture/chioma_eucalipto.png` | Sydney kit (6/12/2026): eucalyptus (the ash tree's crown recoloured) and a sail theatre drawn by us, inspired by the Sydney Opera House (a real building: no logo or trademark, our own simplified shape) | our own |
+| `arte/piante_nostre/torre_dubai` (`.tscn` + `_mesh.res`) | Dubai kit (6/12/2026): a 300 m stepped three-winged tower drawn by us, inspired by the Burj Khalifa (a real building: no logo or trademark, our own simplified shape) | our own |
+| `assets/edifici_nostri/fattoria_foresta_nera_*`, `casa_graticcio_*`, `area_servizio_*`, `villa_riviera_*`, `casa_villaggio_provenza_*`, `mas_provenzale_*`, `casa_pietra_manx_*`, `cottage_irlandese_*`, `pub_irlandese_*`, `casa_pescatori_*`, `casa_cicladica_*`, `casa_neoclassica_*`, `taverna_greca_*`, `machiya_*`, `casa_giapponese_*`, `negozio_tokyo_*`, `palazzo_tokyo_*`, `palazzo_tokyo_sushi_*`, `torre_tokyo_*`, `hotel_torre_*`, `palazzo_residenziale_*`, `bungalow_*`, `banca_*`, `casino_*`, `magazzino_portuale_*`, `ristorante_hotel_*`, `supermercato_*` (`.glb` and `_*.png` textures next to them) | Kits of the new circuits (6/12/2026) and of the harbours: modular library (`assembla_casa.py` + `regole_edifici.json`), plasters, woods, stones and glazing drawn by us (`texture_kit/disegna_texture_kit.py`). The lettering of the Tokyo signs (RAMEN, KARAOKE, SUSHI) is Label3D with the ChakraPetch font (OFL) | our own |
 
-- 2026-12-06 (notte): `arte/shader/neon.gdshader`, `arte/shader/schermo.gdshader`, `arte/shader/contorno_monumento.gdshader`, `tools/controlla_terreno.*` and `assets/schermi/schermo_1..6.png` (downscaled from our own circuit cards) are original work of this project. Japanese shop signs in Tokyo use the operating system's Japanese font through Godot `SystemFont` (Yu Gothic / Meiryo on Windows): no font file is shipped with the game.
-- 2026-12-06 (notte): `assets/ore/ora_*.png` (screenshots of our own Greece track), `assets/audio/ruota_tick.wav` and `assets/audio/ruota_fine.wav` (synthesised by our own script) are original work of this project.
+- 2026-12-06 (night): `arte/shader/neon.gdshader`, `arte/shader/schermo.gdshader`, `arte/shader/contorno_monumento.gdshader`, `tools/controlla_terreno.*` and `assets/schermi/schermo_1..6.png` (downscaled from our own circuit cards) are original work of this project. Japanese shop signs in Tokyo use the operating system's Japanese font through Godot `SystemFont` (Yu Gothic / Meiryo on Windows): no font file is shipped with the game.
+- 2026-12-06 (night): `assets/ore/ora_*.png` (screenshots of our own Greece track), `assets/audio/ruota_tick.wav` and `assets/audio/ruota_fine.wav` (synthesised by our own script) are original work of this project.
 - 2026-12-08: `scripts/paesino.gd` (villages inside a boundary: streets, access roads, gardens) is original work of this project; it only uses models already listed here (our own building and plant libraries).
 - 2026-12-08 (evening): the city parks in `scripts/night_city.gd` (lawn, iron railings, paths) are procedural geometry made in this project; trees, lamps and fountain are our own models already listed.
 - 2026-12-10: `assets/audio/conto_3.wav`, `conto_2.wav`, `conto_1.wav` and `conto_via.wav` (countdown bells) are synthesised by our own script `tools/suoni/campanelle_partenza.py`: original work of this project. The rival driver names in `scripts/main.gd` (RIVAL_NAMES) are invented, common first and last names, not real racing drivers.
@@ -429,3 +431,4 @@ Fatti da zero da noi, niente modelli o foto scaricati: licenza nostra, nessun cr
 - 2026-12-11 (night): NR-UI-002 restyling. `assets/ui/navigation/nr_btn_001_exit.png` … `nr_btn_016_driver.png` (16 buttons), `assets/ui/tuning/nr_tun_001_engine.png`, `002_ecu`, `003_exhaust`, `004_nitro`, `006_suspension` and `assets/ui/backgrounds/nr_personal_garage.png` are cut, unchanged in their drawing, from Stefano Paglierani's own images (folder "Nuovi Background/Graphics"); origin and rights to be confirmed before publishing. `scripts/cruscotto_v3.gd` (digital dashboard V3) is vector drawing written in this project from Stefano's design NR-HUD-001 V3; it uses the Chakra Petch font already listed here.
 - 2026-12-11 (night): `assets/ui/tuning/nr_tun_005_brakes.png` (brakes, NR-TUN-005) is cut, unchanged in its drawing, from Stefano Paglierani's own image "Gruppo Freno Sportivo Rosso e Oro.png"; origin and rights to be confirmed before publishing.
 - 2026-12-11 (night): NR-TOD. `assets/ui/time_of_day/NR-TOD-001_Day.png` … `NR-TOD-006_Header.png` are cut, unchanged in their drawing, from Stefano Paglierani's own image NR-TOD_Source.png (NR-TOD_Claude_Pack.zip) by our script `tools/taglia_tod.py`; origin and rights to be confirmed before publishing.
+- 2026-12-12: the whole register was translated into English; nothing about the assets changed.

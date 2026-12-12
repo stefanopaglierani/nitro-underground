@@ -73,28 +73,28 @@ func _ready() -> void:
 		await _aspetta(0.05)
 	await _aspetta(0.8)
 	var ok_veloce: bool = ap._immagine.texture.resource_path == Anteprima.BANNER["riviera"]
-	print("[anteprima] cambi veloci: finisce su riviera = %s" % ok_veloce)
+	print("[anteprima] quick changes: ends on riviera = %s" % ok_veloce)
 	await _scatta(vp, "veloce_fine")
 	# 4) every circuit gets its banner
 	var errori := 0
 	for c in Main.CAMPAIGN:
 		m.selezionato = c[0]; m._aggiorna_anteprima()
 		await _aspetta(0.6)
-		var p: String = ap._immagine.texture.resource_path if ap._immagine.texture else "(niente)"
+		var p: String = ap._immagine.texture.resource_path if ap._immagine.texture else "(nothing)"
 		var giusto: bool = p == Anteprima.BANNER[c[0]]
 		if not giusto: errori += 1
 		print("[anteprima] %-10s %-18s %s %s" % [c[0], c[1], p.get_file(), "OK" if giusto else "SBAGLIATO"])
 		await _scatta(vp, "circuito_%s" % c[0])
-	print("[anteprima] abbinamenti sbagliati: %d" % errori)
+	print("[anteprima] wrong matches: %d" % errori)
 	# 5) same circuit again: no restart; nothing chosen: the panel closes
 	var prima: Tween = ap._tween
 	m._aggiorna_anteprima()
 	await _aspetta(0.2)
-	print("[anteprima] stesso circuito di nuovo, animazione rifatta = %s" % (ap._tween != prima))
+	print("[anteprima] same circuit again, animation redone = %s" % (ap._tween != prima))
 	m.selezionato = ""; m._aggiorna_anteprima()
 	await _aspetta(0.6)
-	print("[anteprima] nessun circuito: pannello acceso = %s" % ap._acceso)
-	await _scatta(vp, "nessuno")
+	print("[anteprima] no circuit: panel on = %s" % ap._acceso)
+	await _scatta(vp, "none")
 	# 6) other screen shapes
 	for dim in [Vector2i(1280, 720), Vector2i(1440, 900), Vector2i(2560, 1080), Vector2i(1024, 768)]:
 		var sv := SubViewport.new()

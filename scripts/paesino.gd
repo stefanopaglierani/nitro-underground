@@ -1,23 +1,23 @@
 class_name Paesino
-## PAESINI DENTRO UN CONFINE (8/12/2026, Stefano sulla mappa segnata di Puerto Rico: "le casine sparse non mi piacciono.
-## Le vorrei raggruppare all'interno dei segni rossi... come fosse i confini di una cittadina, di un paesino. Vorrei
-## costruire proprio dei paesini con le stradine che hanno accesso al circuito, con le stradine interne tra le case,
-## i giardini fatti bellini... E questo tornera' anche in tutti gli altri circuiti").
-## Dato un confine (poligono in metri, x e z del mondo) fa: la via principale lungo il lato lungo, le traverse, uno o
-## due accessi fino all'asfalto del circuito, i marciapiedi, i lampioni, le case della nostra libreria in fila sui due
-## lati di ogni via con la facciata sulla via, e per ogni casa il vialetto, il prato, la siepe e le piante del giardino.
-## Uso (da un livello che estende Mountain):
-##   var piano := Paesino.piano(self, confine)        # prima dei guardrail: dice dove sono gli accessi
+## VILLAGES INSIDE A BOUNDARY (8/12/2026, Stefano on the marked map of Puerto Rico: "I don't like the scattered little houses.
+## I would like to group them inside the red marks... as if they were the boundaries of a small town, of a village. I would like
+## to build real villages with little streets that have access to the circuit, with inner little streets between the houses,
+## nicely made gardens... And this will come back in all the other circuits too").
+## Given a boundary (a polygon in metres, world x and z) it makes: the main street along the long side, the cross streets, one or
+## two access roads up to the circuit's asphalt, the pavements, the street lamps, the houses of our library in a row on both
+## sides of every street with the facade on the street, and for every house the path, the lawn, the hedge and the garden plants.
+## Use (from a level that extends Mountain):
+##   var piano := Paesino.piano(self, confine)        # before the guardrails: says where the access roads are
 ##   Paesino.costruisci(self, piano, confine, ["casa", "bungalow"], _rng)
-## Per il terreno: Paesino.peso(confine, punto) dice quanto spianare (1 dentro, 0 lontano).
-const MEZZA := 2.6          # mezza larghezza della via (m)
+## For the terrain: Paesino.peso(confine, punto) says how much to flatten (1 inside, 0 far away).
+const MEZZA := 2.6          # half width of the street (m)
 const MARCIAPIEDE := 1.2
 const GIARDINO_DAVANTI := 3.0
 const GIARDINO_DIETRO := 7.0
 const GIARDINO_LATO := 2.2
 
 
-## Distanza dal confine: positiva dentro, negativa fuori.
+## Distance from the boundary: positive inside, negative outside.
 static func dist_bordo(pol: PackedVector2Array, p: Vector2) -> float:
 	var d := INF
 	for i in pol.size():
@@ -25,7 +25,7 @@ static func dist_bordo(pol: PackedVector2Array, p: Vector2) -> float:
 	return d if Geometry2D.is_point_in_polygon(p, pol) else -d
 
 
-## Quanto il terreno va spianato in p: 1 dentro il paese, sfuma a 0 entro `bordo` metri fuori.
+## How much the terrain must be flattened at p: 1 inside the village, fading to 0 within `bordo` metres outside.
 static func peso(pol: PackedVector2Array, p: Vector2, bordo := 24.0) -> float:
 	return smoothstep(-bordo, 5.0, dist_bordo(pol, p))
 
@@ -44,7 +44,7 @@ static func centro(pol: PackedVector2Array) -> Vector2:
 	return c / pol.size()
 
 
-## Il tratto di retta per `o` lungo `dir` che resta dentro il confine (a `margine` metri dal bordo).
+## The stretch of line through `o` along `dir` that stays inside the boundary (`margine` metres from the edge).
 static func _tratto(t: Mountain, pol: PackedVector2Array, o: Vector2, dir: Vector2, margine := 5.0) -> Array:
 	var capi := []
 	for verso: float in [-1.0, 1.0]:
@@ -55,11 +55,11 @@ static func _tratto(t: Mountain, pol: PackedVector2Array, o: Vector2, dir: Vecto
 	return capi
 
 
-## Distanza dal circuito misurata sui punti del tracciato (serve prima che il terreno esista).
+## Distance from the circuit measured on the track points (needed before the terrain exists).
 static func dist_circuito(t: Mountain, p: Vector2) -> float:
 	var d := INF
 	for k in range(0, t.pts.size(), 2):
-		d = minf(d, absf(t.pts[k].x - p.x) + absf(t.pts[k].z - p.y))   # prima a spanne, poi quella vera
+		d = minf(d, absf(t.pts[k].x - p.x) + absf(t.pts[k].z - p.y))   # first roughly, then the real one
 	if d > 80.0:
 		return d * 0.7
 	d = INF
@@ -72,7 +72,7 @@ static func _dist_tratto(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
 
 
-## Vie e accessi del paese: {"strade": [[a, b, e' un accesso]], "accessi": [[punto della strada del circuito, lato]]}.
+## Streets and access roads of the village: {"strade": [[a, b, is an access road]], "accessi": [[point of the circuit road, side]]}.
 static func piano(t: Mountain, pol: PackedVector2Array) -> Dictionary:
 	var c := centro(pol)
 	var sxx := 0.0; var szz := 0.0; var sxz := 0.0
@@ -80,10 +80,10 @@ static func piano(t: Mountain, pol: PackedVector2Array) -> Dictionary:
 		var d := p - c
 		sxx += d.x * d.x; szz += d.y * d.y; sxz += d.x * d.y
 	var ang := 0.5 * atan2(2.0 * sxz, sxx - szz)
-	var u := Vector2(cos(ang), sin(ang))     # lato lungo
+	var u := Vector2(cos(ang), sin(ang))     # long side
 	var v := Vector2(-u.y, u.x)
 	if dist_bordo(pol, c) < 6.0:
-		# confine a banana: il centro puo' cadere fuori; si prende il punto interno piu' vicino al centro
+		# banana-shaped boundary: the centre can fall outside; the inner point nearest the centre is taken
 		var meglio := c; var md := -INF
 		for i in 40:
 			var q := c + v * (i - 20) * 3.0
@@ -94,7 +94,7 @@ static func piano(t: Mountain, pol: PackedVector2Array) -> Dictionary:
 	var via: Array = _tratto(t, pol, c, u)
 	strade.append([via[0], via[1], false])
 	var lunga: float = (via[1] as Vector2).distance_to(via[0])
-	# le traverse coprono tutto il lato lungo: la prima e l'ultima a 12 m dai capi, le altre a passo uguale (circa 46 m)
+	# the cross streets cover the whole long side: the first and the last 12 m from the ends, the others evenly spaced (about 46 m)
 	var quante := maxi(2, roundi((lunga - 24.0) / 46.0) + 1)
 	var passo := (lunga - 24.0) / (quante - 1)
 	var s := 12.0
@@ -108,15 +108,15 @@ static func piano(t: Mountain, pol: PackedVector2Array) -> Dictionary:
 			ultimo = s
 			larghezze += (tr[0] as Vector2).distance_to(tr[1])
 		s += passo
-	# 8/12 sera (Stefano: "le strade dei paesi si chiudono nel nulla... qualcosa che sia realistico"): un anello che
-	# unisce i capi di tutte le vie, cosi' ogni via finisce su un'altra via; dove l'anello non puo' passare (troppo
-	# vicino al circuito) restano gli accessi o una piazzetta per girare (vedi costruisci).
+	# 8/12 evening (Stefano: "the village streets end in nothing... something that is realistic"): a ring that
+	# joins the ends of all the streets, so every street ends on another street; where the ring cannot pass (too
+	# close to the circuit) the access roads or a little square for turning remain (see costruisci).
 	if di_la.size() < 2:
-		# paese stretto e lungo: una sola via che attraversa il paese ed esce sul circuito dai due capi
+		# narrow, long village: a single street that crosses the village and comes out on the circuit at both ends
 		strade.resize(1)
 	else:
-		# la via principale va dalla prima all'ultima traversa (niente monconi); nei paesi stretti (meno di 60 m)
-		# non c'e' proprio, altrimenti fra lei e l'anello non resta posto per le case
+		# the main street goes from the first to the last cross street (no stubs); in narrow villages (under 60 m)
+		# it is not there at all, otherwise between it and the ring there would be no room left for the houses
 		if larghezze / di_la.size() < 60.0 and di_la.size() > 1:
 			strade.remove_at(0)
 		else:
@@ -130,7 +130,7 @@ static func piano(t: Mountain, pol: PackedVector2Array) -> Dictionary:
 				if dist_circuito(t, a.lerp(b, (j + 0.5) / int(lungo / 4.0))) < t.rail_offset + 7.0: ok = false
 			if ok:
 				strade.append([a, b, false])
-	# gli accessi: dai capi delle vie piu' vicini al circuito, dritti fino all'asfalto
+	# the access roads: from the street ends closest to the circuit, straight to the asphalt
 	var capi := []
 	for st in strade:
 		for e: Vector2 in [st[0], st[1]]:
@@ -161,7 +161,7 @@ static func piano(t: Mountain, pol: PackedVector2Array) -> Dictionary:
 	return {"strade": strade, "accessi": accessi, "centro": c, "lungo": u}
 
 
-## Il guardrail si apre davanti agli accessi?
+## Does the guardrail open in front of the access roads?
 static func varco(piano_: Dictionary, k: int, lato: float, n: int) -> bool:
 	for a in piano_.accessi:
 		var dk := absi(int(a[0]) - k)
@@ -170,7 +170,7 @@ static func varco(piano_: Dictionary, k: int, lato: float, n: int) -> bool:
 	return false
 
 
-## Distanza di p dalla via piu' vicina del paese (per tenere liberi asfalto e marciapiedi).
+## Distance of p from the nearest street of the village (to keep asphalt and pavements free).
 static func dist_vie(piano_: Dictionary, p: Vector2, salta := -1) -> float:
 	var d := INF
 	for i in (piano_.strade as Array).size():
@@ -180,7 +180,7 @@ static func dist_vie(piano_: Dictionary, p: Vector2, salta := -1) -> float:
 
 
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	for v in [a, b, c, a, c, d, a, c, b, a, d, c]:   # nei due versi: lo stile toglie le facce viste da dietro
+	for v in [a, b, c, a, c, d, a, c, b, a, d, c]:   # both windings: the style removes the faces seen from behind
 		st.set_normal(Vector3.UP)
 		st.add_vertex(v)
 
@@ -203,7 +203,7 @@ static func _semina(t: Mountain, modello: String, alto: float, xfs: Array, vista
 		t.add_child(mmi)
 
 
-## Larghezza (lato lungo in pianta) di un modello alto `alto` metri.
+## Width (long side in plan) of a model `alto` metres tall.
 static func _largo_di(modello: String, alto: float) -> float:
 	var box := AABB(); var primo := true
 	for part in Scenery.parts(modello, alto):
@@ -218,7 +218,7 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 	var prato := SurfaceTool.new(); prato.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var strade: Array = piano_.strade
 	var lampioni := []
-	# --- le vie
+	# --- the streets
 	for i in strade.size():
 		var a: Vector2 = strade[i][0]; var b: Vector2 = strade[i][1]; var accesso: bool = strade[i][2]
 		var lungo := a.distance_to(b)
@@ -226,7 +226,7 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 		var d := (b - a) / lungo
 		var nrm := Vector2(-d.y, d.x)
 		var passi := maxi(1, int(lungo / 2.5))
-		var su := 0.07 + 0.012 * (i % 3)      # le vie che si incrociano non stanno alla stessa quota (niente sfarfallio)
+		var su := 0.07 + 0.012 * (i % 3)      # crossing streets are not at the same height (no flickering)
 		var prima := []
 		for j in passi + 1:
 			var s := lungo * j / passi
@@ -235,7 +235,7 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 			if accesso:
 				y = lerpf(y, t.pts[int(strade[i][3])].y + 0.03, smoothstep(lungo - 10.0, lungo - 1.5, s))
 			var riga := [Vector3(p.x - nrm.x * MEZZA, y, p.y - nrm.y * MEZZA), Vector3(p.x + nrm.x * MEZZA, y, p.y + nrm.y * MEZZA)]
-			# marciapiedi (non sugli accessi e non dove passa un'altra via)
+			# pavements (not on the access roads and not where another street passes)
 			var marc := []
 			for lato: float in [-1.0, 1.0]:
 				var m0 := p + nrm * lato * MEZZA; var m1 := p + nrm * lato * (MEZZA + MARCIAPIEDE)
@@ -251,8 +251,8 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 				var lp := p + nrm * (1.0 if (j / 12) % 2 == 0 else -1.0) * (MEZZA + 0.6)
 				if dist_vie(piano_, lp, i) > MEZZA + 2.0:
 					lampioni.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(lp.x, t.ground_height(lp.x, lp.y), lp.y)))
-	# --- i capi delle vie: un tondo d'asfalto che raccorda le vie che si incontrano; dove una via resta senza
-	# sbocco, una piazzetta larga per girare, con una palma in mezzo
+	# --- the street ends: a round patch of asphalt that blends the streets that meet; where a street is left without
+	# an outlet, a wide little square for turning, with a palm in the middle
 	var palme_piazza := []
 	var fatti := []
 	for i in strade.size():
@@ -272,12 +272,12 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 			for o in 16:
 				var q0 := e + Vector2.from_angle(TAU * o / 16.0) * raggio; var q1 := e + Vector2.from_angle(TAU * (o + 1) / 16.0) * raggio
 				_quad(asfalto, Vector3(e.x, y, e.y), Vector3(q0.x, y, q0.y), Vector3(q1.x, y, q1.y), Vector3(q1.x, y, q1.y))
-				if raggio > MEZZA + 1.0:   # aiuola in mezzo alla piazzetta
+				if raggio > MEZZA + 1.0:   # flower bed in the middle of the little square
 					var c0 := e + Vector2.from_angle(TAU * o / 16.0) * 2.2; var c1 := e + Vector2.from_angle(TAU * (o + 1) / 16.0) * 2.2
 					_quad(prato, Vector3(e.x, y + 0.12, e.y), Vector3(c0.x, y + 0.12, c0.y), Vector3(c1.x, y + 0.12, c1.y), Vector3(c1.x, y + 0.12, c1.y))
 			if raggio > MEZZA + 1.0:
 				palme_piazza.append(Transform3D(Basis.IDENTITY, Vector3(e.x, y, e.y)))
-	# --- le case, in fila sui due lati di ogni via
+	# --- the houses, in a row on both sides of every street
 	var body := StaticBody3D.new()
 	t.add_child(body)
 	var zoccolo := CarModel.mat(Color(0.72, 0.68, 0.62), Color.BLACK, 0.0, 0.0, 0.9)
@@ -302,12 +302,12 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 				var ok := dist_bordo(pol, c2) > 2.0 and dist_vie(piano_, c2, i) > raggio + MEZZA + MARCIAPIEDE + 1.0
 				for m in messe:
 					if c2.distance_to(m[0]) < (raggio + float(m[1])) * 0.82: ok = false
-				var verso := -nrm * lato                                  # dalla casa alla via
-				var basis := Basis.looking_at(Vector3(verso.x, 0, verso.y), Vector3.UP)  # facciata verso la via
+				var verso := -nrm * lato                                  # from the house to the street
+				var basis := Basis.looking_at(Vector3(verso.x, 0, verso.y), Vector3.UP)  # facade towards the street
 				var lo := INF; var hi := -INF
 				for k2 in [Vector2(-w, -dpt), Vector2(w, -dpt), Vector2(-w, dpt), Vector2(w, dpt)]:
 					var q := Vector3(c2.x, 0, c2.y) + basis * Vector3(k2.x / 2.0, 0, k2.y / 2.0)
-					if t._road_dist_at(q.x, q.z) < t.rail_offset + 4.0: ok = false   # mai addosso al circuito
+					if t._road_dist_at(q.x, q.z) < t.rail_offset + 4.0: ok = false   # never right against the circuit
 					var g := t.ground_height(q.x, q.z)
 					lo = minf(lo, g); hi = maxf(hi, g)
 				if not ok or hi - lo > 3.0:
@@ -329,11 +329,11 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 				for g in house.find_children("*", "GeometryInstance3D", true, false):
 					(g as GeometryInstance3D).visibility_range_end = 300.0
 				messe.append([c2, raggio])
-				# --- il giardino: in coordinate della casa x = lungo la facciata, z negativo = verso la via
+				# --- the garden: in house coordinates x = along the facade, negative z = towards the street
 				var loc := Transform3D(basis, Vector3(c2.x, 0, c2.y))
 				var x0 := -w / 2.0 - GIARDINO_LATO; var x1 := w / 2.0 + GIARDINO_LATO
 				var z0 := -dpt / 2.0 - GIARDINO_DAVANTI + 0.2; var z1 := dpt / 2.0 + GIARDINO_DIETRO
-				# dietro: se c'e' un'altra via o il confine, il giardino si accorcia
+				# behind: if there is another street or the boundary, the garden gets shorter
 				while z1 > dpt / 2.0 + 1.5:
 					var fondo: Vector3 = loc * Vector3(0, 0, z1)
 					if dist_vie(piano_, Vector2(fondo.x, fondo.z), i) > MEZZA + MARCIAPIEDE + 1.0 and dist_bordo(pol, Vector2(fondo.x, fondo.z)) > -3.0 \
@@ -349,14 +349,14 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 							q.y = t.ground_height(q.x, q.z) + 0.05
 							ang.append(q)
 						_quad(prato, ang[0], ang[1], ang[2], ang[3])
-				# vialetto dalla porta al marciapiede
+				# path from the door to the pavement
 				var v0: Vector3 = loc * Vector3(-0.8, 0, -dpt / 2.0); var v1: Vector3 = loc * Vector3(0.8, 0, -dpt / 2.0)
 				var v2: Vector3 = loc * Vector3(0.8, 0, z0 - 0.3); var v3: Vector3 = loc * Vector3(-0.8, 0, z0 - 0.3)
 				for vv in [v0, v1]: vv.y = lo + base + 0.04
 				v0.y = t.ground_height(v0.x, v0.z) + 0.09; v1.y = t.ground_height(v1.x, v1.z) + 0.09
 				v2.y = t.ground_height(v2.x, v2.z) + 0.09; v3.y = t.ground_height(v3.x, v3.z) + 0.09
 				_quad(chiaro, v0, v1, v2, v3)
-				# siepe sui due fianchi e in fondo
+				# hedge on both sides and at the back
 				for tratto in [[Vector3(x0, 0, z0 + 1.0), Vector3(x0, 0, z1)], [Vector3(x1, 0, z0 + 1.0), Vector3(x1, 0, z1)], [Vector3(x0, 0, z1), Vector3(x1, 0, z1)]]:
 					var p0: Vector3 = tratto[0]; var p1: Vector3 = tratto[1]
 					var quanti := maxi(1, int(p0.distance_to(p1) / largo_siepe))
@@ -364,9 +364,9 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 					for h in quanti:
 						var q: Vector3 = loc * p0.lerp(p1, (h + 0.5) / quanti)
 						q.y = t.ground_height(q.x, q.z) - 0.05
-						if dist_vie(piano_, Vector2(q.x, q.z)) < MEZZA + MARCIAPIEDE: continue   # mai una siepe in mezzo a una via
+						if dist_vie(piano_, Vector2(q.x, q.z)) < MEZZA + MARCIAPIEDE: continue   # never a hedge in the middle of a street
 						siepi.append(Transform3D(basis.rotated(Vector3.UP, gira), q))
-				# un albero in fondo, cespugli e fiori davanti
+				# a tree at the back, bushes and flowers in front
 				if z1 > dpt / 2.0 + 4.0:
 					var qa: Vector3 = loc * Vector3(rng.randf_range(x0 + 1.5, x1 - 1.5), 0, z1 - 2.0)
 					qa.y = t.ground_height(qa.x, qa.z) - 0.1
@@ -376,7 +376,7 @@ static func costruisci(t: Mountain, piano_: Dictionary, pol: PackedVector2Array,
 					qf.y = t.ground_height(qf.x, qf.z)
 					(fiori if rng.randf() < 0.6 else cespugli).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), qf))
 				s += w + 2.0 * GIARDINO_LATO + rng.randf_range(1.0, 3.0)
-	# --- si disegna tutto
+	# --- everything is drawn
 	for dati in [[asfalto, Color(0.21, 0.21, 0.23), "Vie"], [chiaro, Color(0.5, 0.48, 0.44), "Marciapiedi"], [prato, Color(0.2, 0.4, 0.12), "Prati"]]:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = dati[1]

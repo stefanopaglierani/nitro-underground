@@ -26,20 +26,20 @@ const CARS := [
 	{"id": "t_ace_11", "name": "Ace '11", "kind": "hd", "path": "res://assets/cars_cc/ace_11.glb", "len": 3.9, "paint": "Ace11_Bodymat"},
 	{"id": "t_sigil_07", "name": "Sigil '07", "kind": "hd", "path": "res://assets/cars_cc/sigil_07.glb", "len": 4.4, "hide": ["Sigil08_Body_Badges_Carbadges_misc_U_0"], "paint": "Cowagon08_Bodymat"},
 	{"id": "t_shvan_92", "name": "Ambulanza Shvan '92", "kind": "hd", "path": "res://assets/cars_cc/shvan_92.glb", "len": 5.0},
-	{"id": "t_lightbody_tow", "name": "Carro attrezzi Lightbody '90", "kind": "hd", "path": "res://assets/cars_cc/lightbody_90_tow.glb", "len": 6.0},
+	{"id": "t_lightbody_tow", "name": "Tow Truck Lightbody '90", "kind": "hd", "path": "res://assets/cars_cc/lightbody_90_tow.glb", "len": 6.0},
 	{"id": "t_lct_3000", "name": "LCT 3000 '07", "kind": "hd", "path": "res://assets/cars_cc/lct_3000_07.glb", "len": 5.9},
-	{"id": "t_town_bus", "name": "Autobus di città", "kind": "hd", "path": "res://assets/cars_cc/town_bus.glb", "len": 11.0, "yaw": 270},
+	{"id": "t_town_bus", "name": "City Bus", "kind": "hd", "path": "res://assets/cars_cc/town_bus.glb", "len": 11.0, "yaw": 270},
 	{"id": "t_carter_98", "name": "Carter '98", "kind": "hd", "path": "res://assets/cars_cc/carter_98.glb", "len": 4.8, "paint": "Carter98_Body"},
 	{"id": "t_conquer_89", "name": "Conquer '89 Pickup", "kind": "hd", "path": "res://assets/cars_cc/conquer_89_pickup.glb", "len": 5.2, "paint": "CnqerP89_Bodymat"},
 	{"id": "t_monarch_71", "name": "Monarch '71", "kind": "hd", "path": "res://assets/cars_cc/cutlass_71.glb", "len": 5.4, "yaw": 180, "hide": ["badges_M_Badge_0", "badges 2_M_Badge_0", "badge3_M_Badge_0", "Circle_002_M_Badge_0"], "paint": "M_Paint"},
 	{"id": "t_impala_1967", "name": "Cruiser '67", "kind": "hd", "path": "res://assets/cars_traffic/impala_1967.glb", "len": 5.4, "paint": "UpCar_M1", "paint_mask": "res://assets/cars_traffic/impala_1967_vernice.png", "paint_base": 0.04},
 	# 4/12 sera (Stefano): tolte Muscle Concept, Rotore FD, Bokaroo '67, El Alamo '78, Rancher '50, Lightbody Lifted,
-	# Land Explorer, Militare M10, Steppa 4x4 e Trail 4x4 (modelli in DA-ELIMINARE\Tropical-Race-auto-0412).
-	# 4/12 piu' tardi (Stefano: "cancella senza ritegno"): tolte anche Pickup Hilo, Rancher '80 Lifted, Sakura 4x4,
-	# Stella G, Off-Road Racer, Buggy Dune, Jump Buggy e Ranger 90.
+	# Land Explorer, Militare M10, Steppa 4x4 and Trail 4x4 (models in DA-ELIMINARE\Tropical-Race-auto-0412).
+	# 4/12 later (Stefano: "delete without restraint"): Pickup Hilo, Rancher '80 Lifted, Sakura 4x4,
+	# Stella G, Off-Road Racer, Buggy Dune, Jump Buggy and Ranger 90 removed too.
 	{"id": "t_bmw_e46", "name": "Kraft Berlina '98", "kind": "hd", "path": "res://assets/cars_traffic/bmw_e46.glb", "len": 4.47, "opaque": true, "paint": "Standard_00FD5B", "paint_mask": "res://assets/cars_traffic/bmw_e46_vernice.png", "paint_base": 0.59},
-	# v0.28 (Stefano 22/11/2026: "nel Dealer fammi trovare TUTTE le auto a disposizione, così posso
-	# fare una cernita"): the other CC BY cars of Asset-3D\Auto, on sale at the dealer to try them.
+	# v0.28 (Stefano 22/11/2026: "put ALL the available cars in the Dealer, so I can
+	# make a selection"): the other CC BY cars of Asset-3D\Auto, on sale at the dealer to try them.
 	# Only their prepared light versions (assets/cars_baked) are in the repository; the originals
 	# stay in Asset-3D\Auto and are copied to assets/cars_new (ignored by git) to prepare them again.
 	# Real brands get invented names here; their logos are not removed yet (see assets/LICENSES.md).
@@ -65,8 +65,8 @@ const AWD := ["kaze_r34", "sterrato_evo"]
 
 
 ## Top speed in km/h without nitro. Cars not listed get DEFAULT_TOP_SPEED.
-## Nitro-Races 4/12/2026 (Stefano: "qualsiasi auto scelga il giocatore riesca ad arrivare, senza modifiche, tra i 250
-## e i 270 km/h"): every garage car now 250-270, same order as before (was 175-265). Measured with tools/velocita_test.gd.
+## Nitro-Races 4/12/2026 (Stefano: "whatever car the player picks should reach, without upgrades, between 250
+## and 270 km/h"): every garage car now 250-270, same order as before (was 175-265). Measured with tools/velocita_test.gd.
 const DEFAULT_TOP_SPEED := 250.0
 const TOP_SPEED := {
 	"phoenix_455": 257.0, "tiara_gt83": 254.0, "saba_v12": 263.0, "goblin_v12": 268.0,
@@ -130,7 +130,7 @@ static func price(id: String) -> int:
 
 ## Every car the dealer sells (v0.28, Stefano: all the cars of the project, to pick from): the
 ## garage cars first, then the new ones, and the traffic. Cars not in PRICE cost 15.000.
-## 4/12 sera (Stefano): ambulanza, carro attrezzi, furgone LCT e autobus restano solo nel traffico, non si comprano.
+## 4/12 evening (Stefano): ambulance, tow truck, LCT van and bus stay only in the traffic, they cannot be bought.
 const SERVICE := ["t_shvan_92", "t_lightbody_tow", "t_lct_3000", "t_town_bus"]
 static func shop() -> Array:
 	return GARAGE + NEW + TRAFFIC.filter(func(id: String) -> bool: return not SERVICE.has(id))

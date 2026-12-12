@@ -1,36 +1,36 @@
 class_name DanniVisivi
 extends Node3D
-## Nitro-Races (11/12/2026, Stefano): i danni si vedono sulla carrozzeria di ogni auto (giocatore, avversari, traffico).
-## - Ammaccature nel punto d'urto: leggere ai primi colpi, piu' profonde e larghe se la stessa zona viene colpita ancora
-##   (fino a 8 zone per auto). Le fa lo shader arte/shader/toon_danni.gdshader (e contorno_danni per la linea nera),
-##   spingendo la lamiera verso l'interno: niente modelli nuovi, niente lavoro della CPU durante la gara.
-## - Graffi e vernice saltata nelle stesse zone (sempre nello shader).
-## - Fumo dal cofano: un filo chiaro dal 50%, nero e denso dal 90%.
-## - Il cofano: si ammacca con gli urti davanti; oltre CofanoSoglia di danni sul muso si stacca, vola e rotola.
-##   Il pezzo si ritaglia dal modello stesso (le superfici rivolte in su sopra il motore, vedi _trova_cofano); i modelli
-##   dove non si trova un cofano credibile (furgoni, bus) non lo perdono.
-## Si aggiunge al nodo dell'auto: DanniVisivi.applica(auto, modello). colpo() a ogni urto, totale() quando cambiano i danni.
+## Nitro-Races (11/12/2026, Stefano): the damage shows on the body of every car (player, rivals, traffic).
+## - Dents at the point of impact: light at the first hits, deeper and wider if the same area is hit again
+##   (up to 8 areas per car). The shader arte/shader/toon_danni.gdshader does them (and contorno_danni for the black line),
+##   pushing the sheet metal inwards: no new models, no CPU work during the race.
+## - Scratches and chipped paint in the same areas (also in the shader).
+## - Smoke from the hood: a light wisp from 50%, black and dense from 90%.
+## - The hood: it dents with front hits; beyond CofanoSoglia of damage on the nose it comes off, flies and rolls.
+##   The piece is cut out of the model itself (the upward-facing surfaces above the engine, see _trova_cofano); the models
+##   where no believable hood is found (vans, buses) do not lose it.
+## It is added to the car's node: DanniVisivi.applica(auto, modello). colpo() at every hit, totale() when the damage changes.
 
 const MAX_AMMACCATURE := 8
-## danni presi sul muso (somma dei colpi davanti) oltre i quali il cofano vola via
-const COFANO_SOGLIA := 20.0   # 11/12: danni a meta', soglia a meta'
+## damage taken on the nose (sum of the front hits) beyond which the hood flies off
+const COFANO_SOGLIA := 20.0   # 11/12: damage halved, threshold halved
 const FUMO_CHIARO := 50.0
 const FUMO_NERO := 90.0
 
 static var _toon_danni: Shader
 static var _contorno_danni: Shader
-## mesh della carrozzeria -> {"box": AABB del cofano, "mesh": ArrayMesh del pezzo, "centro": Vector3} o {} se non c'e'
+## body mesh -> {"box": AABB of the hood, "mesh": ArrayMesh of the piece, "centro": Vector3} or {} if there is none
 static var _cofani := {}
-## le prove automatiche li possono spegnere (--senzavisivi) per misurare gli FPS senza
+## the automatic tests can turn them off (--senzavisivi) to measure the FPS without them
 static var attivi := true
 
 var modello: Node3D
 var _mats: Array[ShaderMaterial] = []
 var _carrozzeria: Array[MeshInstance3D] = []
 var _attivo := false
-var _pos := PackedVector4Array()   # centro (xyz) e raggio (w) delle ammaccature, spazio del modello
-var _dir := PackedVector4Array()   # direzione (xyz) e profondita' (w)
-var _box := AABB()                 # scatola della carrozzeria
+var _pos := PackedVector4Array()   # centre (xyz) and radius (w) of the dents, model space
+var _dir := PackedVector4Array()   # direction (xyz) and depth (w)
+var _box := AABB()                 # box of the body
 var _fronte := 0.0
 var _totale := 0.0
 var _cofano: Dictionary = {}
@@ -69,7 +69,7 @@ func _prepara() -> void:
 		if ruota:
 			continue
 		if StileB2._toon:
-			StileB2._converti(mi)   # prima il materiale B2 (altrimenti lo farebbe dopo, a fotogramma finito)
+			StileB2._converti(mi)   # first the B2 material (otherwise it would do it later, after the frame)
 		_carrozzeria.append(mi)
 		if String(mi.name) == "Body" and (corpo == null or _tris(mi.mesh) > _tris(corpo.mesh)):
 			corpo = mi
@@ -82,8 +82,8 @@ func _prepara() -> void:
 		_cofano = _trova_cofano(corpo.mesh, vetri)
 
 
-## Al primo urto lo shader dei danni andrebbe compilato in quel momento (scatto): un quadratino di 1 cm lo fa disegnare
-## una volta a inizio gara, poi sparisce.
+## At the first hit the damage shader would be compiled at that moment (a stutter): a 1 cm square makes it draw
+## once at the start of the race, then disappears.
 static var _scena_scaldata: Node
 func _scalda_shader() -> void:
 	var scena := get_tree().current_scene if get_tree() else null
@@ -100,9 +100,9 @@ func _scalda_shader() -> void:
 	get_tree().create_timer(1.5).timeout.connect(q.queue_free)
 
 
-## 11/12 (FPS): i materiali coi danni si danno all'auto solo al primo urto. Con 10 auto e il traffico tutte coi materiali
-## propri (e lo shader che sposta i vertici anche nelle ombre) USA City scendeva da 28 a 18 FPS; le auto intatte restano
-## coi materiali condivisi di sempre.
+## 11/12 (FPS): the damage materials are given to the car only at the first hit. With 10 cars and the traffic all with
+## their own materials (and the shader that moves the vertices in the shadows too) USA City dropped from 28 to 18 FPS; intact
+## cars keep the usual shared materials.
 func _attiva() -> void:
 	if _attivo:
 		return
@@ -145,20 +145,20 @@ func _copia(m: Material) -> ShaderMaterial:
 	return c
 
 
-## Un urto in `punto` (coordinate del mondo) da `p` punti di danno.
+## A hit at `punto` (world coordinates) worth `p` damage points.
 func colpo(punto: Vector3, p: float) -> void:
 	if p <= 0.0 or _box.size == Vector3.ZERO:
 		return
 	_attiva()
 	var q := modello.global_transform.affine_inverse() * punto
 	var h := _box.end.y
-	# il colpo lo prende la lamiera: dentro la scatola dell'auto, all'altezza delle fiancate
+	# the sheet metal takes the hit: inside the car's box, at the height of the sides
 	q.x = clampf(q.x, _box.position.x + 0.15, _box.end.x - 0.15)
 	q.z = clampf(q.z, _box.position.z + 0.1, _box.end.z - 0.1)
 	q.y = clampf(q.y, h * 0.35, h * 0.72)
 	var centro := _box.get_center()
 	var verso := Vector3(centro.x - q.x, 0.0, centro.z - q.z)
-	# davanti e dietro si schiaccia in lunghezza, sui fianchi verso l'interno
+	# front and back it squashes lengthwise, on the sides inwards
 	if absf(q.z - centro.z) > _box.size.z * 0.38:
 		verso = Vector3(0, 0, signf(centro.z - q.z))
 	elif absf(q.x - centro.x) > _box.size.x * 0.3:
@@ -166,7 +166,7 @@ func colpo(punto: Vector3, p: float) -> void:
 	verso = verso.normalized() if verso.length() > 0.01 else Vector3.BACK
 	if q.z < _box.position.z + _box.size.z * 0.3:
 		_fronte += p
-	# stessa zona: l'ammaccatura si allarga e va piu' a fondo
+	# same area: the dent widens and goes deeper
 	var vicina := -1
 	var dmin := 0.55
 	for i in _pos.size():
@@ -194,7 +194,7 @@ func colpo(punto: Vector3, p: float) -> void:
 	_controlla_cofano()
 
 
-## Danni totali dell'auto (0-100): fumo e cofano.
+## Total damage of the car (0-100): smoke and hood.
 func totale(t: float) -> void:
 	_totale = t
 	if _fumo:
@@ -212,7 +212,7 @@ func totale(t: float) -> void:
 	_controlla_cofano()
 
 
-## Auto nuova (il traffico che torna in strada).
+## New car (traffic coming back on the road).
 func azzera() -> void:
 	_pos.clear(); _dir.clear(); _fronte = 0.0; _totale = 0.0
 	_cofano_via = false
@@ -265,7 +265,7 @@ func _prepara_fumo() -> void:
 	modello.add_child(_fumo)
 
 
-## Macchia di fumo tonda e sfumata (64 px, fatta una volta).
+## Round, soft smoke blot (64 px, made once).
 static var _tex_nuvola: ImageTexture
 static func _nuvola() -> ImageTexture:
 	if _tex_nuvola:
@@ -289,7 +289,7 @@ func _controlla_cofano() -> void:
 	for m in _mats:
 		m.set_shader_parameter("cofano_via", 1.0)
 	var box: AABB = _cofano["box"]
-	# il vano motore: una lastra scura sotto il cofano che non c'e' piu'
+	# the engine bay: a dark slab under the hood that is no longer there
 	if _vano == null:
 		_vano = MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -302,7 +302,7 @@ func _controlla_cofano() -> void:
 		_vano.position = Vector3(box.get_center().x, float(_cofano["base"]) - 0.06, box.get_center().z)
 		modello.add_child(_vano)
 	_vano.visible = true
-	# il pezzo vola via: un corpo rigido che urta solo il terreno e sparisce dopo qualche secondo
+	# the piece flies off: a rigid body that only collides with the terrain and disappears after a few seconds
 	var pezzo := RigidBody3D.new()
 	pezzo.name = "CofanoStaccato"
 	pezzo.collision_layer = 0
@@ -321,7 +321,7 @@ func _controlla_cofano() -> void:
 		for s in mi.mesh.get_surface_count():
 			var mm := _mat_per_superficie(String(mi.mesh.surface_get_name(s)))
 			if String(mi.mesh.surface_get_name(s)) == "sotto":
-				continue   # il lato di sotto ha il suo materiale scuro
+				continue   # the underside has its own dark material
 			mi.set_surface_override_material(s, mm if mm else corpo_mat)
 	pezzo.add_child(mi)
 	var col := CollisionShape3D.new()
@@ -341,9 +341,9 @@ func _controlla_cofano() -> void:
 	get_tree().create_timer(7.0).timeout.connect(pezzo.queue_free)
 
 
-## La superficie del cofano prende lo stesso materiale (copia senza ammaccature) della superficie da cui viene.
+## The hood surface gets the same material (a copy without dents) as the surface it comes from.
 func _mat_per_superficie(nome: String) -> Material:
-	# nome "s<k>": la k-esima superficie del corpo
+	# name "s<k>": the k-th surface of the body
 	if not nome.begins_with("s"):
 		return null
 	var k := nome.substr(1).to_int()
@@ -357,7 +357,7 @@ func _mat_per_superficie(nome: String) -> Material:
 		var c := (m as ShaderMaterial).duplicate() as ShaderMaterial
 		c.set_shader_parameter("cofano_via", 0.0)
 		c.set_shader_parameter("n_ammacche", 0)
-		c.next_pass = null   # il contorno a guscio su un pezzo di lamiera aperto lo coprirebbe di nero
+		c.next_pass = null   # the hull outline on an open piece of sheet metal would cover it in black
 		return c
 	return m
 
@@ -370,9 +370,9 @@ func _corpo() -> MeshInstance3D:
 	return best
 
 
-## (yh > 1.5 m: la cabina dei camion col muso piatto, il "cofano" sarebbe il tetto)
-## Trova il cofano nella carrozzeria (spazio del modello, il muso verso -Z): le superfici rivolte in su nella parte
-## davanti, all'altezza piu' estesa fra il paraurti e il tetto. Una volta per modello.
+## (yh > 1.5 m: the cab of flat-nosed trucks, the "hood" would be the roof)
+## Finds the hood in the body (model space, nose towards -Z): the upward-facing surfaces in the front
+## part, at the most extensive height between the bumper and the roof. Once per model.
 static func _trova_cofano(mesh: Mesh, vetri: Array[Mesh] = []) -> Dictionary:
 	if _cofani.has(mesh):
 		return _cofani[mesh]
@@ -380,7 +380,7 @@ static func _trova_cofano(mesh: Mesh, vetri: Array[Mesh] = []) -> Dictionary:
 	var box := mesh.get_aabb()
 	var L := box.size.z; var W := box.size.x; var H := box.end.y
 	var davanti := box.position.z + L * 0.42
-	# 1) altezza del cofano: l'area piu' grande di superfici in su, nel davanti, al centro, sopra il 40% dell'altezza
+	# 1) hood height: the largest area of upward surfaces, at the front, in the middle, above 40% of the height
 	var fasce := {}
 	var tris := []   # [centro, normale, area, superficie, i0, i1, i2]
 	for s in mesh.get_surface_count():
@@ -398,7 +398,7 @@ static func _trova_cofano(mesh: Mesh, vetri: Array[Mesh] = []) -> Dictionary:
 			if ar <= 0.0:
 				continue
 			var nn := cr / (ar * 2.0)
-			# il verso giusto lo dicono le normali dei vertici (l'ordine dei vertici cambia da modello a modello)
+			# the right direction is given by the vertex normals (the vertex order changes from model to model)
 			if nv.size() > 0 and nn.dot(nv[idx[t]] + nv[idx[t + 1]] + nv[idx[t + 2]]) < 0.0:
 				nn = -nn
 			if nn.y < 0.55:
@@ -409,17 +409,17 @@ static func _trova_cofano(mesh: Mesh, vetri: Array[Mesh] = []) -> Dictionary:
 				fasce[f] = fasce.get(f, 0.0) + ar
 	var miglior := -1; var area := 0.0
 	for f in fasce:
-		# le fasce vicine contano insieme (il cofano e' un po' inclinato)
+		# nearby bands count together (the hood is slightly tilted)
 		var somma: float = fasce[f] + fasce.get(f - 1, 0.0) + fasce.get(f + 1, 0.0)
 		if somma > area:
 			area = somma; miglior = f
 	var yh := (miglior + 0.5) * 0.05
-	# niente cofano: tetto dei furgoni (troppo in alto), o troppo poca superficie
+	# no hood: van roofs (too high), or too little surface
 	if miglior < 0 or yh > H * 0.82 or yh > 1.5 or area < 0.25:
 		_cofani[mesh] = out
 		return out
-	# 2) la scatola: fra yh - 0.12 e yh + 0.22, larga quanto le superfici trovate (al massimo 0.45 W per lato)
-	# il cofano finisce dove comincia il parabrezza (il vetro piu' avanti sopra l'altezza del cofano)
+	# 2) the box: between yh - 0.12 and yh + 0.22, as wide as the surfaces found (at most 0.45 W per side)
+	# the hood ends where the windscreen starts (the frontmost glass above the hood height)
 	var parabrezza := box.position.z + L * 0.4
 	for vm in vetri:
 		for s in vm.get_surface_count():
@@ -434,7 +434,7 @@ static func _trova_cofano(mesh: Mesh, vetri: Array[Mesh] = []) -> Dictionary:
 			x0 = minf(x0, c.x); x1 = maxf(x1, c.x); z1 = maxf(z1, c.z)
 	var cbox := AABB(Vector3(maxf(x0, box.get_center().x - lato) - 0.02, yh - 0.1, box.position.z - 0.05), Vector3.ZERO)
 	cbox.end = Vector3(minf(x1, box.get_center().x + lato) + 0.02, yh + 0.2, minf(z1, parabrezza) + 0.02)
-	# 3) il pezzo: i triangoli in su dentro la scatola, spostati attorno al loro centro
+	# 3) the piece: the upward triangles inside the box, moved around their centre
 	var per_sup := {}
 	var somma := Vector3.ZERO; var conta := 0; var base := INF
 	for tr in tris:
@@ -468,7 +468,7 @@ static func _trova_cofano(mesh: Mesh, vetri: Array[Mesh] = []) -> Dictionary:
 		pezzo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		pezzo.surface_set_name(pezzo.get_surface_count() - 1, "s%d" % s)
 		pezzo.surface_set_material(pezzo.get_surface_count() - 1, mesh.surface_get_material(s))
-	# il lato di sotto (quando il cofano si gira): gli stessi triangoli al contrario, grigio scuro
+	# the underside (when the hood flips over): the same triangles reversed, dark grey
 	var sv := PackedVector3Array(); var sn := PackedVector3Array()
 	for s in pezzo.get_surface_count():
 		var a := pezzo.surface_get_arrays(s)

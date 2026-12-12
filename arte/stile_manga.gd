@@ -1,12 +1,12 @@
 extends RefCounted
-## Stili "Manga Tropicale Illustrato" per l'Art Style Test (Tropical Race, 24/11/2026).
-## Tre varianti da far scegliere a Stefano (A, B, C). Ogni variante e' solo un insieme di valori: palette, luce,
-## ombre, contorni. Gli shader sono gli stessi (arte/shader/). applica() va chiamata PRIMA di aggiungere la scena
-## all'albero (Terrain3D legge texture e shader quando entra in scena).
+## "Illustrated Tropical Manga" styles for the Art Style Test (Tropical Race, 24/11/2026).
+## Three variants for Stefano to choose from (A, B, C). Each variant is only a set of values: palette, light,
+## shadows, outlines. The shaders are the same (arte/shader/). applica() must be called BEFORE adding the scene
+## to the tree (Terrain3D reads textures and shaders when it enters the scene).
 
 const PRESET := {
 	"A": {
-		"titolo": "A - Mezzogiorno tropicale (colori pieni, contorni solo su auto e casa)",
+		"titolo": "A - Tropical noon (full colours, outlines only on the car and house)",
 		"globali": {
 			"manga_soglia": 0.05, "manga_morbidezza": 0.03, "manga_tinta_ombra": Color(0.35, 0.42, 0.80), "manga_forza_ombra": 0.35,
 			"manga_mezzatinta": 0.0, "manga_saturazione": 1.35, "manga_semplifica": 0.5, "manga_rim": 0.25,
@@ -21,7 +21,7 @@ const PRESET := {
 		"saturazione": 1.08, "contrasto": 1.05, "nebbia": [Color(0.72, 0.86, 1.0), 0.00035], "glow": 0.0,
 	},
 	"B": {
-		"titolo": "B - Inchiostro manga (linee scure anche su colline e alberi, tre toni di ombra)",
+		"titolo": "B - Manga ink (dark lines on hills and trees too, three shadow tones)",
 		"globali": {
 			"manga_soglia": 0.10, "manga_morbidezza": 0.012, "manga_tinta_ombra": Color(0.42, 0.33, 0.66), "manga_forza_ombra": 0.28,
 			"manga_mezzatinta": 0.7, "manga_saturazione": 1.15, "manga_semplifica": 0.75, "manga_rim": 0.1,
@@ -37,7 +37,7 @@ const PRESET := {
 		"saturazione": 1.0, "contrasto": 1.15, "nebbia": [Color(0.70, 0.84, 1.0), 0.00025], "glow": 0.0,
 	},
 	"B2": {
-		"titolo": "B2 - Inchiostro manga, linee nere a meta' spessore (stile scelto da Stefano 24/11)",
+		"titolo": "B2 - Manga ink, black lines at half thickness (style chosen by Stefano 24/11)",
 		"globali": {
 			"manga_soglia": 0.10, "manga_morbidezza": 0.012, "manga_tinta_ombra": Color(0.42, 0.33, 0.66), "manga_forza_ombra": 0.28,
 			"manga_mezzatinta": 0.7, "manga_saturazione": 1.15, "manga_semplifica": 0.75, "manga_rim": 0.1,
@@ -52,7 +52,7 @@ const PRESET := {
 		"saturazione": 1.0, "contrasto": 1.15, "nebbia": [Color(0.70, 0.84, 1.0), 0.00008], "glow": 0.0, "bordi_sottili": true,
 	},
 	"C": {
-		"titolo": "C - Pastello acquerello (luce calda, ombre morbide, linee leggere)",
+		"titolo": "C - Watercolour pastel (warm light, soft shadows, light lines)",
 		"globali": {
 			"manga_soglia": -0.05, "manga_morbidezza": 0.12, "manga_tinta_ombra": Color(0.60, 0.48, 0.80), "manga_forza_ombra": 0.5,
 			"manga_mezzatinta": 0.0, "manga_saturazione": 1.12, "manga_semplifica": 0.6, "manga_rim": 0.35,
@@ -73,10 +73,10 @@ const TIPI_GLOBALI := {
 	TYPE_VECTOR3: RenderingServer.GLOBAL_VAR_TYPE_VEC3,
 }
 
-## Registra (o aggiorna) i parametri globali degli shader. Va chiamata prima di caricare i materiali manga.
+## Registers (or updates) the global shader parameters. Must be called before loading the manga materials.
 static var registrati := {}
 static func registra(valori: Dictionary):
-	# 11/12 (prova fumetto, scripts/stile_fumetto.gd): due valori nuovi, spenti, anche dove il preset non li ha
+	# 11/12 (comic test, scripts/stile_fumetto.gd): two new values, off, even where the preset does not have them
 	valori = valori.duplicate()
 	if not valori.has("manga_spec"): valori["manga_spec"] = 0.0
 	if not valori.has("manga_contrasto"): valori["manga_contrasto"] = 1.0
@@ -96,18 +96,18 @@ func applica(scena: Node3D, nome: String) -> String:
 	var p: Dictionary = PRESET[nome]
 	var sole: DirectionalLight3D = scena.get_node("Sole")
 	sole.light_color = p.sole[0]; sole.light_energy = p.sole[1]
-	sole.shadow_bias = 0.08; sole.shadow_normal_bias = 2.5   # niente "denti" d ombra sulle superfici (luce a fasce)
+	sole.shadow_bias = 0.08; sole.shadow_normal_bias = 2.5   # no shadow "teeth" on the surfaces (banded light)
 	var g: Dictionary = p.globali.duplicate()
 	g["manga_dir_sole"] = sole.global_transform.basis.z.normalized() if sole.is_inside_tree() else sole.transform.basis.z.normalized()
 	registra(g)
-	# terreno: texture dipinte + shader manga
+	# terrain: painted textures + manga shader
 	var t = scena.get_node("Terrain3D")
 	t.assets = load("res://arte/stile/assets_manga.tres")
 	t.material.shader_override = load("res://arte/shader/terreno_manga.gdshader")
 	t.material.shader_override_enabled = true
 	# mare
 	scena.get_node("Mare").material_override = load("res://arte/stile/acqua_manga.tres")
-	# strade
+	# roads
 	var asf = load("res://arte/stile/asfalto_manga.tres")
 	for c in scena.get_node("RoadManager").get_children():
 		if c.has_method("get_segments"): c.material_resource = asf
@@ -125,10 +125,10 @@ func applica(scena: Node3D, nome: String) -> String:
 	env.adjustment_enabled = true; env.adjustment_saturation = p.saturazione; env.adjustment_contrast = p.contrasto
 	env.fog_enabled = true; env.fog_light_color = p.nebbia[0]; env.fog_density = p.nebbia[1]; env.fog_sky_affect = 0.0
 	env.glow_enabled = p.glow > 0.0; env.glow_intensity = p.glow; env.glow_bloom = 0.05
-	# oggetti: auto (lucida, contorno) e casa (contorno piu' spesso)
+	# objects: car (glossy, outline) and house (thicker outline)
 	if scena.get_node_or_null("Auto"): _oggetto(scena.get_node("Auto"), 1.0, 1.0)
 	if scena.get_node_or_null("Casa"): _oggetto(scena.get_node("Casa"), 1.2, 0.0)
-	# contorni a tutto schermo (silhouette) - attivi solo se manga_bordi > 0
+	# full-screen outlines (silhouettes) - active only if manga_bordi > 0
 	var q := MeshInstance3D.new(); q.name = "BordiSchermo"; q.mesh = QuadMesh.new(); q.extra_cull_margin = 16384.0
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var qm := ShaderMaterial.new(); qm.shader = load(p.get("bordi_shader", "res://arte/shader/bordi.gdshader")); q.material_override = qm
@@ -137,7 +137,7 @@ func applica(scena: Node3D, nome: String) -> String:
 	scena.add_child(q)
 	return p.titolo
 
-## Converte i materiali di un oggetto importato in materiali manga (toon) e aggiunge il contorno.
+## Converts the materials of an imported object into manga (toon) materials and adds the outline.
 func _oggetto(n: Node, fattore_linea: float, lucido: float):
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = mi.mesh
@@ -146,7 +146,7 @@ func _oggetto(n: Node, fattore_linea: float, lucido: float):
 			if m == null: m = mesh.surface_get_material(s)
 			if not (m is BaseMaterial3D): continue
 			var sm: BaseMaterial3D = m
-			if sm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue   # vetri: restano come sono
+			if sm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue   # glass: stays as it is
 			var tm := ShaderMaterial.new(); tm.shader = load("res://arte/shader/toon.gdshader")
 			tm.set_shader_parameter("colore", sm.albedo_color)
 			if sm.albedo_texture:

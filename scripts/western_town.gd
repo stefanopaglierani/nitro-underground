@@ -1,35 +1,35 @@
 class_name WesternTown
 extends RefCounted
-## PAESE WESTERN (8/12/2026, Stefano sulla mappa segnata di Road 66: "il paesino mi piace molto, pero' e' fatto male:
-## una fila a destra di case, una fila a sinistra... facciamo altre 2-3 file di case, texture, colori e materiali un
-## pochettino piu' western... le sue stradine interne, i suoi collegamenti").
-## Il paese sta a cavallo di un rettilineo del percorso, che fa da Main Street: negozi a facciata finta con portico e
-## marciapiede di assi sui due lati, poi due vie sterrate parallele per parte con capanne di legno, case di adobe,
-## fienili, recinti, e traverse sterrate che attraversano tutto e chiudono le vie ad anello (nessuna via finisce nel
-## nulla). In fondo alla traversa di mezzo una chiesetta da una parte e la torre dell'acqua dall'altra.
-## Tutto fatto qui da zero, a scatole: una sola mesh per materiale in tutto il paese (poche chiamate di disegno).
-## Texture nostre: assets/western/planks.png e shingles.png (fatte da noi con uno script, vedi assets/LICENSES.md).
-## Uso (da un livello che estende Mountain):
-##   paese = WesternTown.new(self, k_centro, mezza_lunghezza)   # dopo _make_road_line: serve anche al terreno
-##   paese.peso(x, z)             # 1 dentro il paese, 0 lontano: per spianare
-##   paese.costruisci(_rng)       # dopo strada e terreno
-##   paese.libero(x, z, raggio)   # si puo' mettere una pianta o un oggetto qui?
+## WESTERN TOWN (8/12/2026, Stefano on the marked map of Road 66: "I like the little town a lot, but it is badly made:
+## a row of houses on the right, a row on the left... let's make another 2-3 rows of houses, textures, colours and materials a
+## little more western... its inner little streets, its links").
+## The town straddles a straight of the route, which acts as Main Street: false-front shops with a porch and
+## a boardwalk on both sides, then two parallel dirt streets on each side with wooden cabins, adobe houses,
+## barns, corrals, and dirt cross streets that cross everything and close the streets into a ring (no street ends in
+## nothing). At the end of the middle cross street a little church on one side and the water tower on the other.
+## All made here from scratch, out of boxes: a single mesh per material in the whole town (few draw calls).
+## Our own textures: assets/western/planks.png and shingles.png (made by us with a script, see assets/LICENSES.md).
+## Use (from a level that extends Mountain):
+##   paese = WesternTown.new(self, k_centro, mezza_lunghezza)   # after _make_road_line: the terrain needs it too
+##   paese.peso(x, z)             # 1 inside the town, 0 far away: for flattening
+##   paese.costruisci(_rng)       # after road and terrain
+##   paese.libero(x, z, raggio)   # can a plant or an object go here?
 
-const VIE := [46.0, 92.0]                    # vie parallele alla Main Street, per parte (m dal centro strada)
+const VIE := [46.0, 92.0]                    # streets parallel to Main Street, per side (m from the road centre)
 const MEZZA_VIA := 3.0
-const LARGO := 122.0                         # mezza larghezza del paese
+const LARGO := 122.0                         # half width of the town
 const NOMI := ["SALOON", "HOTEL", "GENERAL STORE", "BANK", "SHERIFF", "BARBER", "POST OFFICE", "DRUG STORE",
 	"BLACKSMITH", "TELEGRAPH", "ASSAY OFFICE", "LIVERY", "GUNSMITH", "DRY GOODS", "BAKERY", "LAND OFFICE",
 	"UNDERTAKER", "HARDWARE", "FEED & GRAIN", "BOOTS & SADDLES", "CAFE", "NEWSPAPER", "DOCTOR", "LAUNDRY"]
 const LEGNI := ["legno", "legno_scuro", "legno_grigio", "rosso", "ocra", "verde", "azzurro", "crema"]
 
 var t: Mountain
-var o := Vector2.ZERO        # centro del paese (x, z del mondo)
-var u := Vector2.RIGHT       # lungo la Main Street
-var v := Vector2.DOWN        # verso destra
+var o := Vector2.ZERO        # centre of the town (world x, z)
+var u := Vector2.RIGHT       # along Main Street
+var v := Vector2.DOWN        # towards the right
 var lungo := 215.0           # mezza lunghezza
 var traverse: Array[float] = []
-var ingombri := []           # [centro, raggio] di case e altro
+var ingombri := []           # [centre, radius] of houses and other things
 var case := 0
 var _st := {}
 var _mat := {}
@@ -54,7 +54,7 @@ func _init(livello: Mountain, k: int, mezza := 215.0) -> void:
 		s += (2.0 * lungo - 30.0) / 4.0
 
 
-## Coordinate del paese: x = lungo la via, y = di lato (destra positiva).
+## Town coordinates: x = along the street, y = sideways (right positive).
 func loc(x: float, z: float) -> Vector2:
 	var d := Vector2(x, z) - o
 	return Vector2(d.dot(u), d.dot(v))
@@ -64,7 +64,7 @@ func mondo(s: float, l: float) -> Vector2:
 	return o + u * s + v * l
 
 
-## Quanto spianare: 1 dentro il paese, sfuma a 0 entro `bordo` metri fuori.
+## How much to flatten: 1 inside the town, fading to 0 within `bordo` metres outside.
 func peso(x: float, z: float, bordo := 60.0) -> float:
 	var q := loc(x, z)
 	var fuori := maxf(absf(q.x) - lungo - 20.0, absf(q.y) - LARGO)
@@ -76,7 +76,7 @@ func dentro(x: float, z: float, margine := 0.0) -> bool:
 	return absf(q.x) < lungo + 20.0 + margine and absf(q.y) < LARGO + margine
 
 
-## Niente vie ne' case entro `raggio` metri?
+## No streets or houses within `raggio` metres?
 func libero(x: float, z: float, raggio := 1.0, anche_case := true) -> bool:
 	var q := loc(x, z)
 	if absf(q.y) < t.rail_offset + 6.0 + raggio:
@@ -105,17 +105,17 @@ func _s(nome: String) -> SurfaceTool:
 	return _st[nome]
 
 
-## Un triangolo visto da fuori (dalla parte di n), qualunque sia l'ordine dei punti.
+## A triangle seen from outside (from the side of n), whatever the order of the points.
 func _tri(nome: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, ua := Vector2.ZERO, ub := Vector2.ZERO, uc := Vector2.ZERO) -> void:
 	var s := _s(nome)
-	var gira := (b - a).cross(c - a).dot(n) > 0.0      # Godot: davanti = senso orario
+	var gira := (b - a).cross(c - a).dot(n) > 0.0      # Godot: front = clockwise
 	s.set_normal(n); s.set_uv(ua); s.add_vertex(a)
 	s.set_normal(n); s.set_uv(uc if gira else ub); s.add_vertex(c if gira else b)
 	s.set_normal(n); s.set_uv(ub if gira else uc); s.add_vertex(b if gira else c)
 
 
 func _faccia(nome: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
-	# uv in metri: 2 m per ripetizione, le assi restano verticali sulle pareti
+	# uv in metres: 2 m per repetition, the planks stay vertical on the walls
 	var uv := func(p: Vector3) -> Vector2:
 		if absf(n.y) > 0.7: return Vector2(p.x, p.z) * 0.5
 		return Vector2((p.x + p.z) * 0.5, -p.y * 0.5)
@@ -123,7 +123,7 @@ func _faccia(nome: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Ve
 	_tri(nome, a, c, d, n, uv.call(a), uv.call(c), uv.call(d))
 
 
-## Scatola fra due angoli, nelle coordinate di xf.
+## Box between two corners, in the coordinates of xf.
 func _b(nome: String, xf: Transform3D, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float) -> void:
 	var p := []
 	for z in [z0, z1]:
@@ -139,7 +139,7 @@ func _b(nome: String, xf: Transform3D, x0: float, x1: float, y0: float, y1: floa
 	_faccia(nome, p[0], p[1], p[5], p[4], -ny)
 
 
-## Tetto a due falde col colmo lungo x, sopra il rettangolo x0..x1, z0..z1 a quota y; i timpani nel materiale `muro`.
+## Gable roof with the ridge along x, over the rectangle x0..x1, z0..z1 at height y; the gables in the `muro` material.
 func _tetto(nome: String, muro: String, xf: Transform3D, x0: float, x1: float, z0: float, z1: float, y: float, alto: float, sporge := 0.4) -> void:
 	var zm := (z0 + z1) / 2.0
 	var a0 := xf * Vector3(x0 - sporge, y - 0.05, z0 - sporge); var a1 := xf * Vector3(x1 + sporge, y - 0.05, z0 - sporge)
@@ -148,7 +148,7 @@ func _tetto(nome: String, muro: String, xf: Transform3D, x0: float, x1: float, z
 	var su := xf.basis.y.normalized(); var nz := xf.basis.z.normalized()
 	_faccia(nome, a0, a1, c1, c0, (su * (z1 - z0) * 0.5 - nz * alto).normalized())
 	_faccia(nome, b0, b1, c1, c0, (su * (z1 - z0) * 0.5 + nz * alto).normalized())
-	# sotto (si vede dal basso sotto la gronda) e timpani
+	# underside (seen from below under the eaves) and gables
 	_faccia(nome, a0, a1, b1, b0, -su)
 	var nx := xf.basis.x.normalized()
 	for lato in [[x0, -1.0], [x1, 1.0]]:
@@ -174,7 +174,7 @@ func _terra(nome: String, a: Vector2, b: Vector2, mezza: float, su := 0.06) -> v
 		prima = riga
 
 
-## Quota del suolo; vicino al percorso quella dell'asfalto (il terreno li' sta 10 cm sotto).
+## Ground height; near the route that of the asphalt (the terrain there is 10 cm lower).
 func _quota(x: float, z: float) -> float:
 	var g := t.ground_height(x, z)
 	if absf(loc(x, z).y) < t.rail_offset + 3.0:
@@ -186,18 +186,18 @@ func _scritta(xf: Transform3D, pos: Vector3, testo: String, alto_m: float, largo
 	var l := Label3D.new()
 	l.text = testo
 	l.font_size = 96
-	l.outline_size = 10          # contorno dello stesso colore: lettere piu' grosse, da insegna dipinta
+	l.outline_size = 10          # outline of the same colour: thicker letters, like a painted sign
 	l.outline_modulate = col
 	l.modulate = col
 	l.shaded = false
 	l.double_sided = false
-	# 96 px di corpo = alto_m metri; se la scritta e' lunga si stringe per stare nella tavola
+	# 96 px of body = alto_m metres; if the lettering is long it shrinks to fit the board
 	var px := alto_m / 96.0
 	var lunga := testo.length() * 0.62 * alto_m
 	if lunga > largo_max: px *= largo_max / lunga
 	l.pixel_size = px
 	l.visibility_range_end = 260.0
-	# il Label3D si legge dal suo +z: lo giro verso la via (il -z della casa)
+	# the Label3D is read from its +z: I turn it towards the street (the house's -z)
 	var fuori := -(xf.basis.z).normalized()
 	var su := Vector3.UP
 	l.transform = Transform3D(Basis(su.cross(fuori).normalized(), su, fuori), xf * pos)
@@ -216,7 +216,7 @@ func _collisione(xf: Transform3D, w: float, h: float, d: float) -> void:
 	ingombri.append([c2, Vector2(w, d).length() / 2.0 + 1.0])
 
 
-## Riferimento di una casa: origine sullo spigolo sinistro della facciata, x lungo la via, z verso il retro.
+## Reference of a house: origin on the left corner of the facade, x along the street, z towards the back.
 func _rif(s: float, l: float, lungo_via: Vector2, retro: Vector2) -> Transform3D:
 	var p := mondo(s, l)
 	var g := t.ground_height(p.x, p.y)
@@ -231,9 +231,9 @@ func _finestra(xf: Transform3D, x: float, y: float, w := 1.2, h := 1.5) -> void:
 	_b("bianco", xf, x - w / 2.0, x + w / 2.0, y + h * 0.5 - 0.03, y + h * 0.5 + 0.03, -0.33, -0.22)
 
 
-# ---------- le case ----------
+# ---------- the houses ----------
 
-## Negozio della Main Street: facciata finta piu' alta del tetto, portico su pali, marciapiede di assi, insegna.
+## Main Street shop: false front taller than the roof, porch on posts, boardwalk, sign.
 func _negozio(xf: Transform3D, w: float, d: float, piani: int, vuoto: float) -> void:
 	var col: String = LEGNI[_rng.randi() % LEGNI.size()]
 	var orlo := "bianco" if col in ["rosso", "verde", "azzurro", "legno_scuro"] else "legno_scuro"
@@ -254,7 +254,7 @@ func _negozio(xf: Transform3D, w: float, d: float, piani: int, vuoto: float) -> 
 	var nome: String = _nomi.pop_back() if not _nomi.is_empty() else NOMI[_rng.randi() % NOMI.size()]
 	_b("insegna", xf, w * 0.1, w * 0.9, h + 0.2, cima - 0.2, -0.32, -0.2)
 	_scritta(xf, Vector3(w / 2.0, (h + cima) / 2.0, -0.34), nome, minf(cima - h - 0.75, 0.95), w * 0.74)
-	# marciapiede di assi (anche davanti al vuoto fino al negozio dopo), portico, pali
+	# boardwalk (in front of the gap up to the next shop too), porch, posts
 	_b("assi", xf, -0.2, w + vuoto + 0.2, 0, 0.26, -2.9, -0.2)
 	var yp := 3.15
 	_b("tetto", xf, -0.3, w + 0.3, yp, yp + 0.14, -3.05, -0.2)
@@ -263,13 +263,13 @@ func _negozio(xf: Transform3D, w: float, d: float, piani: int, vuoto: float) -> 
 	for i in pali:
 		var x := lerpf(0.15, w - 0.15, float(i) / (pali - 1))
 		_b(orlo, xf, x - 0.08, x + 0.08, 0.26, yp - 0.22, -2.92, -2.76)
-	if piani == 2 and _rng.randf() < 0.6:      # balcone sopra il portico
+	if piani == 2 and _rng.randf() < 0.6:      # balcony above the porch
 		_b(orlo, xf, -0.3, w + 0.3, yp + 0.95, yp + 1.05, -3.0, -2.9)
 		var n := maxi(3, int(w / 0.9))
 		for i in n + 1:
 			var x := lerpf(-0.25, w + 0.25, float(i) / n)
 			_b(orlo, xf, x - 0.04, x + 0.04, yp + 0.14, yp + 0.95, -2.99, -2.91)
-	# porta e finestre
+	# door and windows
 	var saloon := nome == "SALOON"
 	_b("bianco" if orlo == "bianco" else "legno_scuro", xf, w / 2.0 - 0.8, w / 2.0 + 0.8, 0.26, 2.75, -0.3, -0.2)
 	_b("legno" if saloon else "porta", xf, w / 2.0 - 0.62, w / 2.0 + 0.62, 0.26 + (0.7 if saloon else 0.0), 2.55 - (0.6 if saloon else 0.0), -0.36, -0.28)
@@ -281,9 +281,9 @@ func _negozio(xf: Transform3D, w: float, d: float, piani: int, vuoto: float) -> 
 		var n := 2 if w < 10.0 else 3
 		for i in n:
 			_finestra(xf, w * (i + 0.5) / n, 4.55, 1.0, 1.5)
-	# lanterna sotto il portico
+	# lantern under the porch
 	_b("lanterna", xf, w / 2.0 + 1.1, w / 2.0 + 1.32, 2.2, 2.55, -0.5, -0.3)
-	# baracchino sul retro
+	# shack at the back
 	if _rng.randf() < 0.5:
 		var bw := _rng.randf_range(3.0, w * 0.6)
 		_b("legno_grigio", xf, 0.5, 0.5 + bw, 0, 2.6, d, d + 3.0)
@@ -292,7 +292,7 @@ func _negozio(xf: Transform3D, w: float, d: float, piani: int, vuoto: float) -> 
 	case += 1
 
 
-## Capanna di legno col tetto a due falde, portico e camino.
+## Wooden cabin with a gable roof, porch and chimney.
 func _capanna(xf: Transform3D, w: float, d: float) -> void:
 	var col: String = ["legno", "legno_scuro", "legno_grigio", "ocra", "crema", "rosso"][_rng.randi() % 6]
 	var h := _rng.randf_range(2.9, 3.4)
@@ -306,14 +306,14 @@ func _capanna(xf: Transform3D, w: float, d: float) -> void:
 	var px := w * (0.35 if _rng.randf() < 0.5 else 0.65)
 	_b("porta", xf, px - 0.5, px + 0.5, 0.22, 2.3, -0.08, 0.02)
 	_finestra(Transform3D(xf.basis, xf * Vector3(0, 0, 0.2)), w - px, 1.2, 1.0, 1.1)
-	# camino di pietra su un fianco
+	# stone chimney on one side
 	var cx := -0.55 if _rng.randf() < 0.5 else w
 	_b("pietra", xf, cx, cx + 0.55, 0, h + 2.6, d * 0.4, d * 0.4 + 1.1)
 	_collisione(xf, w, h, d)
 	case += 1
 
 
-## Casa di adobe: muri color terra, tetto piano col parapetto, travi che sporgono.
+## Adobe house: earth-coloured walls, flat roof with a parapet, protruding beams.
 func _adobe(xf: Transform3D, w: float, d: float) -> void:
 	var col := "adobe" if _rng.randf() < 0.6 else "adobe_chiaro"
 	var h := _rng.randf_range(3.2, 3.8)
@@ -327,13 +327,13 @@ func _adobe(xf: Transform3D, w: float, d: float) -> void:
 	_b("azzurro" if _rng.randf() < 0.5 else "porta", xf, px - 0.5, px + 0.5, 0, 2.15, -0.07, 0.02)
 	_b("vetro", xf, w - px - 0.45, w - px + 0.45, 1.2, 2.1, -0.05, 0.02)
 	_b("legno_scuro", xf, w - px - 0.55, w - px + 0.55, 1.08, 1.2, -0.12, 0.02)
-	if w > 9.0:      # un'ala piu' bassa
+	if w > 9.0:      # a lower wing
 		_b(col, xf, w, w + 3.5, 0, h - 0.8, 1.0, d - 0.5)
 	_collisione(xf, w, h, d)
 	case += 1
 
 
-## Fienile rosso col portone bianco a croce.
+## Red barn with the white cross-braced door.
 func _fienile(xf: Transform3D, w: float, d: float) -> void:
 	var h := 5.0
 	_b("rosso", xf, 0, w, 0, h, 0, d)
@@ -347,7 +347,7 @@ func _fienile(xf: Transform3D, w: float, d: float) -> void:
 	case += 1
 
 
-## Staccionata a pali e due traverse lungo una spezzata (coordinate del mondo).
+## Post-and-two-rail fence along a polyline (world coordinates).
 func _staccionata(punti: Array) -> void:
 	for i in punti.size() - 1:
 		var a: Vector2 = punti[i]; var b: Vector2 = punti[i + 1]
@@ -369,12 +369,12 @@ func _staccionata(punti: Array) -> void:
 				_b("legno_grigio", xf, 0, passo, 0.98, 1.1, -0.03, 0.03)
 
 
-## Chiesetta bianca col campanile, la facciata verso il paese.
+## Little white church with the bell tower, the facade facing the town.
 func _chiesa(xf: Transform3D) -> void:
 	var w := 8.0; var d := 15.0; var h := 5.2
 	_b("bianco", xf, 0, w, 0, h, 0, d)
 	_tetto("scandole", "bianco", Transform3D(Basis(xf.basis.z, xf.basis.y, xf.basis.x), xf.origin), 0, d, 0, w, h, 3.2, 0.4)
-	# campanile davanti, in mezzo
+	# bell tower in front, in the middle
 	var m := w / 2.0
 	_b("bianco", xf, m - 1.6, m + 1.6, 0, 10.0, -2.2, 1.0)
 	_b("buio", xf, m - 0.7, m + 0.7, 7.4, 9.0, -2.26, -2.15)
@@ -395,7 +395,7 @@ func _chiesa(xf: Transform3D) -> void:
 	case += 1
 
 
-## Arco d'ingresso sopra la strada col nome del paese.
+## Entrance arch over the road with the town's name.
 func _arco(s: float, verso: float) -> void:
 	var largo := t.rail_offset + 3.2
 	var p := mondo(s, -largo)
@@ -413,7 +413,7 @@ func _arco(s: float, verso: float) -> void:
 	_scritta(xf, Vector3(w / 2.0, 5.95, -0.14), "POP. 66", 0.36, w * 0.5)
 
 
-# ---------- il paese ----------
+# ---------- the town ----------
 
 func vicino_casa(x: float, z: float, raggio := 1.0) -> bool:
 	for m in ingombri:
@@ -422,8 +422,8 @@ func vicino_casa(x: float, z: float, raggio := 1.0) -> bool:
 	return false
 
 
-## Case isolate lungo tutto il percorso, nello stesso stile del paese: fattorie con capanna o casa di adobe, a volte
-## il fienile e il recinto, e ogni tanto un emporio con l'insegna, la facciata verso la strada.
+## Isolated houses along the whole route, in the same style as the town: farms with a cabin or an adobe house, sometimes
+## the barn and the corral, and now and then a general store with its sign, the facade towards the road.
 func sparse(quante: int) -> void:
 	var n := t.pts.size()
 	var messe := 0
@@ -441,13 +441,13 @@ func sparse(quante: int) -> void:
 		var dist := t.rail_offset + _rng.randf_range(9.0, 26.0)
 		var c := t.pts[k] + fuori * (dist + d / 2.0)
 		if dentro(c.x, c.z, 60.0) or vicino_casa(c.x, c.z, 45.0): continue
-		if t._road_dist_at(c.x, c.z) < dist - 2.0: continue      # un altro tratto di strada piu' vicino
+		if t._road_dist_at(c.x, c.z) < dist - 2.0: continue      # another stretch of road closer
 		var lo := INF; var hi := -INF
 		for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(0, 0), Vector2(3, 3), Vector2(-3, 3)]:
 			var g := t.ground_height(c.x + via.x * q.x * w * 0.5 + fuori.x * q.y * d * 0.5, c.z + via.z * q.x * w * 0.5 + fuori.z * q.y * d * 0.5)
 			lo = minf(lo, g); hi = maxf(hi, g)
 		if hi - lo > 0.7: continue
-		# origine sullo spigolo sinistro della facciata, x lungo la strada, z verso il retro
+		# origin on the left corner of the facade, x along the road, z towards the back
 		var o3 := c - fuori * (d / 2.0) - via * (w / 2.0)
 		var xf := Transform3D(Basis(via, Vector3.UP, fuori), Vector3(o3.x, lo, o3.z))
 		if tipo > 0.85:
@@ -455,11 +455,11 @@ func sparse(quante: int) -> void:
 			_negozio(xf, w, d, 1, 0.0)
 		elif tipo > 0.55: _adobe(xf, w, d)
 		else: _capanna(xf, w, d)
-		if tipo <= 0.85 and _rng.randf() < 0.4:       # il fienile di fianco, un po' piu' indietro
+		if tipo <= 0.85 and _rng.randf() < 0.4:       # the barn alongside, a little further back
 			var of := c + via * (w / 2.0 + _rng.randf_range(5.0, 9.0)) + fuori * _rng.randf_range(2.0, 6.0)
 			if absf(t.ground_height(of.x + via.x * 5.0, of.z + via.z * 5.0) - lo) < 0.6 and absf(t.ground_height(of.x + fuori.x * 10.0, of.z + fuori.z * 10.0) - lo) < 0.8 					and t._road_dist_at(of.x, of.z) > t.rail_offset + 8.0:
 				_fienile(Transform3D(Basis(via, Vector3.UP, fuori), Vector3(of.x, lo, of.z)), 9.0, 11.0)
-		if _rng.randf() < 0.6:       # recinto dietro la casa
+		if _rng.randf() < 0.6:       # corral behind the house
 			var dietro := d / 2.0 + _rng.randf_range(8.0, 14.0)
 			var p0 := c - via * (w / 2.0 + 3.0) + fuori * (d / 2.0 + 0.5); var p1 := c - via * (w / 2.0 + 3.0) + fuori * dietro
 			var p2 := c + via * (w / 2.0 + 3.0) + fuori * dietro; var p3 := c + via * (w / 2.0 + 3.0) + fuori * (d / 2.0 + 0.5)
@@ -472,14 +472,14 @@ func costruisci(rng: RandomNumberGenerator, case_sparse := 0) -> int:
 	_body = StaticBody3D.new()
 	t.add_child(_body)
 	_nomi = NOMI.duplicate()
-	# mescolati, ma SALOON, HOTEL, GENERAL STORE, BANK e SHERIFF ci sono sempre (stanno in fondo: si pescano per primi)
+	# mixed, but SALOON, HOTEL, GENERAL STORE, BANK and SHERIFF are always there (they are at the end: they are drawn first)
 	var primi := _nomi.slice(0, 5); var altri := _nomi.slice(5)
 	for i in range(altri.size() - 1, 0, -1):
 		var j := _rng.randi() % (i + 1)
 		var tmp = altri[i]; altri[i] = altri[j]; altri[j] = tmp
 	_nomi = altri + primi
-	var fronte := t.rail_offset + 4.6          # dove sta la facciata dei negozi
-	# --- sterrato: Main Street fino ai marciapiedi, vie parallele, traverse
+	var fronte := t.rail_offset + 4.6          # where the shop facades stand
+	# --- dirt: Main Street up to the boardwalks, parallel streets, cross streets
 	for lato: float in [-1.0, 1.0]:
 		var m := (t.rail_offset - 0.3 + fronte) / 2.0
 		_terra("terra", mondo(-lungo - 8.0, lato * m), mondo(lungo + 8.0, lato * m), (fronte - t.rail_offset + 0.3) / 2.0, 0.05)
@@ -487,7 +487,7 @@ func costruisci(rng: RandomNumberGenerator, case_sparse := 0) -> int:
 			_terra("terra", mondo(traverse[0] - MEZZA_VIA, lato * l), mondo(traverse[-1] + MEZZA_VIA, lato * l), MEZZA_VIA, 0.07)
 		for s in traverse:
 			_terra("terra", mondo(s, lato * (t.road_half - 0.1)), mondo(s, lato * (VIE[-1] + MEZZA_VIA)), MEZZA_VIA, 0.09)
-	# --- Main Street: negozi sui due lati, staccati solo dalle traverse
+	# --- Main Street: shops on both sides, separated only by the cross streets
 	for lato: float in [-1.0, 1.0]:
 		var s := -lungo + 2.0
 		while s < lungo - 8.0:
@@ -498,16 +498,16 @@ func costruisci(rng: RandomNumberGenerator, case_sparse := 0) -> int:
 				if s < tr + MEZZA_VIA + 1.2 and s + w > tr - MEZZA_VIA - 1.2:
 					s = tr + MEZZA_VIA + 1.3; salta = true
 			if salta: continue
-			# lungo la via si va sempre "a destra della facciata": a sinistra del percorso si conta al contrario
+			# along the street we always go "to the right of the facade": on the left of the route we count the other way
 			var xf := _rif(s if lato < 0.0 else s + w, lato * fronte, u * (1.0 if lato < 0.0 else -1.0), v * lato)
 			_negozio(xf, w, _rng.randf_range(9.0, 13.0), 2 if _rng.randf() < 0.45 else 1, vuoto)
 			s += w + vuoto
-	# --- le file dietro: capanne, adobe, fienili sui due fianchi di ogni via
+	# --- the back rows: cabins, adobe, barns on both sides of every street
 	var cortili := []
 	for lato: float in [-1.0, 1.0]:
 		for iv in VIE.size():
 			var l: float = VIE[iv]
-			for fianco: float in [-1.0, 1.0]:      # -1 verso la Main Street, +1 verso fuori
+			for fianco: float in [-1.0, 1.0]:      # -1 towards Main Street, +1 outwards
 				var rado := 0.45 if (iv == VIE.size() - 1 and fianco > 0.0) else 0.12
 				var s := traverse[0] + MEZZA_VIA + _rng.randf_range(3.0, 6.0)
 				while s < traverse[-1] - MEZZA_VIA - 8.0:
@@ -520,7 +520,7 @@ func costruisci(rng: RandomNumberGenerator, case_sparse := 0) -> int:
 						if s < tr + MEZZA_VIA + 3.0 and s + w > tr - MEZZA_VIA - 3.0:
 							s = tr + MEZZA_VIA + _rng.randf_range(3.0, 5.0); occupato = true
 					if occupato: continue
-					# in fondo alla traversa di mezzo stanno la chiesa e la torre dell'acqua
+					# at the end of the middle cross street stand the church and the water tower
 					if iv == VIE.size() - 1 and fianco > 0.0 and s < 16.0 and s + w > -16.0:
 						s = 16.0; continue
 					if _rng.randf() < rado:
@@ -533,12 +533,12 @@ func costruisci(rng: RandomNumberGenerator, case_sparse := 0) -> int:
 					if tipo > 0.9: _fienile(xf, w, d)
 					elif tipo > 0.62: _adobe(xf, w, d)
 					else: _capanna(xf, w, d)
-					# cortile recintato dietro e ai fianchi (una casa su due)
+					# fenced yard behind and at the sides (one house in two)
 					if _rng.randf() < 0.55:
 						var f0 := lato * (l + fianco * (arretra + 0.5)); var f1 := lato * (l + fianco * (arretra + d + _rng.randf_range(4.0, 7.0)))
 						cortili.append([mondo(s - 2.0, f0), mondo(s - 2.0, f1), mondo(s + w + 2.0, f1), mondo(s + w + 2.0, f0)])
 					s += w + _rng.randf_range(5.0, 11.0)
-	# --- chiesa (a sinistra) e torre dell'acqua (a destra) in fondo alla traversa di mezzo
+	# --- church (on the left) and water tower (on the right) at the end of the middle cross street
 	var fondo: float = VIE[-1] + MEZZA_VIA + 5.0
 	_chiesa(_rif(-4.0, -fondo, u, -v))
 	if Scenery.exists("desert_western_watertower"):
@@ -552,7 +552,7 @@ func costruisci(rng: RandomNumberGenerator, case_sparse := 0) -> int:
 		ingombri.append([p, 6.0])
 	for c in cortili:
 		_staccionata(c)
-	# un recinto per i cavalli a ogni capo del paese
+	# a horse corral at each end of the town
 	for capo: float in [-1.0, 1.0]:
 		var s0 := capo * (lungo + 2.0); var s1 := capo * (lungo + 18.0)
 		var l0 := -capo * 20.0; var l1 := -capo * 39.0
@@ -560,7 +560,7 @@ func costruisci(rng: RandomNumberGenerator, case_sparse := 0) -> int:
 		_arco(capo * (lungo + 10.0), 1.0)
 	if case_sparse > 0:
 		sparse(case_sparse)
-	# --- si disegna: una mesh per materiale
+	# --- drawing: one mesh per material
 	var assi: Texture2D = load("res://assets/western/planks.png")
 	var scandole: Texture2D = load("res://assets/western/shingles.png")
 	var colori := {

@@ -1,44 +1,44 @@
 class_name ItalianLakes
 extends Mountain
-## ITALIAN LAKES (4/12/2026, Stefano: "il secondo, i laghi del nord Italia: un giro attorno al lago con i paesini
-## tipici del nord Italia"). Mappa tracks/lago.txt, in senso orario: il lago e' dentro il giro (a destra), colline
-## boscose fuori, due paesi delle nostre case sulla riva (il lungolago della partenza e quello di meta' giro).
+## ITALIAN LAKES (4/12/2026, Stefano: "the second one, the lakes of northern Italy: a lap around the lake with the typical
+## villages of northern Italy"). Map tracks/lago.txt, clockwise: the lake is inside the lap (on the right), wooded
+## hills outside, two villages of our own houses on the shore (the start's lakefront and the one at half lap).
 
-## 9/12: strade secondarie (taglio, stradine). Caricata per percorso: niente class_name nuovo da registrare.
+## 9/12: side roads (shortcut, little streets). Loaded by path: no new class_name to register.
 const StradinaLib := preload("res://scripts/stradina.gd")
 
 const LAGO := 0.0             # quota dell'acqua
-## 9/12/2026 (Stefano, mappa segnata sulla minimappa 1400 px, lato 1664 m): partenza nuova a sud-ovest, il paese di
-## sud-ovest con le case anche sul lato del lago, a nord la pista passa IN MEZZO al paese su una strada nuova (GIALLA)
-## e la vecchia strada del lungolago (VERDE) diventa il taglio, stretta, una corsia per senso di marcia.
+## 9/12/2026 (Stefano, map marked on the 1400 px minimap, 1664 m side): new start in the south-west, the south-west
+## village with houses on the lake side too, in the north the track passes THROUGH the village on a new (YELLOW) road
+## and the old lakefront road (GREEN) becomes the shortcut, narrow, one lane per direction.
 const PX := 1664.0 / 1400.0
 const PARTENZA_PX := Vector2(565, 950)
-const PAESE_SO_PX := Vector2(270, 770)        # il paese di sud-ovest va dalla partenza fin qui
+const PAESE_SO_PX := Vector2(270, 770)        # the south-west village goes from the start up to here
 const GIALLA_PX := [Vector2(550, 390), Vector2(592, 348), Vector2(650, 333), Vector2(760, 330), Vector2(840, 325),
 	Vector2(897, 342), Vector2(929, 388), Vector2(945, 445)]
-const VERDE_MEZZA := 3.6       # il taglio: due corsie da 3,2 m piu' i bordi
-const STRADINE := [0.3, 0.55, 0.8]   # dove partono le stradine del paese nord (frazioni della strada gialla)
+const VERDE_MEZZA := 3.6       # the shortcut: two 3.2 m lanes plus the edges
+const STRADINE := [0.3, 0.55, 0.8]   # where the little streets of the north village start (fractions of the yellow road)
 const STRADINA_MEZZA := 2.4
-const PAESE_NORD := 80.0       # il paese nord arriva fin qui a sinistra (nord) della strada gialla (m)
-## 4/12/2026 sera (kit Italian Lakes nostro): ville e case di paese ocra, gialle e rosa coi tetti di coppi
+const PAESE_NORD := 80.0       # the north village reaches up to here on the left (north) of the yellow road (m)
+## 4/12/2026 evening (our own Italian Lakes kit): ochre, yellow and pink villas and village houses with clay-tile roofs
 const CASE := ["villa_lago", "casa_lago", "casa_lago"]
 
-var _riva := PackedVector2Array()   # la riva del lago vista dall'alto, per sapere se un punto e' dentro (lago) o fuori
-var verde := PackedVector3Array()   # il taglio (la vecchia strada del lungolago), un punto ogni 2 m
-var _verde2 := PackedVector2Array() # la stessa, com'era nella mappa (un punto al metro)
-var _vecchia := PackedVector2Array()   # il giro vecchio (ogni 8 m): la riva dove non si cambia niente
-var stradine: Array = []            # [PackedVector3Array] le stradine del paese nord, dalla gialla alla verde
-var _ka := -1                       # dove la gialla lascia il giro vecchio (e parte il taglio)
-var _kb := -1                       # dove la gialla torna sul giro vecchio (e finisce il taglio)
-var _k_so := Vector2i(-1, -1)       # il paese di sud-ovest, dal campione al campione
-var _nord := PackedVector2Array()   # il paese nord visto dall'alto (gialla spostata a nord, verde all'indietro)
+var _riva := PackedVector2Array()   # the lake shore seen from above, to know whether a point is inside (lake) or outside
+var verde := PackedVector3Array()   # the shortcut (the old lakefront road), one point every 2 m
+var _verde2 := PackedVector2Array() # the same, as it was in the map (one point per metre)
+var _vecchia := PackedVector2Array()   # the old lap (every 8 m): the shore where nothing changes
+var stradine: Array = []            # [PackedVector3Array] the little streets of the north village, from the yellow to the green
+var _ka := -1                       # where the yellow leaves the old lap (and the shortcut starts)
+var _kb := -1                       # where the yellow returns to the old lap (and the shortcut ends)
+var _k_so := Vector2i(-1, -1)       # the south-west village, from sample to sample
+var _nord := PackedVector2Array()   # the north village seen from above (yellow moved north, green backwards)
 var _nord_largo := PackedVector2Array()
-var _rado: Array = []               # punti della verde e delle stradine ogni 6 m, per le distanze
+var _rado: Array = []               # points of the green and of the little streets every 6 m, for distances
 
 
 func _init() -> void:
 	super()
-	usura = 0.6   # 6/12 (Stefano): asfalto molto rovinato, ma 0.6 e' il massimo ("0.9 mi sembra davvero esagerato", range 0.3-0.6)
+	usura = 0.6   # 6/12 (Stefano): very worn asphalt, but 0.6 is the maximum ("0.9 seems really excessive to me", range 0.3-0.6)
 	layout_id = "lago"
 	rng_seed = 3131
 	noise_seed = 31
@@ -67,8 +67,8 @@ func build_steps() -> Array:
 	]
 
 
-## Dentro la riva il fondo del lago, fuori colline che salgono allontanandosi. 9/12: davanti al paese di sud-ovest,
-## dalla parte del lago, una striscia di terra bassa per la fila di case sul lago.
+## Inside the shore the bottom of the lake, outside hills that rise moving away. 9/12: in front of the south-west village,
+## on the lake side, a strip of low land for the row of houses on the lake.
 func _natural(x: float, z: float) -> float:
 	if _riva.is_empty():
 		_fai_riva()
@@ -97,15 +97,15 @@ func _build_lake() -> void:
 func _build_villages() -> void:
 	var n := pts.size()
 	var f := func(k: int) -> float: return float((k - start_i + n) % n) / n
-	# sud-ovest: fuori dal giro (sinistra) due file come prima; 9/12 anche una fila sul lago (destra), lasciando il
-	# posto per il pontile a meta' paese
+	# south-west: outside the lap (left) two rows as before; 9/12 also a row on the lake (right), leaving
+	# room for the jetty at the middle of the village
 	var so0: float = f.call(_k_so.x); var so1: float = f.call(_k_so.y)
 	if so1 < so0: so1 += 1.0
 	var mezzo := (so0 + so1) / 2.0
 	_paese(so0, so1, CASE, [-1.0], 2, 3.0, Vector2(2.0, 6.0))
 	_paese(so0, mezzo - 0.006, CASE, [1.0], 1, 3.0, Vector2(2.0, 6.0))
 	_paese(mezzo + 0.006, so1, CASE, [1.0], 1, 3.0, Vector2(2.0, 6.0))
-	# nord: case ai due lati della strada gialla (si passa in mezzo al paese), fuori dalle stradine e dal taglio
+	# north: houses on both sides of the yellow road (you pass through the middle of the village), away from the little streets and the shortcut
 	var n0: float = f.call(_ka); var n1: float = f.call(_kb)
 	if n1 < n0: n1 += 1.0
 	var libero := func(x: float, z: float, r: float) -> bool: return _vicino_rado(Vector2(x, z)) > r + 3.5
@@ -114,13 +114,13 @@ func _build_villages() -> void:
 	_giardini()
 
 
-## 4/12 sera (kit Italian Lakes): a ogni paese un pontile di legno che entra nel lago e qualche barca a remi ormeggiata.
-## Si cerca, a meta' paese, il punto dell'acqua (a destra della strada, verso il lago) dove il fondo e' sotto il pelo.
+## 4/12 evening (Italian Lakes kit): at every village a wooden jetty that goes into the lake and a few moored rowing boats.
+## At the middle of the village, the water point is searched for (to the right of the road, towards the lake) where the bottom is under the surface.
 func _porticciolo() -> void:
 	var n := pts.size()
 	var pontile := load("res://arte/piante_nostre/pontile.tscn") as PackedScene
 	var barca := load("res://arte/piante_nostre/barca.tscn") as PackedScene
-	# a meta' del paese di sud-ovest (il paese nord ora sta lontano dall'acqua: c'e' il lungolago davanti)
+	# at the middle of the south-west village (the north village is now far from the water: the lakefront is in front of it)
 	for p in [_k(_k_so.x + int(((_k_so.y - _k_so.x + n) % n) / 2.0))]:
 		var k: int = p
 		var dentro := _right(k)
@@ -131,7 +131,7 @@ func _porticciolo() -> void:
 				riva = Vector3(q.x, LAGO, q.z); break
 		if riva == Vector3.INF:
 			continue
-		var base := Basis.looking_at(dentro, Vector3.UP)   # -z del pontile = verso il lago
+		var base := Basis.looking_at(dentro, Vector3.UP)   # -z of the jetty = towards the lake
 		var pt := pontile.instantiate() as Node3D
 		pt.transform = Transform3D(base, riva - dentro * 1.0 + Vector3.DOWN * 0.3); add_child(pt)
 		var lato := base.x
@@ -147,7 +147,7 @@ func _plant_ok(x: float, z: float, h: float) -> bool:
 	return h > LAGO + 1.5 and _kit_ok(x, z)
 
 
-## 9/12: niente alberi, pali o case sul taglio, sulle stradine e in mezzo al paese nord.
+## 9/12: no trees, poles or houses on the shortcut, on the little streets and in the middle of the north village.
 func _kit_ok(x: float, z: float) -> bool:
 	var p := Vector2(x, z)
 	if not _nord.is_empty() and Geometry2D.is_point_in_polygon(p, _nord): return false
@@ -175,7 +175,7 @@ func menu_camera(t: float) -> Array:
 	return [c + Vector3(sin(t) * 380, 110, cos(t) * 380), c + Vector3(0, 10, 0)]
 
 
-# ---------- 9/12/2026: partenza nuova, strada gialla nel paese nord, taglio sul lungolago ----------
+# ---------- 9/12/2026: new start, yellow road in the north village, shortcut on the lakefront ----------
 
 static func _m(p: Vector2) -> Vector2:
 	return (p - Vector2(700, 700)) * PX
@@ -189,8 +189,8 @@ static func _vicino_i(lista: Array[Vector2], p: Vector2) -> int:
 	return meglio
 
 
-## Il giro della mappa (un punto al metro): il pezzo fra i due capi della strada gialla diventa la strada gialla, e il
-## pezzo vecchio si tiene a parte per il taglio. Le pendenze della mappa restano dov'erano (la gialla e' piana).
+## The map's lap (one point per metre): the piece between the two ends of the yellow road becomes the yellow road, and the
+## old piece is kept aside for the shortcut. The map's grades stay where they were (the yellow road is flat).
 func _ritocca_tracciato(raw: Array[Vector2]) -> Array[Vector2]:
 	var n := raw.size()
 	for j in range(0, n, 8): _vecchia.append(raw[j])
@@ -201,7 +201,7 @@ func _ritocca_tracciato(raw: Array[Vector2]) -> Array[Vector2]:
 	while i != ib:
 		_verde2.append(raw[i]); i = (i + 1) % n
 	_verde2.append(raw[ib])
-	# la gialla: Catmull-Rom per i punti del disegno, attaccata in tangenza al giro ai due capi
+	# the yellow road: Catmull-Rom through the points of the drawing, joined tangentially to the lap at the two ends
 	var guida: Array[Vector2] = [raw[(ia - 40 + n) % n], raw[ia]]
 	for j in range(1, GIALLA_PX.size() - 1): guida.append(_m(GIALLA_PX[j]))
 	guida.append(raw[ib]); guida.append(raw[(ib + 40) % n])
@@ -212,7 +212,7 @@ func _ritocca_tracciato(raw: Array[Vector2]) -> Array[Vector2]:
 		for q in passi:
 			var t := float(q) / passi; var t2 := t * t; var t3 := t2 * t
 			fitta.append(0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3))
-	# un punto al metro, come la mappa
+	# one point per metre, like the map
 	var gialla: Array[Vector2] = [fitta[0]]
 	var resto := 0.0
 	for j in range(1, fitta.size()):
@@ -223,8 +223,8 @@ func _ritocca_tracciato(raw: Array[Vector2]) -> Array[Vector2]:
 			gialla.append(q)
 			fitta[j - 1] = q; seg = fitta[j] - q; l = seg.length(); resto = 0.0
 		resto += l
-	# il giro nuovo: gialla + il resto del giro, poi ruotato perche' cominci dove cominciava (le pendenze sono per
-	# frazione del giro)
+	# the new lap: yellow road + the rest of the lap, then rotated so that it starts where it used to (the grades are by
+	# fraction of the lap)
 	var nuovo: Array[Vector2] = []; var pend := PackedFloat32Array()
 	for q in gialla:
 		nuovo.append(q); pend.append(0.0)
@@ -236,7 +236,7 @@ func _ritocca_tracciato(raw: Array[Vector2]) -> Array[Vector2]:
 	for j in nuovo.size():
 		giro.append(nuovo[(j0 + j) % nuovo.size()]); gr.append(pend[(j0 + j) % nuovo.size()])
 	layout.grades = gr
-	print("[lakes] strada gialla %d m al posto di %d m del lungolago (giro %d -> %d m)" % [gialla.size(), _verde2.size(), n, giro.size()])
+	print("[lakes] yellow road %d m instead of %d m of lakefront (lap %d -> %d m)" % [gialla.size(), _verde2.size(), n, giro.size()])
 	return giro
 
 
@@ -249,13 +249,13 @@ func _make_road_line() -> void:
 	_k_so = Vector2i(start_i, nearest(Vector3(so.x, 0, so.y)))
 	_ka = nearest(Vector3(_verde2[0].x, 0, _verde2[0].y))
 	_kb = nearest(Vector3(_verde2[_verde2.size() - 1].x, 0, _verde2[_verde2.size() - 1].y))
-	# il taglio: un punto ogni 2 m, alla quota della strada (il lungolago e' piano)
+	# the shortcut: one point every 2 m, at the road's height (the lakefront is flat)
 	var ya := pts[_ka].y; var yb := pts[_kb].y
 	verde.clear()
 	for j in range(0, _verde2.size(), 2):
 		var u := float(j) / (_verde2.size() - 1)
 		verde.append(Vector3(_verde2[j].x, lerpf(ya, yb, smoothstep(0.0, 1.0, u)), _verde2[j].y))
-	# le stradine: dalla gialla alla verde, quasi dritte, una ogni frazione di STRADINE
+	# the little streets: from the yellow to the green, almost straight, one at each fraction of STRADINE
 	stradine.clear()
 	var lungo := (_kb - _ka + n) % n
 	for fr: float in STRADINE:
@@ -268,7 +268,7 @@ func _make_road_line() -> void:
 		var a := verde[vi]
 		var linea := PackedVector3Array()
 		var passi := maxi(int(vd / 2.0), 2)
-		var storto := _right(k).cross(Vector3.UP) * 6.0 * (1.0 if fr < 0.5 else -1.0)   # una piega leggera, non a righello
+		var storto := _right(k).cross(Vector3.UP) * 6.0 * (1.0 if fr < 0.5 else -1.0)   # a slight bend, not ruler-straight
 		for q in passi + 1:
 			var t := float(q) / passi
 			var p := da.lerp(a, t) + storto * sin(t * PI)
@@ -279,7 +279,7 @@ func _make_road_line() -> void:
 	for j in range(0, verde.size(), 3): _rado.append(Vector2(verde[j].x, verde[j].z))
 	for l: PackedVector3Array in stradine:
 		for j in range(0, l.size(), 3): _rado.append(Vector2(l[j].x, l[j].z))
-	# il paese nord visto dall'alto: dalla gialla spostata a nord di PAESE_NORD m, indietro lungo la verde
+	# the north village seen from above: from the yellow moved north by PAESE_NORD m, back along the green
 	_nord.clear(); _nord_largo.clear()
 	for j in range(0, lungo + 1, 4):
 		var k := _k(_ka + j)
@@ -287,11 +287,11 @@ func _make_road_line() -> void:
 		p = pts[k] - _right(k) * (PAESE_NORD + 45.0); _nord_largo.append(Vector2(p.x, p.z))
 	for j in range(verde.size() - 1, -1, -2):
 		_nord.append(Vector2(verde[j].x, verde[j].z)); _nord_largo.append(Vector2(verde[j].x, verde[j].z))
-	print("[lakes] partenza al campione %d, taglio %d m dal %d al %d, %d stradine" % [start_i, verde.size() * 2, _ka, _kb, stradine.size()])
+	print("[lakes] start at sample %d, shortcut %d m from %d to %d, %d little streets" % [start_i, verde.size() * 2, _ka, _kb, stradine.size()])
 
 
-## La riva del lago: il giro, ma a nord lungo il taglio (la strada vecchia) e davanti al paese di sud-ovest 30 m piu'
-## in dentro (la striscia per le case sul lago).
+## The lake shore: the lap, but in the north along the shortcut (the old road) and in front of the south-west village 30 m further
+## in (the strip for the houses on the lake).
 func _fai_riva() -> void:
 	var n := pts.size()
 	_riva.clear()
@@ -302,7 +302,7 @@ func _fai_riva() -> void:
 		var p := pts[k]
 		var c := (k - _k_so.x + n) % n; var tot := float((_k_so.y - _k_so.x + n) % n)
 		if c <= tot:
-			# la striscia si allarga e si stringe ai due capi del paese
+			# the strip widens and narrows at the two ends of the village
 			p += _right(k) * 30.0 * smoothstep(0.0, 0.12, c / tot) * smoothstep(0.0, 0.12, 1.0 - c / tot)
 		_riva.append(Vector2(p.x, p.z))
 
@@ -313,8 +313,8 @@ func _vicino_rado(p: Vector2) -> float:
 	return sqrt(d)
 
 
-## Il terreno del paese nord, del taglio e delle stradine: piano alla quota del lungolago, sistemato DOPO le scarpate
-## della strada (come ad Alpine); vicino all'asfalto della gialla comanda il suo letto.
+## The ground of the north village, of the shortcut and of the little streets: flat at the lakefront height, arranged AFTER the embankments
+## of the road (as in Alpine); near the asphalt of the yellow road its bed rules.
 var _spianato := false
 
 func _terrain_chunk(x0: int, z0: int, mat: Material) -> ArrayMesh:
@@ -343,7 +343,7 @@ func _spiana() -> void:
 			var w := 1.0 - smoothstep(VERDE_MEZZA + 3.0, VERDE_MEZZA + 16.0, dv)
 			if Geometry2D.is_point_in_polygon(p, _nord): w = 1.0
 			elif Geometry2D.is_point_in_polygon(p, _nord_largo):
-				# fra il paese e le colline: si sale piano
+				# between the village and the hills: a gentle climb
 				var i := gz * _gw + gx
 				w = maxf(w, 1.0 - smoothstep(PAESE_NORD - 10.0, PAESE_NORD + 45.0, _road_d[i]))
 			if w <= 0.0: continue
@@ -352,10 +352,10 @@ func _spiana() -> void:
 			w *= smoothstep(flat_r, flat_r + 8.0, _road_d[i])
 			_heights[i] = lerpf(_heights[i], quota, w)
 			quanti += 1
-	print("[lakes] terreno del paese nord spianato: %d vertici" % quanti)
+	print("[lakes] north village ground flattened: %d vertices" % quanti)
 
 
-## Guardrail: aperture dove escono il taglio e le stradine, con i capi svasati.
+## Guardrail: openings where the shortcut and the little streets come out, with flared ends.
 var _aperture: Array[Vector3] = []
 
 func _build_rails() -> void:
@@ -374,20 +374,20 @@ func _build_rails() -> void:
 		return false)
 
 
-## Il taglio sul lungolago (due corsie strette con la mezzeria tratteggiata), un muretto basso dalla parte del lago e
-## le stradine del paese.
+## The lakefront shortcut (two narrow lanes with a dashed centre line), a low wall on the lake side and
+## the little streets of the village.
 func _costruisci_verde() -> void:
 	StradinaLib.costruisci(self, verde, VERDE_MEZZA, "Lungolago", true)
 	for i in stradine.size():
 		StradinaLib.costruisci(self, stradine[i], STRADINA_MEZZA, "Stradina%d" % i, false, Color(1.15, 1.12, 1.08))
-	# muretto di pietra sul lago (alto 0,7 m), con la collisione
+	# stone wall on the lake (0.7 m tall), with collision
 	var pietra := CarModel.mat(Color(0.7, 0.66, 0.58), Color.BLACK, 0.0, 0.0, 0.95)
 	var corpo := StaticBody3D.new(); corpo.name = "MurettoLungolago"; add_child(corpo)
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for j in range(0, verde.size() - 2, 2):
 		var a := verde[j]; var b := verde[j + 2]
 		var dx := Vector3(-(b.z - a.z), 0, b.x - a.x).normalized()
-		# il muretto sta dalla parte del lago
+		# the wall is on the lake side
 		var prova := (a + b) / 2.0 + dx * 12.0
 		var lato := 1.0 if Geometry2D.is_point_in_polygon(Vector2(prova.x, prova.z), _riva) else -1.0
 		var c := (a + b) / 2.0 + dx * lato * (VERDE_MEZZA + 1.3)
@@ -407,7 +407,7 @@ func _costruisci_verde() -> void:
 	add_child(mi)
 
 
-## Qualche giardino nel paese nord: siepi e alberelli dove non ci sono case ne' strade.
+## A few gardens in the north village: hedges and small trees where there are no houses or roads.
 func _giardini() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 3132
 	var space := get_world_3d().direct_space_state
@@ -423,7 +423,7 @@ func _giardini() -> void:
 		if _road_dist_at(p.x, p.y) < rail_offset + 2.5 or _vicino_rado(p) < VERDE_MEZZA + 2.5: continue
 		var h := ground_height(p.x, p.y)
 		q.transform = Transform3D(Basis.IDENTITY, Vector3(p.x, h + 3.0, p.y))
-		if not space.intersect_shape(q, 1).is_empty(): continue   # una casa
+		if not space.intersect_shape(q, 1).is_empty(): continue   # a house
 		var tipo: String = ["nostro_cespuglio", "nostro_cespuglio", "nostro_cipresso", "nostro_albero"][rng.randi() % 4]
 		posa[tipo].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(p.x, h - 0.05, p.y)))
 		messi += 1

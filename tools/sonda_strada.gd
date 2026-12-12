@@ -1,12 +1,12 @@
 extends Node
-## SONDA DELLA CARREGGIATA (4/12/2026, Stefano: "la tua macchina si stava scontrando contro qualcosa di invisibile...
-## eliminarle totalmente"). Costruisce il circuito come in gara e percorre tutta la strada:
-##  1) per ogni campione del tracciato e ogni corsia (da -7 a +7 m) tira un raggio dall'alto e guarda cosa tocca per
-##     primo: se e' il terreno sopra l'asfalto (gobba invisibile o erba che buca la strada) lo segnala;
-##  2) a 0,35 m e 0,9 m sopra l'asfalto tira raggi in avanti verso il campione dopo: qualunque cosa colpisca (muro,
-##     scatola, cartello, pezzo di strada storto) e' un ostacolo sulla carreggiata.
-##  3) segnala i gradini dell'asfalto (salti di quota > 6 cm fra due punti vicini).
-## Uso: Godot_console.exe --headless --path <progetto> res://tools/sonda_strada.tscn -- --level=coast
+## CARRIAGEWAY PROBE (4/12/2026, Stefano: "your car was crashing into something invisible...
+## remove them completely"). Builds the circuit as in the race and drives along the whole road:
+##  1) for every track sample and every lane (from -7 to +7 m) it casts a ray from above and looks at what it hits
+##     first: if it is terrain above the asphalt (an invisible hump or grass poking through the road) it reports it;
+##  2) at 0.35 m and 0.9 m above the asphalt it casts rays forward towards the next sample: whatever they hit (wall,
+##     box, sign, crooked piece of road) is an obstacle on the carriageway.
+##  3) it reports the steps in the asphalt (height jumps > 6 cm between two nearby points).
+## Use: Godot_console.exe --headless --path <project> res://tools/sonda_strada.tscn -- --level=coast
 var livello := "coast"
 
 func _nome(o: Object) -> String:
@@ -42,10 +42,10 @@ func _ready() -> void:
 			var rq := PhysicsRayQueryParameters3D.create(a + Vector3(0, 30, 0), a - Vector3(0, 30, 0))
 			var h := spazio.intersect_ray(rq)
 			if h.is_empty():
-				buchi += 1; print("[BUCO] nessuna superficie a %s" % a.round()); continue
+				buchi += 1; print("[BUCO] no surface at %s" % a.round()); continue
 			var y: float = h.position.y
 			if h.collider != corpo_strada:
-				# cosa c'e' sopra l'asfalto? cerco l'asfalto sotto
+				# what is above the asphalt? I look for the asphalt underneath
 				rq.exclude = [h.rid]
 				var h2 := spazio.intersect_ray(rq)
 				var sopra: float = y - (h2.position.y if not h2.is_empty() else y)
@@ -54,17 +54,17 @@ func _ready() -> void:
 						buchi += 1
 						var su := PhysicsRayQueryParameters3D.create(a - Vector3(0, 30, 0), a + Vector3(0, 30, 0)); su.exclude = [h.rid]
 						var h3 := spazio.intersect_ray(su)
-						print("[BUCO] niente asfalto a %s (prima: %s a %.2f; dal basso: %s)" % [a.round(), _nome(h.collider), y, ("%s a %.2f" % [_nome(h3.collider), h3.position.y]) if not h3.is_empty() else "niente"])
+						print("[BUCO] no asphalt at %s (first: %s at %.2f; from below: %s)" % [a.round(), _nome(h.collider), y, ("%s at %.2f" % [_nome(h3.collider), h3.position.y]) if not h3.is_empty() else "nothing"])
 				elif sopra > 0.03:
 					gobbe += 1
 					if gobbe <= 60 or sopra > 0.3:
-						print("[GOBBA] %s %.2f m sopra l'asfalto a %s (wp ~%d, lat %d)" % [_nome(h.collider), sopra, a.round(), i, lat])
+						print("[GOBBA] %s %.2f m above the asphalt at %s (wp ~%d, lat %d)" % [_nome(h.collider), sopra, a.round(), i, lat])
 				y = h2.position.y if not h2.is_empty() else y
 			if absf(lat) <= 6 and not is_nan(prec) and absf(y - prec) > 0.06:
 				gradini += 1
-				if gradini <= 40: print("[GRADINO] %.2f m fra corsie a %s (wp ~%d, lat %d)" % [y - prec, a.round(), i, lat])
+				if gradini <= 40: print("[GRADINO] %.2f m between lanes at %s (wp ~%d, lat %d)" % [y - prec, a.round(), i, lat])
 			prec = y
-			# raggi in avanti all'altezza del paraurti e del parabrezza
+			# forward rays at bumper and windscreen height
 			if absf(lat) <= 6:
 				for alt in [0.35, 0.9]:
 					var b := q + dx * lat
@@ -77,6 +77,6 @@ func _ready() -> void:
 					visti[chiave] = true
 					ostacoli += 1
 					var vis := (hf.collider as Node).find_children("*", "GeometryInstance3D", true, false).size()
-					print("[OSTACOLO] %s a %s (wp ~%d, lat %d, alt %.2f) mesh nel corpo %d" % [_nome(hf.collider), (hf.position as Vector3).round(), i, lat, alt, vis])
-	print("[SONDA] %s: %d campioni, %d gobbe di terreno, %d gradini, %d buchi, %d ostacoli in avanti" % [livello, n, gobbe, gradini, buchi, ostacoli])
+					print("[OSTACOLO] %s at %s (wp ~%d, lat %d, alt %.2f) meshes in the body %d" % [_nome(hf.collider), (hf.position as Vector3).round(), i, lat, alt, vis])
+	print("[SONDA] %s: %d samples, %d terrain humps, %d steps, %d holes, %d forward obstacles" % [livello, n, gobbe, gradini, buchi, ostacoli])
 	get_tree().quit()

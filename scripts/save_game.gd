@@ -10,7 +10,7 @@ const FILE := "user://partita.cfg"
 const START_MONEY := 2000
 ## Fresh starts ordered by Stefano: a game saved before the latest one is set aside (copied to
 ## OLD_FILE, nothing is deleted) and the player starts again from the garage with START_MONEY and
-## no reputation. 1 = v0.28, 22/11/2026 ("azzeriamo tutti i risultati ... ricominciare da capo").
+## no reputation. 1 = v0.28, 22/11/2026 ("let's reset all the results ... start again from scratch").
 const NEW_GAME := 1
 const OLD_FILE := "user://partita-prima-del-riavvio-%d.cfg"
 
@@ -26,14 +26,14 @@ static var money := START_MONEY
 static var reputation := 0
 ## Position in Main.CAMPAIGN of the next race.
 static var race_index := 0
-## 4/12 sera (Stefano): circuiti vinti (id di Main.CAMPAIGN), aprono i successivi (Main.unlocked).
+## 4/12 evening (Stefano): circuits won (ids from Main.CAMPAIGN), they unlock the next ones (Main.unlocked).
 static var wins: Array = []
 ## Driving aids (v0.28): ABS and TCS, switched with R and T in the race; on in a new game.
 static var abs_on := true
-## 10/12/2026 (Stefano): il nome del giocatore, chiesto all'inizio di una nuova partita (title.gd) e usato in tutto il
-## gioco al posto di YOU. Vuoto = ancora da chiedere (anche nei salvataggi di prima, che non l'avevano).
+## 10/12/2026 (Stefano): the player's name, asked at the start of a new game (title.gd) and used throughout the
+## game instead of YOU. Empty = still to be asked (in older saves too, which did not have it).
 static var player_name := ""
-## 10/12: file del salvataggio; le prove possono usarne un altro con --partita=user://prova.cfg (quello vero non si tocca)
+## 10/12: save file; the tests can use another one with --partita=user://prova.cfg (the real one is not touched)
 static var file := FILE
 static var tcs_on := true
 static var _loaded := false
@@ -73,7 +73,7 @@ static func load_game() -> void:
 
 
 static func _scegli_file() -> void:
-	# 10/12: le prove automatiche non scrivono piu' il salvataggio vero di Stefano (prima soldi e vittorie finivano li')
+	# 10/12: the automatic tests no longer write Stefano's real save (before, money and wins ended up there)
 	if OS.get_cmdline_user_args().has("--autotest"): file = "user://partita-prove.cfg"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--partita="): file = a.substr(10)
@@ -97,8 +97,8 @@ static func save_game() -> void:
 	cfg.save(file)
 
 
-## 10/12: nome del giocatore, intero o corto come gli avversari in classifica ("Stefano Rossi" -> "S. ROSSI", una parola
-## sola resta com'e'). Senza nome: YOU.
+## 10/12: the player's name, full or short like the rivals in the standings ("Stefano Rossi" -> "S. ROSSI", a single
+## word stays as it is). Without a name: YOU.
 static func nome_giocatore(intero: bool) -> String:
 	var n := player_name.strip_edges()
 	if n == "": return "YOU"

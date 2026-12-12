@@ -1,31 +1,31 @@
 class_name Meteo
-## METEO IN GARA, parte 1 (5/12/2026, Stefano). Prima di ogni gara si decide se c'e' brutto tempo, come col dado:
-## ogni circuito ha la sua probabilita' (BASE); a ogni gara la percentuale si sposta a caso di 0-10 punti in su o in
-## giu' ("in questa gara il 5% ma nella prossima sara' il 2%, il range non lo allarghiamo mai sopra al 10%"), poi si
-## tira un dado da 100: se esce la soglia o meno, piove (o nevica). Es. New Delhi 60%: spostamento -5 -> soglia 55,
-## dado 1-55 = pioggia.
-## Tre cieli che si riconoscono subito (shaders/cielo_meteo.gdshader): sereno azzurro con poche nuvole bianche,
-## pioggia grigio scuro con nuvole quasi nere, neve grigio con nuvole grigie. Col cielo coperto la luce cala: sole
-## molto piu' debole, ombre leggere, foschia grigia, colori spenti.
-## Parte 1 = solo l'aspetto: l'aderenza delle auto non cambia ancora (parte 2: aderenza, pioggia e neve che cadono,
-## asfalto bagnato o innevato).
-## PARTE 2 (6/12/2026 sera): aderenza delle gomme piu' bassa (ADERENZA, per tutte le auto in gara, e gli avversari
-## rallentano in curva in proporzione), pioggia o neve che cadono intorno alla telecamera, asfalto bagnato (scuro,
-## lucido, pozzanghere) o innevato, e col tempo da neve anche il terreno bianco.
-## Prova senza dado: -- --meteo=sereno|pioggia|neve   (aderenza a mano: -- --aderenza=0.7)
+## RACE WEATHER, part 1 (5/12/2026, Stefano). Before every race it is decided whether the weather is bad, as with a dice:
+## every circuit has its own probability (BASE); at every race the percentage moves randomly by 0-10 points up or
+## down ("in this race 5% but in the next it will be 2%, we never widen the range above 10%"), then a
+## 100-sided dice is rolled: if it comes up at the threshold or below, it rains (or snows). E.g. New Delhi 60%: shift -5 -> threshold 55,
+## dice 1-55 = rain.
+## Three skies that are recognised at once (shaders/cielo_meteo.gdshader): clear blue with a few white clouds,
+## rain dark grey with almost black clouds, snow grey with grey clouds. With an overcast sky the light drops: the sun
+## much weaker, light shadows, grey haze, dull colours.
+## Part 1 = only the look: the cars' grip does not change yet (part 2: grip, falling rain and snow,
+## wet or snowy asphalt).
+## PART 2 (6/12/2026 evening): lower tyre grip (ADERENZA, for all the cars in the race, and the rivals
+## slow down in corners in proportion), rain or snow falling around the camera, wet asphalt (dark,
+## glossy, puddles) or snowy, and with snowy weather the terrain white too.
+## Test without the dice: -- --meteo=sereno|pioggia|neve   (grip by hand: -- --aderenza=0.7)
 const SERENO := "sereno"
 const PIOGGIA := "pioggia"
 const NEVE := "neve"
-## circuito (come in Main.make_level) -> [probabilita' %, che cosa cade]. Route 66 e Puerto Rico mai.
+## circuit (as in Main.make_level) -> [probability %, what falls]. Route 66 and Puerto Rico never.
 const BASE := {
 	"delhi": [60, PIOGGIA],
 	"finland": [60, NEVE],
-	"riviera": [10, PIOGGIA],   # 6/12: Costa Azzurra, quasi sempre sole (da confermare con Stefano)
-	"isleofman": [45, PIOGGIA],   # 6/12: Isola di Man, piove spesso (da confermare con Stefano)
-	"greece": [10, PIOGGIA],   # 6/12: Grecia, quasi sempre sole (da confermare con Stefano)
+	"riviera": [10, PIOGGIA],   # 6/12: Côte d'Azur, almost always sunny (to be confirmed with Stefano)
+	"isleofman": [45, PIOGGIA],   # 6/12: Isle of Man, it rains often (to be confirmed with Stefano)
+	"greece": [10, PIOGGIA],   # 6/12: Greece, almost always sunny (to be confirmed with Stefano)
 	"tokyo": [30, PIOGGIA],
-	"dubai": [15, PIOGGIA],   # 6/12 sera: Dubai, sole quasi sempre (da confermare con Stefano)
-	"sydney": [15, PIOGGIA],   # 6/12 sera: Sydney, quasi sempre sole (da confermare con Stefano)   # 6/12: Tokyo in primavera (da confermare con Stefano)
+	"dubai": [15, PIOGGIA],   # 6/12 evening: Dubai, sunny almost always (to be confirmed with Stefano)
+	"sydney": [15, PIOGGIA],   # 6/12 evening: Sydney, almost always sunny (to be confirmed with Stefano)   # 6/12: Tokyo in spring (to be confirmed with Stefano)
 	"lakes": [30, PIOGGIA],
 	"night": [30, PIOGGIA],
 	"mountain": [40, NEVE],
@@ -34,10 +34,10 @@ const BASE := {
 	"desert": [0, PIOGGIA],
 }
 const SPOSTAMENTO_MAX := 10
-## Aderenza delle gomme col tempo della gara (1 = asciutto).
+## Tyre grip with the race's weather (1 = dry).
 const ADERENZA := {SERENO: 1.0, PIOGGIA: 0.8, NEVE: 0.65}
 
-## Colori dei cieli: zenit, orizzonte, nuvole illuminate, nuvole in ombra, copertura (piu' bassa = piu' nuvole), sole.
+## Sky colours: zenith, horizon, lit clouds, shaded clouds, coverage (lower = more clouds), sun.
 const CIELI := {
 	SERENO: [Color(0.10, 0.42, 0.93), Color(0.62, 0.82, 1.0), Color(1.0, 1.0, 1.0), Color(0.80, 0.86, 0.96), 0.62, 1.0],
 	PIOGGIA: [Color(0.20, 0.21, 0.24), Color(0.36, 0.37, 0.40), Color(0.17, 0.17, 0.19), Color(0.06, 0.06, 0.07), 0.34, 0.0],
@@ -45,15 +45,15 @@ const CIELI := {
 	"pioggia_notte": [Color(0.03, 0.03, 0.04), Color(0.13, 0.10, 0.13), Color(0.08, 0.08, 0.09), Color(0.03, 0.03, 0.035), 0.34, 0.0],
 }
 
-## Il tempo della gara in corso (lo leggera' anche la parte 2: aderenza, pioggia che cade).
+## The weather of the current race (part 2 will read it too: grip, falling rain).
 static var tempo := SERENO
-## Ultimo tiro, per il registro: [base, spostamento, soglia, dado].
+## Last roll, for the log: [base, shift, threshold, dice].
 static var tiro := []
-## Aderenza della gara in corso (la legge Car._grip_boost). Torna a 1 a ogni gara col sereno.
+## Grip of the current race (read by Car._grip_boost). Back to 1 at every race with clear weather.
 static var aderenza := 1.0
 
 
-## Tira il dado per il circuito `livello` e mette cielo e luce. Da chiamare dopo Luce.tara().
+## Rolls the dice for the circuit `livello` and sets sky and light. To be called after Luce.tara().
 static func applica(parent: Node, livello: String, notte := false) -> String:
 	tempo = decidi(livello)
 	for a in OS.get_cmdline_user_args():
@@ -69,8 +69,8 @@ static func applica(parent: Node, livello: String, notte := false) -> String:
 	return tempo
 
 
-## Asfalto bagnato o innevato (arte/shader/asfalto_manga.gdshader: bagnato, neve), sempre rimessi (anche a 0) perche' il
-## materiale della strada puo' essere condiviso fra una gara e l'altra; con la neve anche il terreno si imbianca.
+## Wet or snowy asphalt (arte/shader/asfalto_manga.gdshader: bagnato, neve), always set again (even to 0) because the
+## road material can be shared between one race and the next; with snow the terrain turns white too.
 static func _strada(parent: Node, t: String) -> void:
 	var usura := preload("res://arte/texture_dipinte/asfalto_usura.png")
 	for mi: MeshInstance3D in parent.find_children("*", "MeshInstance3D", true, false):
@@ -93,8 +93,8 @@ static func _strada(parent: Node, t: String) -> void:
 				sm.set_shader_parameter("snow_line", -1000.0)
 
 
-## Pioggia o neve che cadono in un blocco d'aria che segue la telecamera (particelle sulla CPU: vanno col
-## renderer Compatibility). Le gocce sono righe sottili verticali, i fiocchi punti bianchi che scendono piano.
+## Rain or snow falling in a block of air that follows the camera (particles on the CPU: they work with the
+## Compatibility renderer). The drops are thin vertical lines, the flakes white dots that fall slowly.
 static func _cade(parent: Node, t: String) -> void:
 	var cam: Camera3D = null
 	for c in parent.find_children("*", "Camera3D", true, false):
@@ -160,7 +160,7 @@ static func _metti(parent: Node, t: String, notte: bool) -> void:
 		if c is WorldEnvironment: env = (c as WorldEnvironment).environment
 		elif c is DirectionalLight3D and sole == null: sole = c
 	if env == null: return
-	# Di notte col sereno resta il cielo stellato di Chicago.
+	# At night with clear weather the starry sky of Chicago stays.
 	if notte and t == SERENO: return
 	var k: Array = CIELI["pioggia_notte" if notte else t]
 	var mat := ShaderMaterial.new()
@@ -173,13 +173,13 @@ static func _metti(parent: Node, t: String, notte: bool) -> void:
 	env.sky.sky_material = mat
 	env.background_mode = Environment.BG_SKY
 	if t == SERENO: return
-	# Cielo coperto: il sole passa poco, le ombre quasi spariscono, foschia grigia, colori spenti.
+	# Overcast sky: little sun gets through, the shadows almost disappear, grey haze, dull colours.
 	var neve := t == NEVE
 	if sole:
 		sole.light_energy *= 0.45 if neve else 0.3
 		sole.light_color = Color(0.92, 0.95, 1.0)
 		sole.shadow_opacity = 0.35
-	env.ambient_light_energy *= 1.3 if neve else 1.15   # il cielo e' piu' scuro: la luce diffusa non deve sparire
+	env.ambient_light_energy *= 1.3 if neve else 1.15   # the sky is darker: the diffuse light must not disappear
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.74, 0.76, 0.80) if neve else (Color(0.08, 0.08, 0.10) if notte else Color(0.40, 0.42, 0.46))
 	env.fog_density = maxf(env.fog_density * 2.2, 0.0012)

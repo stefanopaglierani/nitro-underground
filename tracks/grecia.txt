@@ -1,38 +1,38 @@
-# GREECE - CIRCUITO (Stefano 6/12/2026: "Grecia e Partenone a circuito"). Circa 3,6 km intorno a una collina
-# con il Partenone in cima (l'Acropoli e' nel mezzo del giro): un viale in citta', salite fra le case bianche,
-# un tratto lungo il mare, curve lente fra le case neoclassiche. Curve nostre, disegnate a mano.
-PARTENZA
-DRITTO 200            # il viale del via, in citta'
-DESTRA 20 200
-DRITTO 220
-SALITA 4
-DESTRA 90 45          # si sale fra le case bianche
-DRITTO 160
-SINISTRA 40 70
-DRITTO 120
-DESTRA 60 50
-PIANO
-DRITTO 180            # la strada lungo il mare (il mare e' a sud)
-ESSE DESTRA 25 80
-DRITTO 140
-DESTRA 70 40
-DRITTO 220
-SINISTRA 30 90
-DISCESA 4
-DRITTO 160
-DESTRA 60 60
-DRITTO 140
-GOMITO SINISTRA 22
-DRITTO 100
-DESTRA 90 45
-PIANO
-DRITTO 200
-DESTRA 30 120
-DRITTO 100
-DRITTO 90
-DESTRA 50 70           # Plaka
-DRITTO 60
-SINISTRA 20 100
-DRITTO 120
-DESTRA 70 60
-DRITTO 560
+# GREECE - CIRCUIT (Stefano 6/12/2026: "Greece and the Parthenon as a circuit"). About 3.6 km around a hill
+# with the Parthenon on top (the Acropolis is in the middle of the lap): an avenue in town, climbs between the white houses,
+# a stretch along the sea, slow corners between the neoclassical houses. Our own corners, drawn by hand.
+START
+STRAIGHT 200            # the start avenue, in town
+RIGHT 20 200
+STRAIGHT 220
+CLIMB 4
+RIGHT 90 45          # climbing between the white houses
+STRAIGHT 160
+LEFT 40 70
+STRAIGHT 120
+RIGHT 60 50
+FLAT
+STRAIGHT 180            # the road along the sea (the sea is to the south)
+S-BEND RIGHT 25 80
+STRAIGHT 140
+RIGHT 70 40
+STRAIGHT 220
+LEFT 30 90
+DESCENT 4
+STRAIGHT 160
+RIGHT 60 60
+STRAIGHT 140
+ELBOW LEFT 22
+STRAIGHT 100
+RIGHT 90 45
+FLAT
+STRAIGHT 200
+RIGHT 30 120
+STRAIGHT 100
+STRAIGHT 90
+RIGHT 50 70           # Plaka
+STRAIGHT 60
+LEFT 20 100
+STRAIGHT 120
+RIGHT 70 60
+STRAIGHT 560

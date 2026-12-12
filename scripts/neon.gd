@@ -1,7 +1,7 @@
 class_name Neon
 extends RefCounted
-## Look of the buttons of the dealer and the garage (icons: see ICON_DIR) (v0.20, Stefano: "più moderni, leggermente
-## graffitari"): a small coloured picture and a caption in a marker font (Permanent Marker, Apache
+## Look of the buttons of the dealer and the garage (icons: see ICON_DIR) (v0.20, Stefano: "more modern, slightly
+## graffiti-like"): a small coloured picture and a caption in a marker font (Permanent Marker, Apache
 ## 2.0, assets/fonts), nothing else. History: neon tubes on dark plates (v0.20), pastel (v0.20.1),
 ## strong colours (v0.20.3); since v0.20.4 no plate and no border, and the pictures are flat and
 ## coloured like the map icon of the garage, Stefano's favourite. Pictures are drawn in code, so
@@ -112,9 +112,9 @@ const ICON_DIR := "res://assets/ui/icons/%s.png"
 static var _textures := {}
 
 
-## NR-UI-002 (11/12/2026, Stefano: restyling approvato): le icone nuove al posto di quelle vecchie dove il documento
-## lo chiede. Frecce 009/010, monete 012, upgrade 011 (il "+" del tuning) e le parti del tuning NR-TUN-001...006.
-## I freni (NR-TUN-005) non sono ancora arrivati: restano disegnati come prima.
+## NR-UI-002 (11/12/2026, Stefano: restyling approved): the new icons instead of the old ones where the document
+## asks for it. Arrows 009/010, coins 012, upgrade 011 (the tuning "+") and the tuning parts NR-TUN-001...006.
+## The brakes (NR-TUN-005) have not arrived yet: they stay drawn as before.
 const NR := "res://assets/ui/navigation/nr_btn_%s.png"
 const NR_TUN := "res://assets/ui/tuning/nr_tun_%s.png"
 const ICONE_NR := {

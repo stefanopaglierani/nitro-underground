@@ -1,29 +1,29 @@
 class_name Sydney
 extends Coast
-## SYDNEY (6/12/2026, Stefano: "Sydney e canyon... ognuna deve avere le sue particolarita', le sue texture, e
-## rispecchiare il piu' fedelmente possibile l'ambientazione reale").
-## Circuito chiuso (tracks/sydney.txt, circa 3,1 km): il lungomare del porto con la Opera House (modello nostro,
-## arte/piante_nostre/opera_house) su un promontorio basso nel mare, poi la strada sale in un altopiano di arenaria
-## rossa e corre in fondo a un canyon (come le Blue Mountains), fra eucalipti, e torna giu' al porto.
+## SYDNEY (6/12/2026, Stefano: "Sydney and canyon... each one must have its own features, its own textures, and
+## reflect the real setting as faithfully as possible").
+## Closed circuit (tracks/sydney.txt, about 3.1 km): the harbour front with the Opera House (our own model,
+## arte/piante_nostre/opera_house) on a low headland in the sea, then the road climbs onto a red sandstone plateau
+## and runs along the bottom of a canyon (like the Blue Mountains), among eucalyptus trees, and back down to the harbour.
 
-const OPERA_R := 75.0      # raggio del promontorio piano della Opera House (m)
-const ALTOPIANO := 48.0    # quanto sale l'altopiano di arenaria sopra la strada, lontano dal porto (m)
+const OPERA_R := 75.0      # radius of the flat headland of the Opera House (m)
+const ALTOPIANO := 48.0    # how far the sandstone plateau rises above the road, away from the harbour (m)
 
 var _opera := Vector2.INF
 
 
 func _init() -> void:
 	super()
-	tinta_rocce = Color(0.92, 0.6, 0.42)   # 8/12: rocce nostre in 3D, del colore della roccia del posto
+	tinta_rocce = Color(0.92, 0.6, 0.42)   # 8/12: our own 3D rocks, in the colour of the local rock
 	layout_id = "sydney"
-	rng_seed = 1973            # l'anno dell'inaugurazione della Opera House
+	rng_seed = 1973            # the year the Opera House opened
 	noise_seed = 61
 	road_floor = SEA + 6.0
 	tree_tries = 5000
 	strada_stretta(3.6, 1.6)
 	usura = 0.45
-	cella = 8.0               # griglia piu' fitta: le pareti del canyon restano nette
-	slope_run = 0.45          # pareti ripide di arenaria accanto alla strada (non le scarpate dolci di serie)
+	cella = 8.0               # finer grid: the canyon walls stay sharp
+	slope_run = 0.45          # steep sandstone walls next to the road (not the default gentle embankments)
 	blend_min = 16.0
 	palme = false
 	scenery_trees = ["nostro_eucalipto", "nostro_eucalipto", "nostro_eucalipto", "nostro_pino_domestico"]
@@ -46,7 +46,7 @@ func build_steps() -> Array:
 	]
 
 
-## Il promontorio della Opera House: davanti al punto della strada piu' vicino al mare, dentro il porto.
+## The Opera House headland: in front of the road point closest to the sea, inside the harbour.
 func _centro_opera() -> Vector2:
 	if _opera == Vector2.INF:
 		var best := 0
@@ -57,17 +57,17 @@ func _centro_opera() -> Vector2:
 	return _opera
 
 
-## 6/12 sera (Stefano: "nei canyon il terreno finisce sopra all'asfalto creando dossi... il deserto di colore rosso sotto
-## l'asfalto e la parete rocciosa del canyon di terra rossa in lontananza"): strada tutta piana, deserto rosso piatto alla
-## quota della strada, e le pareti del canyon che si alzano ripide solo oltre 90-130 m dalla strada, verso l'interno.
-## (_road_d e' gia' calcolata quando Mountain._build_terrain chiama _natural; oltre BLEND_FAR vale INF = parete piena.)
+## 6/12 evening (Stefano: "in the canyons the terrain ends up over the asphalt making bumps... the red desert under
+## the asphalt and the canyon's red earth rock wall in the distance"): the road is flat all along, a flat red desert at the
+## road's height, and the canyon walls rise steeply only beyond 90-130 m from the road, inland.
+## (_road_d is already computed when Mountain._build_terrain calls _natural; beyond BLEND_FAR it is INF = full wall.)
 func _natural(x: float, z: float) -> float:
-	var s := z - _shore_z(x)  # metri oltre la riva (negativo: verso l'interno)
-	var piano := road_floor - 0.1 - absf(_noise.get_noise_2d(x, z)) * 0.8   # mai sopra la strada
+	var s := z - _shore_z(x)  # metres beyond the shore (negative: inland)
+	var piano := road_floor - 0.1 - absf(_noise.get_noise_2d(x, z)) * 0.8   # never above the road
 	var d := _road_dist_at(x, z)
 	var orlo := 90.0 + _noise.get_noise_2d(x * 2.3, z * 2.3) * 25.0
 	var parete := 1.0 if d == INF else smoothstep(orlo, BLEND_FAR, d)
-	parete *= smoothstep(-80.0, -200.0, s)   # niente pareti sul porto
+	parete *= smoothstep(-80.0, -200.0, s)   # no walls on the harbour
 	var alto := ALTOPIANO + _noise.get_noise_2d(x * 1.7, z * 1.7) * 14.0
 	var h := piano + parete * alto
 	h = lerpf(h, SEA - 3.0 - s * 0.08, smoothstep(-40.0, 20.0, s))
@@ -75,34 +75,34 @@ func _natural(x: float, z: float) -> float:
 	return lerpf(h, SEA + 2.5, 1.0 - smoothstep(OPERA_R * 0.7, OPERA_R * 1.15, dop))
 
 
-## Arenaria rossa e arancio, erba secca.
+## Red and orange sandstone, dry grass.
 func _terrain_material() -> Material:
 	var mat := super()
-	mat.set_shader_parameter("grass_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))   # deserto rosso
+	mat.set_shader_parameter("grass_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))   # red desert
 	mat.set_shader_parameter("gravel_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))
 	mat.set_shader_parameter("grass_tint", Vector3(1.35, 0.72, 0.48))
 	mat.set_shader_parameter("rock_tint", Vector3(1.35, 0.85, 0.6))
 	return mat
 
 
-## Alberi sulle colline e nel canyon, non sulla spiaggia e non sul promontorio.
+## Trees on the hills and in the canyon, not on the beach and not on the headland.
 func _plant_ok(x: float, z: float, h: float) -> bool:
 	if Vector2(x, z).distance_to(_centro_opera()) < OPERA_R:
 		return false
 	return h > SEA + 3.0 and z < _shore_z(x) - 8.0
 
 
-## Niente oggetti del kit sul promontorio.
+## No kit objects on the headland.
 func _kit_ok(x: float, z: float) -> bool:
 	if Vector2(x, z).distance_to(_centro_opera()) <= OPERA_R + 5.0:
 		return false
-	# niente massi appesi alle pareti del canyon: solo dove il terreno e' quasi piano
+	# no boulders hanging on the canyon walls: only where the terrain is almost flat
 	var dx := ground_height(x + 2.0, z) - ground_height(x - 2.0, z)
 	var dz := ground_height(x, z + 2.0) - ground_height(x, z - 2.0)
 	return absf(dx) + absf(dz) < 2.5
 
 
-## La Opera House con le vele verso il mare (+z) e la scalinata verso la citta'.
+## The Opera House with the sails towards the sea (+z) and the staircase towards the city.
 func _build_opera() -> void:
 	var c := _centro_opera()
 	var h := ground_height(c.x, c.y)
@@ -111,7 +111,7 @@ func _build_opera() -> void:
 	add_child(opera)
 
 
-## Luce australiana: sole forte e caldo, cielo limpido.
+## Australian light: strong, warm sun, clear sky.
 func setup_environment(parent: Node) -> void:
 	super(parent)
 	for c in parent.get_children():

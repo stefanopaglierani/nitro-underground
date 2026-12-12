@@ -1,33 +1,33 @@
 class_name Interstate
 extends Mountain
-## INTERSTATE 80 (4/12/2026, Stefano: "un'autostrada americana tipo New York - Chicago, gara lunghissima,
-## checkpoint molto distanti, poche curve molto ampie, gara di massima velocita'... autostrada a doppia corsia...
-## due strade di Road Generator a 4 corsie, con doppi guardrail in mezzo, una che va in un senso, una nell'altro").
-## Mappa tracks/autostrada.txt (percorso aperto di 15 km dal 6/12). La gara corre sulla carreggiata di destra; quella di sinistra (carreggiata_b)
-## ha il traffico in senso opposto.
-## 6/12/2026 (Stefano: "la Interstate la trasformiamo in Autobahn nella foresta nera, bisogna rifare tutta l'ambientazione"):
-## diventa AUTOBAHN BLACK FOREST. Colline coperte di abeti neri e faggi, paesi di case a graticcio, fattorie, aree di
-## servizio, cartelli blu, paletti e barriere antirumore (kit in Roadside.HIGHWAY), luce fresca e un po' di foschia.
+## INTERSTATE 80 (4/12/2026, Stefano: "an American motorway like New York - Chicago, a very long race,
+## checkpoints very far apart, few very wide bends, a top-speed race... a dual carriageway motorway...
+## two 4-lane Road Generator roads, with double guardrails in the middle, one going one way, one the other").
+## Map tracks/autostrada.txt (15 km open route since 6/12). The race runs on the right carriageway; the left one (carreggiata_b)
+## has the traffic in the opposite direction.
+## 6/12/2026 (Stefano: "we turn the Interstate into an Autobahn in the Black Forest, the whole setting must be redone"):
+## it becomes AUTOBAHN BLACK FOREST. Hills covered with black firs and beeches, villages of half-timbered houses, farms, service
+## areas, blue signs, delineator posts and noise barriers (kit in Roadside.HIGHWAY), fresh light and a little haze.
 
-const SPARTITRAFFICO := 2.4   # erba fra i due guardrail di mezzo (m)
+const SPARTITRAFFICO := 2.4   # grass between the two middle guardrails (m)
 
 func _init() -> void:
 	super()
 	layout_id = "autostrada"
-	usura = 0.3   # 6/12: autostrada tenuta bene (Stefano: usura sempre fra 0.3 e 0.6)
+	usura = 0.3   # 6/12: well-kept motorway (Stefano: wear always between 0.3 and 0.6)
 	rng_seed = 8080
 	noise_seed = 80
 	road_floor = 4.0
 	snow_line = 100000.0
-	tree_tries = 12000   # 6/12 Foresta Nera: colline coperte di bosco (prima 5000, pianura)
-	cella = 8.0               # terreno enorme: celle da 8 m invece di 4
+	tree_tries = 12000   # 6/12 Black Forest: wooded hills (before 5000, plain)
+	cella = 8.0               # huge terrain: 8 m cells instead of 4
 	carreggiata_b = -(2.0 * rail_offset + SPARTITRAFFICO)
-	checkpoints = 6           # uno ogni 2 km circa
+	checkpoints = 6           # one about every 2 km
 	view_distance = 2200.0
 	extent = 3600.0
 	scenery_trees = BLACK_FOREST_TREES
-	traffico = 24   # 9/12/2026 (Stefano: "aumentare decisamente il traffico"): prima 9 auto (TRAFFIC_CARS) su 15 km; con 36 gli FPS a 720p crollavano a 22 di media
-	grass_color = Color(0.78, 1.0, 0.68)   # prati piu' scuri e freschi della pianura
+	traffico = 24   # 9/12/2026 (Stefano: "increase the traffic decisively"): before 9 cars (TRAFFIC_CARS) over 15 km; with 36 the FPS at 720p collapsed to an average of 22
+	grass_color = Color(0.78, 1.0, 0.68)   # darker, fresher meadows than the plain
 
 const BLACK_FOREST_TREES := ["nostro_abete_nero", "nostro_abete_nero", "nostro_faggio", "nostro_abete_nero"]
 
@@ -48,21 +48,21 @@ func build_steps() -> Array:
 	]
 
 
-## Foresta Nera: colline morbide intorno alla strada, montagne boscose piu' alte lontano.
+## Black Forest: soft hills around the road, higher wooded mountains in the distance.
 func _natural(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
 	var colli := maxf(0.0, r - _reach - 100.0) * 0.3
 	return 5.0 + _noise.get_noise_2d(x * 0.5, z * 0.5) * 16.0 + colli
 
 
-## Prato scuro e muschioso: da lontano le colline sembrano coperte di bosco anche dove gli alberi non arrivano.
+## Dark, mossy meadow: from afar the hills look covered with forest even where the trees do not reach.
 func _terrain_material() -> Material:
 	var mat := super()
 	mat.set_shader_parameter("grass_tint", Vector3(0.46, 0.66, 0.4))
 	return mat
 
 
-## Bosco fitto quasi dappertutto, con qualche radura di prato (dove stanno i paesi).
+## Dense forest almost everywhere, with a few meadow clearings (where the villages are).
 func _plant_ok(x: float, z: float, _h: float) -> bool:
 	return _noise.get_noise_2d(x * 5.0 + 900.0, z * 5.0) > -0.25
 
@@ -73,7 +73,7 @@ func setup_environment(parent: Node) -> void:
 		if c is WorldEnvironment:
 			var env := (c as WorldEnvironment).environment
 			env.ambient_light_energy = 0.85
-			env.fog_light_color = Color(0.68, 0.76, 0.84)   # foschia fresca fra i boschi
+			env.fog_light_color = Color(0.68, 0.76, 0.84)   # fresh haze among the woods
 			env.fog_density = 0.0006
 			env.adjustment_saturation = 1.05
 		elif c is DirectionalLight3D:
@@ -88,10 +88,10 @@ func menu_camera(t: float) -> Array:
 	return [c + Vector3(sin(t) * 420, 120, cos(t) * 420), c + Vector3(0, 10, 0)]
 
 
-## 9/12/2026 (Stefano: "alberi e piante dentro la carreggiata accanto a quella di gara, soprattutto verso la fine"):
-## con le celle da 8 m, vicino alla strada Mountain misura la distanza vera solo dalla carreggiata di gara, cosi'
-## alberi, erba e oggetti finivano sull'asfalto di quella di sinistra. Qui conta anche la seconda carreggiata.
-var _griglia_b := {}   # Vector2i(cella da 16 m) -> punti della carreggiata di sinistra li' dentro
+## 9/12/2026 (Stefano: "trees and plants inside the carriageway next to the racing one, especially towards the end"):
+## with 8 m cells, near the road Mountain measures the real distance only from the racing carriageway, so
+## trees, grass and objects ended up on the asphalt of the left one. Here the second carriageway counts too.
+var _griglia_b := {}   # Vector2i(16 m cell) -> points of the left carriageway inside it
 
 func _road_dist_at(x: float, z: float) -> float:
 	var d := super(x, z)
@@ -113,10 +113,10 @@ func _road_dist_at(x: float, z: float) -> float:
 	return d
 
 
-## 9/12/2026 (Stefano: "ora sono 1-2 attaccati e sparsi senza senso; 3-4 zone dove ce ne sono 10-12 uno di fianco
-## all'altro"): le barriere antirumore non sono piu' nel kit sparso (Roadside.HIGHWAY) ma in ZONE_BARRIERE tratti
-## continui di PANNELLI pannelli da 12 m, sui due lati esterni dell'autostrada, nei tratti piu' dritti vicino alle
-## frazioni del percorso indicate.
+## 9/12/2026 (Stefano: "now there are 1-2 stuck together and scattered without sense; 3-4 areas where there are 10-12 side
+## by side"): the noise barriers are no longer in the scattered kit (Roadside.HIGHWAY) but in ZONE_BARRIERE continuous
+## stretches of PANNELLI 12 m panels, on the two outer sides of the motorway, in the straightest stretches near the
+## given fractions of the route.
 const ZONE_BARRIERE := [0.2, 0.43, 0.64, 0.86]
 const PANNELLI := 11
 const ALTO_BARRIERA := 4.2
@@ -130,15 +130,15 @@ func _barriere_antirumore() -> void:
 		box = b if primo else box.merge(b); primo = false
 	var passo := box.size.x
 	var lungo := passo * PANNELLI
-	# lunghezza lungo il percorso, campione per campione
+	# length along the route, sample by sample
 	var s := PackedFloat32Array([0.0])
 	for k in range(1, pts.size()):
 		s.append(s[k - 1] + pts[k].distance_to(pts[k - 1]))
 	var corpo := StaticBody3D.new(); corpo.name = "BarriereAntirumore"; add_child(corpo)
 	var totale := 0
-	var fuori := [rail_offset + 4.0, carreggiata_b - rail_offset - 4.0]   # i due lati esterni (destra, sinistra)
+	var fuori := [rail_offset + 4.0, carreggiata_b - rail_offset - 4.0]   # the two outer sides (right, left)
 	for f: float in ZONE_BARRIERE:
-		# il tratto piu' dritto (cambio di direzione minimo) entro 600 m dal punto indicato
+		# the straightest stretch (minimum change of direction) within 600 m of the given point
 		var meglio := -1; var curva_min := INF
 		var k0 := s.bsearch(s[s.size() - 1] * f)
 		for prova in range(-300, 301, 10):
@@ -148,7 +148,7 @@ func _barriere_antirumore() -> void:
 			var c := absf(tangents[ka].signed_angle_to(tangents[kb], Vector3.UP))
 			if c < curva_min: curva_min = c; meglio = ka
 		if meglio < 0: continue
-		var posa: Array = []   # un gruppo per zona: un gruppo unico avrebbe il centro lontano da tutte e la distanza di vista lo spegnerebbe
+		var posa: Array = []   # one group per zone: a single group would have its centre far from all of them and the view distance would switch it off
 		for lato: float in fuori:
 			for i in PANNELLI:
 				var k := _k_a(s, s[meglio] + passo * (i + 0.5))
@@ -156,7 +156,7 @@ func _barriere_antirumore() -> void:
 				var c := pts[k] + _right(k) * lato
 				var h := minf(ground_height(c.x - t.x * passo * 0.5, c.z - t.z * passo * 0.5), ground_height(c.x + t.x * passo * 0.5, c.z + t.z * passo * 0.5))
 				h = minf(h, ground_height(c.x, c.z))
-				var verso := -_right(k) * signf(lato)   # la faccia guarda la strada
+				var verso := -_right(k) * signf(lato)   # the face looks at the road
 				var basis := Basis(Vector3(verso.z, 0, -verso.x).normalized(), Vector3.UP, Vector3(verso.x, 0, verso.z).normalized())
 				var xf := Transform3D(basis, Vector3(c.x, h - 0.15, c.z))
 				posa.append(xf)
@@ -166,7 +166,7 @@ func _barriere_antirumore() -> void:
 				corpo.add_child(cs)
 		Paesino._semina(self, modello, ALTO_BARRIERA, posa, 700.0)
 		totale += posa.size()
-	print("[autobahn] barriere antirumore: %d pannelli in %d zone" % [totale, ZONE_BARRIERE.size()])
+	print("[autobahn] noise barriers: %d panels in %d zones" % [totale, ZONE_BARRIERE.size()])
 
 
 func _k_a(s: PackedFloat32Array, metri: float) -> int:

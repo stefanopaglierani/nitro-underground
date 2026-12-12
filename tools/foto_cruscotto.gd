@@ -25,6 +25,6 @@ func _ready() -> void:
 		var r := Rect2(c.position + Vector2(15, 25) * c.scale, Vector2(690, 220) * c.scale)
 		var m := Rect2(h.minimappa.position, h.minimappa.size * h.minimappa.scale)
 		var k := Rect2(h.classifica.position, h.classifica.size * h.classifica.scale)
-		print("[cruscotto] %dx%d cornice %s  tocca minimappa %s  tocca classifica %s  dentro lo schermo %s" % [dim.x, dim.y, r, r.intersects(m), r.intersects(k), Rect2(Vector2.ZERO, Vector2(dim)).encloses(r)])
+		print("[cruscotto] %dx%d frame %s  touches minimap %s  touches standings %s  inside the screen %s" % [dim.x, dim.y, r, r.intersects(m), r.intersects(k), Rect2(Vector2.ZERO, Vector2(dim)).encloses(r)])
 		sv.queue_free()
 	get_tree().quit()

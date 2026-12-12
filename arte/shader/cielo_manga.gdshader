@@ -1,6 +1,6 @@
 shader_type sky;
-// Cielo "manga": sfumatura netta orizzonte -> zenit e nuvole a cumulo disegnate (bordo pulito, parte in ombra
-// a fascia). Rumore calcolato nello shader (nessuna texture). Compatibile con OpenGL/Compatibility.
+// "Manga" sky: crisp horizon -> zenith gradient and drawn cumulus clouds (clean edge, shaded part
+// in a band). Noise computed in the shader (no texture). Compatible with OpenGL/Compatibility.
 global uniform vec4 manga_cielo_zenit;
 global uniform vec4 manga_cielo_orizzonte;
 global uniform vec4 manga_nuvole_luce;
@@ -27,13 +27,13 @@ void sky() {
 		float n = fbm(uv);
 		float copertura = smoothstep(0.02, 0.18, d.y);
 		float nuv = smoothstep(0.55, 0.60, n) * copertura;
-		// lato in ombra: rumore spostato verso il sole
+		// shaded side: noise shifted towards the sun
 		vec3 ls = normalize(LIGHT0_DIRECTION);
 		float n2 = fbm(uv + ls.xz * 0.12);
 		float lit = smoothstep(-0.02, 0.02, n - n2 + 0.01);
 		vec3 cn = mix(manga_nuvole_ombra.rgb, manga_nuvole_luce.rgb, lit);
 		col = mix(col, cn, nuv);
-		// disco del sole
+		// sun disc
 		float s = dot(d, ls);
 		col += vec3(1.0, 0.95, 0.8) * smoothstep(0.9993, 0.9995, s) * 2.0;
 		col += vec3(1.0, 0.9, 0.7) * pow(max(s, 0.0), 64.0) * 0.25;

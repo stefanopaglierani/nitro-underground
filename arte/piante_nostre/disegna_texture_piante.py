@@ -1,8 +1,8 @@
-"""PIANTE NOSTRE (29/11/2026, Stefano: "piante, si sostituisci con modelli nostri") - texture disegnate da zero.
-Niente foto ne' modelli scaricati: tutto disegnato qui con forme semplici nello stile manga tropicale (colori pieni,
-2-3 toni, bordo scuro sottile). Uscite in arte/piante_nostre/texture/ (PNG con trasparenza dove serve):
- - fronda_palma.png   : fronda pinnata (rachide al centro, foglioline a V), per strisce di 1 x 4 (u = traverso, v = lungo)
- - chioma_albero.png  : grappolo di foglie larghe per le "carte" della chioma
+"""OUR OWN PLANTS (29/11/2026, Stefano: "plants, yes, replace them with our own models") - textures drawn from scratch.
+No photos or downloaded models: everything is drawn here with simple shapes in the tropical manga style (flat colours,
+2-3 tones, thin dark outline). Output in arte/piante_nostre/texture/ (PNG with transparency where needed):
+ - fronda_palma.png   : pinnate frond (rachis in the middle, V-shaped leaflets), for 1 x 4 strips (u = across, v = along)
+ - chioma_albero.png  : cluster of broad leaves for the "cards" of the crown
  - cespuglio.png      : foglie piccole fitte
  - felce.png          : fronda di felce (foglioline seghettate)
  - corteccia_palma.png, corteccia_albero.png : tronchi (anelli / venature), ripetibili
@@ -92,29 +92,29 @@ felce()
 corteccia('corteccia_palma.png', (150, 122, 86, 255), (104, 80, 56, 255), True)
 corteccia('corteccia_albero.png', (112, 86, 62, 255), (78, 58, 42, 255), False)
 roccia()
-print("texture piante disegnate in", OUT)
+print("plant textures drawn in", OUT)
 
 # ---------------------------------------------------------------- kit Rally Finland (Nitro-Races, 4/12/2026)
 NEVE = (236, 242, 250, 255); NEVE_OMBRA = (184, 200, 226, 255); INCH_NEVE = (92, 108, 140, 255)
 
 def abete_neve():
-    """palco di abete innevato, per i coni del modello (u = giro, v = 0 in punta, 1 al bordo):
-    neve in alto (fino a v ~0,5, bordo a festoni), aghi verde scuro sotto, frangia di punte trasparenti in fondo"""
+    """snowy fir tier, for the cones of the model (u = around, v = 0 at the tip, 1 at the rim):
+    snow on top (down to v ~0.5, scalloped edge), dark green needles below, fringe of transparent tips at the bottom"""
     W, H = 512, 256; im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     rnd = random.Random(52)
     d.rectangle([0, 0, W, int(H * 0.86)], fill=(34, 74, 50, 255))
-    # aghi: trattini chiari e scuri inclinati verso il basso
+    # needles: light and dark dashes slanting downwards
     for _ in range(900):
         x, y = rnd.uniform(0, W), rnd.uniform(H * 0.3, H * 0.86)
         c = rnd.choice([(48, 96, 62, 255), (26, 58, 40, 255), (58, 108, 70, 255)])
         d.line([(x, y), (x + rnd.uniform(-5, 5), y + rnd.uniform(6, 12))], fill=c, width=2)
-    # frangia: punte a dente di sega irregolari (fra una e l'altra trasparente)
+    # fringe: irregular saw-tooth tips (transparent between one and the next)
     x = 0
     while x < W:
         w = rnd.uniform(10, 18); h = rnd.uniform(H * 0.07, H * 0.13)
         poly(d, [(x, H * 0.85), (x + w, H * 0.85), (x + w * 0.5, H * 0.85 + h)], (30, 66, 44, 255), SCURO, 1)
         x += w * 0.8
-    # neve: festoni rotondi che scendono fino a meta', ombra azzurra sotto ogni festone, contorno d'inchiostro
+    # snow: round festoons hanging down to halfway, a blue shadow under each festoon, ink outline
     x = -10
     while x < W + 10:
         r = rnd.uniform(16, 30); fondo = H * rnd.uniform(0.42, 0.6)
@@ -122,13 +122,13 @@ def abete_neve():
         d.ellipse([x - r * 0.85, fondo - r * 1.45, x + r * 0.85, fondo - r * 0.25], fill=NEVE)
         x += r * 1.4
     d.rectangle([0, 0, W, H * 0.38], fill=NEVE)
-    for _ in range(40):   # qualche segno di ombra sulla neve
+    for _ in range(40):   # a few shadow marks on the snow
         x, y = rnd.uniform(0, W), rnd.uniform(H * 0.05, H * 0.35)
         d.arc([x - 14, y - 6, x + 14, y + 6], 20, 160, fill=NEVE_OMBRA, width=2)
     im.save(os.path.join(OUT, 'abete_neve.png'))
 
 def corteccia_betulla():
-    """corteccia bianca con le strisce nere orizzontali della betulla, ripetibile"""
+    """white birch bark with the black horizontal stripes, tileable"""
     S = 256; im = Image.new('RGBA', (S, S), (232, 230, 222, 255)); d = ImageDraw.Draw(im)
     rnd = random.Random(53)
     for _ in range(26):
@@ -143,7 +143,7 @@ def corteccia_betulla():
     im.filter(ImageFilter.SMOOTH).save(os.path.join(OUT, 'corteccia_betulla.png'))
 
 def rametti_betulla():
-    """chioma d'inverno della betulla: rametti sottili viola-bruni che si diramano, con fiocchi di neve sopra"""
+    """winter birch crown: thin purple-brown branching twigs, with snowflakes on top"""
     S = 512; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     rnd = random.Random(54)
     def ramo(x, y, ang, L, w, liv):
@@ -154,13 +154,13 @@ def rametti_betulla():
             d.ellipse([x2 - 3, y2 - 3, x2 + 3, y2 + 2], fill=NEVE)
         for _ in range(2 if liv > 1 else 3):
             ramo(x2, y2, ang + rnd.uniform(-0.6, 0.6), L * rnd.uniform(0.6, 0.78), w * 0.7, liv - 1)
-    for _ in range(16):   # rami fitti e un po' spessi: da lontano la chioma resta una macchia leggibile
+    for _ in range(16):   # dense, slightly thick branches: from afar the crown stays a readable blot
         a = -math.pi / 2 + rnd.uniform(-1.2, 1.2)
         ramo(S / 2 + rnd.uniform(-40, 40), S * 0.92, a, rnd.uniform(80, 120), 7, 7)
     im.save(os.path.join(OUT, 'rametti_betulla.png'))
 
 def catasta():
-    """catasta di legna: testate dei ciocchi (cerchi con gli anelli) e lato con la corteccia"""
+    """woodpile: log ends (circles with the rings) and the side with the bark"""
     S = 256; im = Image.new('RGBA', (S, S), (86, 62, 44, 255)); d = ImageDraw.Draw(im)
     rnd = random.Random(55)
     r = 15
@@ -186,12 +186,12 @@ print("texture kit Finlandia disegnate in", OUT)
 
 # ---------------------------------------------------------------- kit New Delhi (Nitro-Races, 4/12/2026)
 def chioma_neem():
-    """neem: foglioline strette e appuntite, verde scuro brillante, fitte"""
+    """neem: narrow, pointed small leaves, bright dark green, dense"""
     random.seed(56)
     chioma('chioma_neem.png', 260, (26, 46), (5, 9), [(46, 104, 40, 255), (62, 122, 46, 255), (36, 86, 34, 255), (78, 136, 52, 255)])
 
 def chioma_banyan():
-    """banyan: foglie larghe, ovali, verde cupo e lucido"""
+    """banyan: wide, oval leaves, dark glossy green"""
     random.seed(57)
     chioma('chioma_banyan.png', 70, (70, 110), (26, 40), [(40, 86, 40, 255), (54, 104, 46, 255), (32, 72, 36, 255)])
 
@@ -199,10 +199,10 @@ chioma_neem()
 chioma_banyan()
 print("texture kit New Delhi disegnate in", OUT)
 
-# ---------------------------------------------------------------- kit Alpine e Italian Lakes (Nitro-Races, 4/12/2026)
+# ---------------------------------------------------------------- Alpine and Italian Lakes kit (Nitro-Races, 4/12/2026)
 def palco(nome, fondo, aghi, punta, seme, rado=False):
-    """palco di conifera senza neve (u = giro, v = 0 in punta, 1 al bordo): aghi a trattini, frangia di punte.
-    rado = larice: ciuffi separati con trasparenza fra l'uno e l'altro (il larice e' leggero, si vede il cielo)."""
+    """conifer tier without snow (u = around, v = 0 at the tip, 1 at the rim): dashed needles, fringe of tips.
+    rado = larch: separate tufts with transparency between them (the larch is light, the sky shows through)."""
     W, H = 512, 256; im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     rnd = random.Random(seme)
     if not rado:
@@ -216,7 +216,7 @@ def palco(nome, fondo, aghi, punta, seme, rado=False):
             poly(d, [(x, H * 0.85), (x + w, H * 0.85), (x + w * 0.5, H * 0.85 + h)], punta, SCURO, 1)
             x += w * 0.8
     else:
-        for _ in range(150):   # ciuffi di aghi morbidi, a ventaglio, sparsi
+        for _ in range(150):   # soft tufts of needles, fan-shaped, scattered
             x, y = rnd.uniform(0, W), rnd.uniform(H * 0.05, H * 0.92)
             r = rnd.uniform(14, 26) * (0.5 + y / H)
             d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=fondo, outline=SCURO, width=1)
@@ -246,7 +246,7 @@ def fiori():
     im.save(os.path.join(OUT, 'fiori.png'))
 
 def chioma_fiorita(nome, n, Lr, Wr, verdi, fiori_col, n_fiori, r_fiori, seme):
-    """chioma di foglie con fiori o frutti tondi sopra (oleandro rosa, limone coi limoni)"""
+    """crown of leaves with round flowers or fruit on top (pink oleander, lemon tree with lemons)"""
     random.seed(seme)
     chioma(nome, n, Lr, Wr, verdi)
     im = Image.open(os.path.join(OUT, nome)); d = ImageDraw.Draw(im); c = 256
@@ -266,22 +266,22 @@ chioma_fiorita('chioma_oleandro.png', 180, (34, 56), (5, 8), [(52, 104, 52, 255)
                [(240, 120, 160, 255), (250, 160, 190, 255), (236, 236, 236, 255), (220, 70, 110, 255)], 70, (7, 12), 57)
 chioma_fiorita('chioma_limone.png', 160, (28, 44), (8, 12), [(44, 104, 44, 255), (60, 122, 52, 255), (36, 88, 40, 255)],
                [(250, 216, 50, 255), (244, 200, 40, 255)], 30, (9, 13), 58)
-print("texture kit Alpine e Italian Lakes disegnate in", OUT)
+print("Alpine and Italian Lakes kit textures drawn in", OUT)
 
 # ---------------------------------------------------------------- kit Foresta Nera / Autobahn (Nitro-Races, 6/12/2026)
 from PIL import ImageFont
-FONT = os.path.join(QUI, '..', '..', 'assets', 'fonts', 'ChakraPetch-Bold.ttf')   # OFL, gia' nel progetto
+FONT = os.path.join(QUI, '..', '..', 'assets', 'fonts', 'ChakraPetch-Bold.ttf')   # OFL, already in the project
 
 def chioma_faggio():
-    """faggio: foglie ovali piccole verde fresco, chioma fitta e tonda"""
+    """beech: small oval leaves of fresh green, dense round crown"""
     random.seed(61); chioma('chioma_faggio.png', 380, (20, 32), (7, 11), [(78, 132, 48, 255), (96, 150, 58, 255), (64, 116, 42, 255), (118, 164, 70, 255)])
 
 def cartello_autobahn():
-    """cartello blu di direzione dell'autostrada (1024 x 576 = 4,5 x 2,5 m), bordo bianco, testo inglese/nomi di luogo"""
+    """blue motorway direction sign (1024 x 576 = 4.5 x 2.5 m), white border, English text / place names"""
     W, H = 1024, 576; im = Image.new('RGBA', (W, H), (22, 72, 158, 255)); d = ImageDraw.Draw(im)
     d.rounded_rectangle([10, 10, W - 10, H - 10], 28, outline=(245, 245, 245, 255), width=12)
     f1 = ImageFont.truetype(FONT, 96); f2 = ImageFont.truetype(FONT, 64)
-    # numero dell'autostrada in un riquadro bianco a sinistra
+    # motorway number in a white box on the left
     d.rounded_rectangle([56, 60, 236, 190], 18, fill=(245, 245, 245, 255))
     d.text((146, 125), "A5", font=f1, fill=(22, 72, 158, 255), anchor="mm")
     righe = [("FREIBURG", "42 km"), ("BADEN-BADEN", "67 km"), ("BLACK FOREST", "EXIT 61")]
@@ -290,13 +290,13 @@ def cartello_autobahn():
         d.text((60, y), a, font=f2, fill=(245, 245, 245, 255), anchor="lm")
         d.text((W - 60, y), b, font=f2, fill=(245, 245, 245, 255), anchor="rm")
     d.line([(60, 230), (W - 60, 230)], fill=(245, 245, 245, 255), width=6)
-    # freccia in alto a destra
+    # arrow at the top right
     poly(d, [(W - 120, 70), (W - 70, 130), (W - 105, 130), (W - 105, 190), (W - 135, 190), (W - 135, 130), (W - 170, 130)], (245, 245, 245, 255), (245, 245, 245, 255), 1)
     im.save(os.path.join(OUT, 'cartello_autobahn.png'))
 
 def barriera_antirumore():
-    """pannelli fonoassorbenti di alluminio verde grigio con le nervature verticali (512 x 512 = 1 x 1 m: la barriera
-    ha le UV in metri). Due pannelli alti 50 cm, una nervatura ogni 12,5 cm."""
+    """sound-absorbing panels in grey-green aluminium with vertical ribs (512 x 512 = 1 x 1 m: the barrier
+    has its UVs in metres). Two panels 50 cm high, one rib every 12.5 cm."""
     S = 512; im = Image.new('RGBA', (S, S), (92, 120, 104, 255)); d = ImageDraw.Draw(im)
     rnd = random.Random(62)
     for r in range(2):
@@ -314,9 +314,9 @@ cartello_autobahn()
 barriera_antirumore()
 print("texture kit Foresta Nera disegnate in", OUT)
 
-# ---------------------------------------------------------------- kit Costa Azzurra e Provenza (Nitro-Races, 6/12/2026)
+# ---------------------------------------------------------------- Côte d'Azur and Provence kit (Nitro-Races, 6/12/2026)
 def chioma_pino_domestico():
-    """pino domestico (a ombrello): ciuffi di aghi verde scuro a raggiera, fitti, per le carte orizzontali della chioma piatta"""
+    """stone pine (umbrella): radiating tufts of dark green needles, dense, for the horizontal cards of the flat crown"""
     S = 512; im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     rnd = random.Random(70)
     for _ in range(140):
@@ -330,7 +330,7 @@ def chioma_pino_domestico():
     im.save(os.path.join(OUT, 'chioma_pino_domestico.png'))
 
 def lavanda():
-    """filare di lavanda: cespugli tondi verde grigio con le spighe viola sopra (v = 1 a terra)"""
+    """row of lavender: round grey-green bushes with purple spikes on top (v = 1 at the ground)"""
     W, H = 512, 256; im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     rnd = random.Random(71)
     for _ in range(90):
@@ -355,17 +355,17 @@ print("texture kit Isle of Man disegnate in", OUT)
 
 # ---------------------------------------------------------------- kit Grecia (Nitro-Races, 6/12/2026)
 def marmo():
-    """marmo del Pentelico: bianco caldo con velature color miele e giunti fra i blocchi (512 px = 2 m, ripetibile)"""
+    """Pentelic marble: warm white with honey-coloured veils and joints between the blocks (512 px = 2 m, tileable)"""
     S = 512; rnd = random.Random(81)
     im = Image.new('RGB', (S, S), (226, 216, 192)); d = ImageDraw.Draw(im)
-    for _ in range(260):   # velature: macchie morbide piu' chiare e piu' scure, ripetute ai bordi per non avere cuciture
+    for _ in range(260):   # veils: soft lighter and darker patches, repeated at the edges to avoid seams
         x = rnd.uniform(0, S); y = rnd.uniform(0, S); r = rnd.uniform(10, 46)
         c = rnd.choice([(234, 226, 204), (216, 202, 172), (230, 220, 196), (210, 196, 164)])
         for ox in (-S, 0, S):
             for oy in (-S, 0, S):
                 d.ellipse([x + ox - r, y + oy - r * 0.6, x + ox + r, y + oy + r * 0.6], fill=c)
     im = im.filter(ImageFilter.GaussianBlur(9)); d = ImageDraw.Draw(im)
-    for y in (0, S // 2):   # giunti orizzontali ogni metro (i rocchi delle colonne, i blocchi dei muri)
+    for y in (0, S // 2):   # horizontal joints every metre (the column drums, the wall blocks)
         d.line([(0, y + 1), (S, y + 1)], fill=(178, 164, 136), width=3)
     im.save(os.path.join(OUT, 'marmo.png'))
 

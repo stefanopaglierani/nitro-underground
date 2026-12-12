@@ -1,7 +1,7 @@
 extends Node
-## Foto del menu con la fila dei circuiti aperta (4/12/2026). Uso (CON finestra):
+## Photo of the menu with the row of circuits open (4/12/2026). Use (WITH a window):
 ## Godot.exe --path <progetto> --resolution 1600x900 res://tools/foto_menu.tscn -- --out=C:/.../menu.png [--scorri=600]
-## --scorri: sposta la fila che scorre di tanti pixel prima della foto.
+## --scorri: moves the scrolling row by that many pixels before the photo.
 func _ready() -> void:
 	var out := "user://menu.png"
 	var scorri := 0

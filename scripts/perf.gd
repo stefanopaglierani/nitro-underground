@@ -1,12 +1,12 @@
 class_name Perf
-## Light profile (born in v0.22 for the phone, Stefano: "alleggerire veramente tanto").
+## Light profile (born in v0.22 for the phone, Stefano: "really lighten it a lot").
 ## The game is PC-only since 2026-11-22: the normal PC settings stay as they are, and this profile
-## is only an option for weak PCs, started with "-- --mobile" (used by the measurements in docs/TECNICO.md).
+## is only an option for weak PCs, started with "-- --mobile" (used by the measurements in docs/TECHNICAL.md).
 
 ## True only when the game is started with --mobile.
 static var mobile: bool = OS.get_cmdline_user_args().has("--mobile")
-## Prove sugli FPS (4/12/2026): "-- --prova=nocontorno,noombre,nomsaa,scala75,noglow,nospecchio,vista50" spegne una cosa
-## alla volta per misurare quanto costa.
+## FPS tests (4/12/2026): "-- --prova=nocontorno,noombre,nomsaa,scala75,noglow,nospecchio,vista50" turns off one thing
+## at a time to measure how much it costs.
 static var prove: PackedStringArray = _leggi_prove()
 
 static func _leggi_prove() -> PackedStringArray:
@@ -80,15 +80,15 @@ static func apply(parent: Node, camera: Camera3D, level: Node = null) -> void:
 			sun.directional_shadow_max_distance = minf(sun.directional_shadow_max_distance, SHADOW_DISTANCE)
 
 
-## Impostazioni PC (4/12/2026 sera, Stefano: "mai sotto i 35 fps"), scelte misurando una cosa alla volta con
-## --prova (risultati in docs/TECNICO.md): immagine 3D all'85% della risoluzione dello schermo (FXAA ammorbidisce),
-## ombre del sole con una sola mappa fino a 60 m (prima due fino a 140) e mappa delle ombre da 2048 px.
+## PC settings (4/12/2026 evening, Stefano: "never below 35 fps"), chosen by measuring one thing at a time with
+## --prova (results in docs/TECHNICAL.md): 3D image at 85% of the screen resolution (FXAA softens it),
+## sun shadows with a single map up to 60 m (before, two up to 140) and a 2048 px shadow map.
 const PC_SCALA_3D := 0.85
 const PC_OMBRE_DISTANZA := 60.0
 const PC_OMBRE_PX := 2048
 
 static func _pc(parent: Node) -> void:
-	if prova("pieno"): return   # --prova=pieno: come prima, per confronto
+	if prova("pieno"): return   # --prova=pieno: as before, for comparison
 	var vp := parent.get_viewport()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = PC_SCALA_3D

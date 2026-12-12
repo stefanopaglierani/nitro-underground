@@ -1,14 +1,14 @@
 class_name NewDelhi
 extends Mountain
-## NEW DELHI (4/12/2026, Stefano: "si parte da una citta' fitta, fatiscente, stretta, piena di traffico, poi si sale
-## in montagna e poi si ridiscende in citta'"). Mappa tracks/delhi.txt: gomiti fra i palazzi, salita al 4% sulle
-## colline, discesa e di nuovo in citta'. La citta' e' fatta delle nostre case strette una all'altra, in due file,
-## con fili della luce su tutti e due i lati e cianfrusaglie; aria calda e velata.
+## NEW DELHI (4/12/2026, Stefano: "we start from a dense, crumbling, narrow city full of traffic, then we climb
+## into the mountains and then come back down into the city"). Map tracks/delhi.txt: elbow corners between the buildings, a 4% climb into the
+## hills, descent and back into the city. The city is made of our own houses packed tightly together, in two rows,
+## with power lines on both sides and clutter; hot, hazy air.
 
-## La citta': frazioni del giro dalla partenza (all'inizio e alla fine del giro).
+## The city: fractions of the lap from the start (at the beginning and at the end of the lap).
 const CITTA := [[0.0, 0.3], [0.8, 1.0]]
-## Nitro-Races 4/12/2026 (kit New Delhi): case indiane di cemento scolorito e file di botteghe con le saracinesche
-## (libreria modulare, assets/edifici_nostri), con i serbatoi neri dell'acqua sui tetti; neem e banyan nei boschi.
+## Nitro-Races 4/12/2026 (New Delhi kit): Indian houses of faded concrete and rows of shops with roller shutters
+## (modular library, assets/edifici_nostri), with the black water tanks on the roofs; neem and banyan in the woods.
 const CASE := ["casa_indiana", "negozio_indiano"]
 
 var _citta_pts := PackedVector2Array()
@@ -17,18 +17,18 @@ var _citta_box := Rect2()
 
 func _init() -> void:
 	super()
-	tinta_rocce = Color(0.8, 0.62, 0.48)   # 8/12: rocce nostre in 3D, del colore della roccia del posto
-	usura = 0.6; tinta_crepe = Color(0.55, 0.45, 0.32)   # 6/12: asfalto rovinato con polvere nelle crepe
+	tinta_rocce = Color(0.8, 0.62, 0.48)   # 8/12: our own 3D rocks, in the colour of the local rock
+	usura = 0.6; tinta_crepe = Color(0.55, 0.45, 0.32)   # 6/12: worn asphalt with dust in the cracks
 	layout_id = "delhi"
 	rng_seed = 9191
 	noise_seed = 91
 	road_floor = 4.0
 	snow_line = 100000.0
 	tree_tries = 6000
-	traffico = TRAFFICO_CITTA + TRAFFICO_FUORI   # 10/12: 36 in citta' + 8 sul resto del giro (era 22, prima 16)
+	traffico = TRAFFICO_CITTA + TRAFFICO_FUORI   # 10/12: 36 in the city + 8 on the rest of the lap (it was 22, before that 16)
 	extent = 1600.0
 	scenery_trees = ["nostro_neem", "nostro_neem", "nostro_banyan", "nostro_albero"]
-	# 5/12 (Stefano: "terreno troppo verde... piu' desertico"): ciuffi d'erba secchi, color paglia, e la meta'.
+	# 5/12 (Stefano: "terrain too green... more desert-like"): dry, straw-coloured grass tufts, and half as many.
 	grass_color = Color(1.25, 0.95, 0.55)
 	grass_amount = 0.5
 
@@ -69,8 +69,8 @@ func _in_citta(x: float, z: float) -> float:
 	return 1.0 - smoothstep(80.0, 170.0, d)
 
 
-## In citta' piano; fuori colline e montagne che salgono allontanandosi dal giro. (10/12: la citta' delle zone verdi
-## la spiana _natural, piu' sotto.)
+## Flat in the city; outside, hills and mountains that rise moving away from the lap. (10/12: the city of the green areas
+## is flattened by _natural, further down.)
 func _natural_prima(x: float, z: float) -> float:
 	var r := Vector2(x, z).length()
 	var monti := maxf(0.0, r - _reach - 40.0) * (0.7 + 0.5 * _noise.get_noise_2d(x * 2.5 + 900.0, z * 2.5))
@@ -78,9 +78,9 @@ func _natural_prima(x: float, z: float) -> float:
 	return lerpf(colle, 5.0 + _noise.get_noise_2d(x * 3.0, z * 3.0) * 1.0, _in_citta(x, z))
 
 
-## Un serbatoio nero dell'acqua (a volte due) su ogni tetto delle case indiane, tutti in una MultiMesh.
-## Il tetto e' il piano rivolto in alto piu' alto e piu' grande di 8 m2 (il tetto vero o il locale delle scale).
-static var _tetti := {}   # mesh -> [Vector3 centro del tetto, Vector2 mezze misure]
+## A black water tank (sometimes two) on every roof of the Indian houses, all in one MultiMesh.
+## The roof is the highest upward-facing plane larger than 8 m2 (the real roof or the stairwell room).
+static var _tetti := {}   # mesh -> [Vector3 centre of the roof, Vector2 half sizes]
 func _serbatoi() -> void:
 	var xfs := []
 	for mi in find_children("*", "MeshInstance3D", true, false):
@@ -104,7 +104,7 @@ func _serbatoi() -> void:
 
 
 static func _tetto(m: Mesh) -> Array:
-	var livelli := {}   # quota (5 cm) -> [area, somma dei centri pesata, min xz, max xz]
+	var livelli := {}   # height (5 cm) -> [area, weighted sum of the centres, min xz, max xz]
 	for s in m.get_surface_count():
 		var a := m.surface_get_arrays(s)
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -130,8 +130,8 @@ static func _tetto(m: Mesh) -> Array:
 	return []
 
 
-## 5/12 (Stefano): terra arida e polverosa al posto del prato, come la piana del Gange d'estate e le colline del
-## Ridge: sabbia color ocra, bordi della strada di terra battuta grigio-ocra, roccia color arenaria.
+## 5/12 (Stefano): dry, dusty earth instead of the lawn, like the Ganges plain in summer and the hills of the
+## Ridge: ochre sand, roadsides of grey-ochre beaten earth, sandstone-coloured rock.
 func _terrain_material() -> Material:
 	var mat := super()
 	mat.set_shader_parameter("grass_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))
@@ -139,7 +139,7 @@ func _terrain_material() -> Material:
 	mat.set_shader_parameter("grass_tint", Vector3(1.12, 0.9, 0.68))
 	mat.set_shader_parameter("grass_scale", 0.035)
 	mat.set_shader_parameter("rock_tint", Vector3(1.2, 0.9, 0.7))
-	mat.set_shader_parameter("cemento_tint", Vector3(0.62, 0.55, 0.45))   # 10/12: terra battuta polverosa fra le case
+	mat.set_shader_parameter("cemento_tint", Vector3(0.62, 0.55, 0.45))   # 10/12: dusty beaten earth between the houses
 	return mat
 
 
@@ -147,7 +147,7 @@ func _plant_ok(x: float, z: float, _h: float) -> bool:
 	return _in_citta(x, z) < 0.2 and _peso_citta(x, z, 12.0) <= 0.0 and _vicino_taglio(Vector2(x, z)) > TAGLIO_MEZZA + 3.0
 
 
-## 10/12: il terreno della citta' fra le case e' battuto e pavimentato, color polvere.
+## 10/12: the city's ground between the houses is beaten and paved, dust-coloured.
 func _cemento(_kk: int, _d: float, x: float, z: float) -> float:
 	return _peso_citta(x, z, 15.0) * 0.8
 
@@ -158,7 +158,7 @@ func setup_environment(parent: Node) -> void:
 		if c is WorldEnvironment:
 			var env := (c as WorldEnvironment).environment
 			env.ambient_light_energy = 0.95
-			env.fog_light_color = Color(0.80, 0.70, 0.54)   # smog caldo e polvere (4/12: "molto sporchi e polverosi")
+			env.fog_light_color = Color(0.80, 0.70, 0.54)   # warm smog and dust (4/12: "very dirty and dusty")
 			env.fog_density = 0.0019
 			env.adjustment_saturation = 0.82
 		elif c is DirectionalLight3D:
@@ -173,39 +173,39 @@ func menu_camera(t: float) -> Array:
 	return [c + Vector3(sin(t) * 380, 110, cos(t) * 380), c + Vector3(0, 10, 0)]
 
 
-# ---------- 10/12/2026: la citta' fitta nelle due zone verdi, le vie, i due tagli, piu' traffico ----------
-# Stefano (mappa segnata sulla minimappa 1400 px, lato 1664 m): "le due aree circondate dai segni verdi vanno
-# totalmente ricoperte di case... circondate da 1000 stradine che si intrecciano tra loro, tutte che rientrano sulla
-# strada principale... lo spazio di terreno prima del guardrail va eliminato... eliminiamo i guardrail in citta' e
-# all'interno della parte cittadina triplichiamo il traffico... le due strade rosse (i tagli)".
+# ---------- 10/12/2026: the dense city in the two green areas, the streets, the two shortcuts, more traffic ----------
+# Stefano (map marked on the 1400 px minimap, 1664 m side): "the two areas surrounded by the green marks must be
+# completely covered with houses... surrounded by 1000 little streets that weave together, all coming back onto the
+# main road... the strip of ground before the guardrail must go... let's remove the guardrails in the city and
+# inside the city part let's triple the traffic... the two red roads (the shortcuts)".
 
 const StradinaLib := preload("res://scripts/stradina.gd")
 const PX := 1664.0 / 1400.0
-## Le due zone verdi insieme (fuori dalla meta' nord del giro e dentro fino alla riga verde), in pixel della minimappa.
+## The two green areas together (outside the northern half of the lap and inside up to the green line), in minimap pixels.
 const CITTA_PX := [Vector2(160, 615), Vector2(148, 470), Vector2(200, 300), Vector2(300, 240), Vector2(420, 205),
 	Vector2(560, 118), Vector2(700, 130), Vector2(800, 152), Vector2(1000, 255), Vector2(1130, 380), Vector2(1195, 510),
 	Vector2(1228, 700), Vector2(1120, 730), Vector2(1070, 690), Vector2(1030, 660), Vector2(1020, 606), Vector2(800, 608),
 	Vector2(600, 604), Vector2(380, 592), Vector2(345, 632), Vector2(250, 624)]
-## I due tagli (segni rossi): a) dal rettilineo nord giu' fino al lato ovest; b) dalla curva a est giu' fino a sud-est.
+## The two shortcuts (red marks): a) from the north straight down to the west side; b) from the eastern bend down to the south-east.
 const TAGLIO_A_PX := [Vector2(542, 330), Vector2(488, 362), Vector2(440, 398), Vector2(412, 470), Vector2(384, 545), Vector2(357, 628)]
 const TAGLIO_B_PX := [Vector2(821, 470), Vector2(821, 535), Vector2(826, 610), Vector2(872, 682), Vector2(930, 770),
 	Vector2(984, 832), Vector2(980, 888)]
-const TAGLIO_MEZZA := 3.6       # una corsia per senso (come il lungolago di Italian Lakes)
-const VIA_MEZZA := 2.5          # le vie della citta': 5 m d'asfalto, ci passano due auto piano
-const PASSO_X := 42.0           # una via nord-sud ogni ~42 m
-const PASSO_Z := 36.0           # una via est-ovest ogni ~36 m
-const FRONTE_PISTA := 9.0       # le case sulla pista: facciata a 9 m dal centro (3 m di marciapiede, niente prato)
+const TAGLIO_MEZZA := 3.6       # one lane each way (like the Italian Lakes lakefront)
+const VIA_MEZZA := 2.5          # the city streets: 5 m of asphalt, two cars pass slowly
+const PASSO_X := 42.0           # a north-south street every ~42 m
+const PASSO_Z := 36.0           # an east-west street every ~36 m
+const FRONTE_PISTA := 9.0       # the houses on the track: facade 9 m from the centre (3 m of pavement, no lawn)
 const CITTA_Y := 5.0
-const ZONA := 200.0             # case e vie a pezzi di 200 m: si disegnano solo quelli vicini
-## 10/12 (FPS: 3700 case da 2500-7800 triangoli): a pezzi di 80 m; quelle sulla pista si vedono fino a 300 m e fanno
-## ombra, quelle sulle vie fino a 190 m, quelle dentro gli isolati fino a 140 m, senza ombra.
-## Le case dentro gli isolati (dalla strada non si vedono, si vedono i tetti da lontano) sono blocchi di intonaco dei
-## colori delle case indiane, 12 triangoli l'uno invece di 5000: sono quasi la meta' delle case.
+const ZONA := 200.0             # houses and streets in 200 m pieces: only the nearby ones are drawn
+## 10/12 (FPS: 3700 houses of 2500-7800 triangles): in 80 m pieces; those on the track are seen up to 300 m and cast
+## shadows, those on the streets up to 190 m, those inside the blocks up to 140 m, without shadows.
+## The houses inside the blocks (they cannot be seen from the road, only their roofs from afar) are plaster blocks in the
+## colours of the Indian houses, 12 triangles each instead of 5000: they are almost half of the houses.
 const ZONA_CASE := 100.0
 const VISTA := [300.0, 150.0, 260.0]
 const INTONACI := [Color(0.55, 0.74, 0.72), Color(0.74, 0.8, 0.52), Color(0.86, 0.62, 0.34), Color(0.85, 0.8, 0.68),
 	Color(0.85, 0.6, 0.62), Color(0.62, 0.74, 0.82), Color(0.8, 0.72, 0.6)]
-## 10/12: traffico triplicato in citta' (Stefano: "almeno 30 auto a giro devono incrociare i nostri giocatori")
+## 10/12: traffic tripled in the city (Stefano: "at least 30 cars per lap must cross our players")
 const TRAFFICO_CITTA := 36
 const TRAFFICO_FUORI := 8
 const MODELLI_NEGOZI := ["negozio_indiano_001", "negozio_indiano_002", "negozio_indiano_003", "negozio_indiano_004"]
@@ -213,15 +213,15 @@ const MODELLI_CASE := ["casa_indiana_001", "casa_indiana_002", "casa_indiana_003
 
 var _citta := PackedVector2Array()
 var _cbox := Rect2()
-var tagli: Array = []           # [PackedVector3Array] un punto ogni 2 m
-var _tagli_k: Array = []        # [Vector2i] campioni del giro ai due capi di ogni taglio
-var _tagli_rado: Array = []     # [PackedVector2Array] punti ogni 6 m, per le distanze
-var vie: Array = []             # [[PackedVector3Array, alza]] le vie della citta'
-var _occ := PackedByteArray()   # celle da 1 m sulla citta': 0 libero, 1 strada/marciapiede, 2 casa
+var tagli: Array = []           # [PackedVector3Array] one point every 2 m
+var _tagli_k: Array = []        # [Vector2i] lap samples at the two ends of each shortcut
+var _tagli_rado: Array = []     # [PackedVector2Array] points every 6 m, for distances
+var vie: Array = []             # [[PackedVector3Array, alza]] the city streets
+var _occ := PackedByteArray()   # 1 m cells over the city: 0 free, 1 road/pavement, 2 house
 var _ow := 0
 var _oh := 0
 var _o0 := Vector2.ZERO
-var case_messe: Array = []      # [modello, Transform3D, Vector3 misure, tipo (0 pista, 1 vie, 2 dentro)]
+var case_messe: Array = []      # [model, Transform3D, Vector3 size, type (0 track, 1 streets, 2 inside)]
 var _lane_citta: Curve3D
 var _n_lane_citta := 0
 
@@ -246,10 +246,10 @@ func _make_road_line() -> void:
 	_fai_vie()
 	var lunghi := []
 	for t: PackedVector3Array in tagli: lunghi.append(t.size() * 2)
-	print("[delhi] citta' %d x %d m, tagli %s m, %d vie" % [_cbox.size.x, _cbox.size.y, lunghi, vie.size()])
+	print("[delhi] city %d x %d m, shortcuts %s m, %d streets" % [_cbox.size.x, _cbox.size.y, lunghi, vie.size()])
 
 
-## Un taglio dal disegno: Catmull-Rom sui punti, i capi sul punto del giro piu' vicino, un punto ogni 2 m.
+## A shortcut from the drawing: Catmull-Rom on the points, the ends on the nearest lap point, one point every 2 m.
 func _fai_taglio(disegno: Array) -> void:
 	var guida: Array[Vector2] = []
 	for p: Vector2 in disegno: guida.append(_m(p))
@@ -283,8 +283,8 @@ func _vicino_taglio(p: Vector2) -> float:
 	return sqrt(d)
 
 
-## Le vie: una griglia un po' storta (le vie vanno un poco di qua e di la'), con qualche tratto che manca (vicoli
-## ciechi e isolati piu' grandi), tutta dentro la citta'. Le vie passano anche attraverso la pista: li' sono incroci.
+## The streets: a slightly crooked grid (the streets wander a little this way and that), with a few missing stretches (dead
+## ends and bigger blocks), all inside the city. The streets also cross the track: there they are junctions.
 func _fai_vie() -> void:
 	vie.clear()
 	var rng := RandomNumberGenerator.new(); rng.seed = 1012
@@ -301,7 +301,7 @@ func _via(da: Vector2, dir: Vector2, lungo: float, incroci: Array[float], rng: R
 	var lato := Vector2(-dir.y, dir.x)
 	var fase := rng.randf() * TAU
 	var storta := rng.randf_range(1.0, 3.5)
-	var tratti: Array = []   # tratti fra un incrocio e l'altro
+	var tratti: Array = []   # stretches between one junction and the next
 	var cur := PackedVector3Array()
 	var s := 0.0
 	var prossimo := 0
@@ -313,7 +313,7 @@ func _via(da: Vector2, dir: Vector2, lungo: float, incroci: Array[float], rng: R
 			cur.append(Vector3(p.x, -100.0, p.y))
 		elif cur.size() > 0:
 			tratti.append(cur); cur = PackedVector3Array()
-		# a ogni incrocio si chiude un tratto (e il prossimo comincia dallo stesso punto)
+		# at every junction a stretch closes (and the next one starts from the same point)
 		var coord := p.x if a_x else p.y
 		if prossimo < incroci.size() and coord >= incroci[prossimo]:
 			prossimo += 1
@@ -321,7 +321,7 @@ func _via(da: Vector2, dir: Vector2, lungo: float, incroci: Array[float], rng: R
 				tratti.append(cur); cur = PackedVector3Array([cur[cur.size() - 1]])
 		s += 2.0
 	if cur.size() > 1: tratti.append(cur)
-	# qualche tratto manca (vicoli e isolati piu' grandi), ma non quelli che arrivano sulla pista
+	# some stretches are missing (alleys and bigger blocks), but not those that reach the track
 	var tenuti := PackedVector3Array()
 	for t: PackedVector3Array in tratti:
 		var sulla_pista := false
@@ -339,13 +339,13 @@ func _via(da: Vector2, dir: Vector2, lungo: float, incroci: Array[float], rng: R
 	if tenuti.size() > 1: vie.append([tenuti, alza])
 
 
-## distanza dal centro del giro (prima che ci sia il terreno: dai punti del tracciato)
+## distance from the centre of the lap (before there is terrain: from the track points)
 func _road_dist_near(x: float, z: float) -> float:
 	var k := nearest(Vector3(x, 0, z))
 	return Vector2(pts[k].x - x, pts[k].z - z).length()
 
 
-## Citta' piana, attorno colline e montagne come prima.
+## Flat city, hills and mountains around it as before.
 func _natural(x: float, z: float) -> float:
 	var prima := _natural_prima(x, z)
 	var w := _peso_citta(x, z)
@@ -353,15 +353,15 @@ func _natural(x: float, z: float) -> float:
 	return lerpf(prima, CITTA_Y + _noise.get_noise_2d(x * 3.0, z * 3.0) * 0.4, w)
 
 
-## I tagli: profilo dolce fra i due capi, poi il terreno sagomato attorno (come il taglio di Alpine). Si fa una volta,
-## dopo le scarpate della strada e prima delle mesh del terreno.
+## The shortcuts: a gentle profile between the two ends, then the terrain shaped around them (like the Alpine shortcut). Done once,
+## after the road's embankments and before the terrain meshes.
 var _spianato := false
 
 func _terrain_chunk(x0: int, z0: int, mat: Material) -> ArrayMesh:
 	if not _spianato:
 		_spianato = true
 		_spiana_tagli()
-		# il terreno della citta' e' pavimentato anche lontano dalla pista (dove _road_d e' INF il cemento non c'e')
+		# the city's ground is paved even far from the track (where _road_d is INF there is no concrete)
 		for i in _road_d.size():
 			if _road_d[i] == INF:
 				var x := _min.x + (i % _gw) * cella; var z := _min.y + (i / _gw) * cella
@@ -385,14 +385,14 @@ func _spiana_tagli() -> void:
 					somma += h[j]; q += 1
 				m[i] = somma / q
 			h = m
-		# i capi alla quota della pista con una rampa su tutta la lunghezza (niente gradino dove si stacca)
+		# the ends at the track's height with a ramp along the whole length (no step where it branches off)
 		var da := pts[kab.x].y + 0.015 - h[0]; var a := pts[kab.y].y + 0.015 - h[n - 1]
 		for i in n: h[i] += lerpf(da, a, float(i) / (n - 1))
-		# al massimo 7% di pendenza (0,14 m ogni 2 m): avanti e indietro finche' torna, i capi fermi
+		# at most a 7% grade (0.14 m every 2 m): back and forth until it fits, the ends fixed
 		for giro in 20:
 			for i in range(1, n - 1): h[i] = clampf(h[i], h[i - 1] - 0.14, h[i - 1] + 0.14)
 			for i in range(n - 2, 0, -1): h[i] = clampf(h[i], h[i + 1] - 0.14, h[i + 1] + 0.14)
-		# e di nuovo lisciato un poco (niente spigoli dove il limite ha tagliato)
+		# and smoothed a little again (no sharp edges where the limit has cut)
 		for giro in 3:
 			var m2 := h.duplicate()
 			for i in range(1, n - 1): m2[i] = (h[maxi(i - 3, 0)] + h[i - 1] + h[i] + h[i + 1] + h[mini(i + 3, n - 1)]) / 5.0
@@ -400,7 +400,7 @@ func _spiana_tagli() -> void:
 		var ripida := 0.0
 		var dbg := []
 		for i in range(0, n, 10): dbg.append(snappedf(h[i], 0.1))
-		print("[delhi] profilo taglio %d: %s" % [ti, dbg])
+		print("[delhi] shortcut profile %d: %s" % [ti, dbg])
 		for i in n:
 			linea[i].y = h[i]
 			if i > 0: ripida = maxf(ripida, absf(h[i] - h[i - 1]) / 2.0)
@@ -427,11 +427,11 @@ func _spiana_tagli() -> void:
 				w *= smoothstep(flat_r, flat_r + 8.0, _road_d[i])
 				_heights[i] = lerpf(_heights[i], h[vi] - 0.08, w)
 				quanti += 1
-		print("[delhi] taglio %d: %d m, da quota %.1f a %.1f, pendenza massima %.1f%%" % [ti, n * 2, h[0], h[n - 1], ripida * 100.0])
-	print("[delhi] terreno dei tagli sagomato: %d vertici" % quanti)
+		print("[delhi] shortcut %d: %d m, from height %.1f to %.1f, maximum grade %.1f%%" % [ti, n * 2, h[0], h[n - 1], ripida * 100.0])
+	print("[delhi] shortcut terrain shaped: %d vertices" % quanti)
 
 
-## Niente guardrail in citta' (Stefano: "eliminiamo i guardrail in citta'"), e un varco dove escono i tagli.
+## No guardrails in the city (Stefano: "let's remove the guardrails in the city"), and a gap where the shortcuts come out.
 func _build_rails() -> void:
 	var varchi: Array[Vector3] = []
 	for linea: PackedVector3Array in tagli:
@@ -448,8 +448,8 @@ func _build_rails() -> void:
 		return false)
 
 
-## I tagli (due corsie strette con la mezzeria) e le vie della citta' (asfalto vecchio e polveroso, niente righe),
-## queste a pezzi di ZONA m con la loro collisione.
+## The shortcuts (two narrow lanes with the centre line) and the city streets (old dusty asphalt, no lines),
+## the latter in pieces of ZONA m with their collision.
 func _costruisci_strade() -> void:
 	for i in tagli.size():
 		StradinaLib.costruisci(self, tagli[i], TAGLIO_MEZZA, "Taglio%d" % i, true, Color(1.05, 1.02, 0.97))
@@ -494,10 +494,10 @@ func _costruisci_strade() -> void:
 		add_child(mi)
 		var forma := mesh.create_trimesh_shape(); forma.backface_collision = true
 		var col := CollisionShape3D.new(); col.shape = forma; corpo.add_child(col)
-	print("[delhi] vie della citta': %d m d'asfalto in %d pezzi" % [metri, zone.size()])
+	print("[delhi] city streets: %d m of asphalt in %d pieces" % [metri, zone.size()])
 
 
-# ---------- le case ----------
+# ---------- the houses ----------
 
 func _cella(p: Vector2) -> int:
 	var cx := floori(p.x - _o0.x); var cz := floori(p.y - _o0.y)
@@ -527,7 +527,7 @@ func _occupa_strade() -> void:
 
 
 static var _misure := {}   # modello -> AABB in grandezza vera
-static var _senza_contorno := {}   # mesh -> copia con i materiali B2 senza contorno
+static var _senza_contorno := {}   # mesh -> copy with the B2 materials without outline
 
 func _misura(modello: String) -> AABB:
 	if not _misure.has(modello):
@@ -536,7 +536,7 @@ func _misura(modello: String) -> AABB:
 	return _misure[modello]
 
 
-## Prova a mettere una casa larga w e profonda d con il centro in c e la facciata verso `fronte`; se ci sta la segna.
+## Tries to place a house w wide and d deep with its centre at c and the facade towards `fronte`; if it fits it marks it.
 func _prova_casa(c: Vector2, fronte: Vector2, w: float, d: float) -> bool:
 	var r := Vector2(-fronte.y, fronte.x)
 	var mezza := Vector2(w, d) / 2.0
@@ -559,12 +559,12 @@ func _prova_casa(c: Vector2, fronte: Vector2, w: float, d: float) -> bool:
 var _tipo := 0
 
 func _metti(modello: String, c: Vector2, fronte: Vector2, b: AABB) -> void:
-	# come le case dei paesi (Mountain._paese): la facciata (-z del modello) verso la strada
+	# like the village houses (Mountain._paese): the facade (-z of the model) towards the road
 	var basis := Basis.looking_at(Vector3(fronte.x, 0, fronte.y), Vector3.UP)
 	case_messe.append([modello, Transform3D(basis, Vector3(c.x, 0, c.y)), b.size, _tipo])
 
 
-## Una fila di case lungo una linea, dal lato `lato`, con la facciata a `fronte_a` m dal centro della linea.
+## A row of houses along a line, on the `lato` side, with the facade `fronte_a` m from the centre of the line.
 func _fila(linea: Array[Vector2], fronte_a: float, lato: float, modelli: Array, rng: RandomNumberGenerator) -> int:
 	var messe := 0
 	var lungo := 0.0
@@ -576,7 +576,7 @@ func _fila(linea: Array[Vector2], fronte_a: float, lato: float, modelli: Array, 
 		var destra := Vector2(-avanti.y, avanti.x) * lato
 		var scelta := modelli
 		if _tipo == 1:
-			# 10/12 (FPS): in ogni pezzo di 100 m le case delle vie sono di 4 modelli (3 case e una bottega), non di 10
+			# 10/12 (FPS): in every 100 m piece the street houses are of 4 models (3 houses and a shop), not 10
 			var zona := Vector2i(floori(linea[i].x / ZONA_CASE), floori(linea[i].y / ZONA_CASE))
 			var h := absi(hash(zona))
 			scelta = [MODELLI_CASE[h % 6], MODELLI_CASE[(h / 6 + 1 + h % 6) % 6], MODELLI_CASE[(h / 36 + 3 + h % 6) % 6], MODELLI_NEGOZI[(h / 7) % 4]]
@@ -593,10 +593,10 @@ func _fila(linea: Array[Vector2], fronte_a: float, lato: float, modelli: Array, 
 
 
 func _build_city() -> void:
-	# fuori dalle zone verdi, i paesi lungo il giro come prima
+	# outside the green areas, the villages along the lap as before
 	var fuori := func(x: float, z: float, r: float) -> bool: return _peso_citta(x, z, 20.0 + r) <= 0.0 and _vicino_taglio(Vector2(x, z)) > TAGLIO_MEZZA + r + 4.0
 	for c in CITTA:
-		_paese(c[0], c[1], CASE, [-1.0, 1.0], 2, 1.2, Vector2(0.2, 1.5), 200.0, fuori)   # 4/12 (FPS): case viste fino a 200 m
+		_paese(c[0], c[1], CASE, [-1.0, 1.0], 2, 1.2, Vector2(0.2, 1.5), 200.0, fuori)   # 4/12 (FPS): houses seen up to 200 m
 	_serbatoi()
 	_citta_fitta()
 
@@ -607,14 +607,14 @@ func _citta_fitta() -> void:
 	case_messe.clear()
 	var tutti := MODELLI_CASE + MODELLI_NEGOZI
 	var sulla_pista := 0; var sulle_vie := 0; var dentro := 0
-	# 1) sulla pista, a filo del marciapiede: botteghe e case
+	# 1) on the track, flush with the pavement: shops and houses
 	var giro: Array[Vector2] = []
 	for k in range(0, pts.size(), 1): giro.append(Vector2(pts[k].x, pts[k].z))
 	giro.append(giro[0]); giro.append(giro[1])
 	_tipo = 0
 	for lato: float in [-1.0, 1.0]:
 		sulla_pista += _fila(giro, FRONTE_PISTA, lato, tutti + MODELLI_NEGOZI, rng)
-	# 2) lungo i tagli e le vie, a filo strada
+	# 2) along the shortcuts and the streets, flush with the road
 	_tipo = 1
 	for t: PackedVector3Array in tagli:
 		var l: Array[Vector2] = []
@@ -624,7 +624,7 @@ func _citta_fitta() -> void:
 		var l: Array[Vector2] = []
 		for c: Vector3 in v[0]: l.append(Vector2(c.x, c.z))
 		for lato: float in [-1.0, 1.0]: sulle_vie += _fila(l, VIA_MEZZA + 1.0, lato, tutti, rng)
-	# 3) dentro gli isolati: case una addosso all'altra fin dove c'e' posto
+	# 3) inside the blocks: houses packed against each other wherever there is room
 	_tipo = 2
 	for z in range(0, _oh, 4):
 		for x in range(0, _ow, 4):
@@ -638,19 +638,19 @@ func _citta_fitta() -> void:
 				var cc := c + fronte * b.size.z / 2.0 * 0.0
 				if _prova_casa(cc, fronte, b.size.x, b.size.z):
 					_metti(modello, cc, fronte, b); dentro += 1; break
-	print("[delhi] case nuove: %d sulla pista, %d sulle vie e sui tagli, %d dentro gli isolati (totale %d)" % [sulla_pista, sulle_vie, dentro, case_messe.size()])
+	print("[delhi] new houses: %d on the track, %d on the streets and shortcuts, %d inside the blocks (total %d)" % [sulla_pista, sulle_vie, dentro, case_messe.size()])
 	_disegna_case()
 
 
-## Le case a MultiMesh, un gruppo per modello e per zona di 80 m (si vedono fino a VISTA m), con la collisione,
-## lo zoccolo dove il terreno scende e i serbatoi neri sui tetti.
+## The houses as MultiMesh, one group per model and per 80 m zone (seen up to VISTA m), with collision,
+## the plinth where the ground drops and the black tanks on the roofs.
 func _disegna_case() -> void:
 	var gruppi := {}   # [modello, zona] -> [Transform3D]
 	var zoccoli := {}  # zona -> [Transform3D]
 	var serbatoi := {} # zona -> [Transform3D]
 	var corpo := StaticBody3D.new(); corpo.name = "CaseCitta"; add_child(corpo)
 	var tetti := {}
-	var blocchi := {}  # [zona, colore] -> [Transform3D] (un cubo da 1 m scalato)
+	var blocchi := {}  # [zone, colour] -> [Transform3D] (a 1 m cube scaled)
 	for e: Array in case_messe:
 		var modello: String = e[0]; var xf: Transform3D = e[1]; var mis: Vector3 = e[2]
 		var lo := INF; var hi := -INF
@@ -675,7 +675,7 @@ func _disegna_case() -> void:
 		var col := CollisionShape3D.new(); var sh := BoxShape3D.new(); sh.size = Vector3(mis.x, mis.y + base, mis.z)
 		col.shape = sh; col.transform = Transform3D(xf.basis, Vector3(xf.origin.x, lo + (mis.y + base) / 2.0, xf.origin.z))
 		corpo.add_child(col)
-		# il serbatoio nero dell'acqua sul tetto (a volte due), come sulle case di prima (_serbatoi)
+		# the black water tank on the roof (sometimes two), as on the earlier houses (_serbatoi)
 		if not tetti.has(modello): tetti[modello] = _tetto_modello(modello)
 		var t: Array = tetti[modello] if tipo != 2 else [Vector3(0, mis.y, 0), Vector2(mis.x, mis.z) / 2.0 - Vector2(1, 1)]
 		if not t.is_empty():
@@ -692,8 +692,8 @@ func _disegna_case() -> void:
 		for part in parti[modello]:
 			var mesh: Mesh = part[0]
 			if chiave[2] == 1:
-				# 10/12 (FPS): le case delle vie senza il contorno nero (meta' dei triangoli e delle chiamate); quelle sulla
-				# pista lo tengono
+				# 10/12 (FPS): the street houses without the black outline (half the triangles and draw calls); those on the
+				# track keep it
 				if not _senza_contorno.has(mesh):
 					var copia := mesh.duplicate() as ArrayMesh
 					for si in copia.get_surface_count():
@@ -724,7 +724,7 @@ func _multi(nome: String, mesh: Mesh, parte: Transform3D, xfs: Array, vista: flo
 	add_child(mmi)
 
 
-## Il tetto di un modello in grandezza vera: [centro, mezze misure] del piano piu' alto e grande (vedi _tetto).
+## The roof of a model at full size: [centre, half sizes] of the highest, largest plane (see _tetto).
 func _tetto_modello(modello: String) -> Array:
 	var b := _misura(modello)
 	var meglio := []
@@ -736,7 +736,7 @@ func _tetto_modello(modello: String) -> Array:
 	return meglio
 
 
-## Niente cianfrusaglie dentro le case e sulle vie della citta'.
+## No clutter inside the houses and on the city streets.
 func _kit_ok(x: float, z: float) -> bool:
 	if _occ.is_empty(): return true
 	var i := _cella(Vector2(x, z))
@@ -744,8 +744,8 @@ func _kit_ok(x: float, z: float) -> bool:
 	return _vicino_taglio(Vector2(x, z)) > TAGLIO_MEZZA + 2.0
 
 
-## Traffico: TRAFFICO_CITTA auto sulla pista nella parte cittadina (un tratto aperto: arrivate in fondo ricominciano
-## dall'altro capo), le altre su tutto il giro.
+## Traffic: TRAFFICO_CITTA cars on the track in the city part (an open stretch: when they reach the end they start again
+## from the other end), the others on the whole lap.
 func traffic_lane(rng: RandomNumberGenerator) -> Dictionary:
 	if _n_lane_citta >= TRAFFICO_CITTA:
 		return super(rng)
@@ -757,5 +757,5 @@ func traffic_lane(rng: RandomNumberGenerator) -> Dictionary:
 		while _peso_citta(pts[_k(b + 1)].x, pts[_k(b + 1)].z, 0.0) > 0.5 and (b - a) < n - 8: b += 1
 		_lane_citta = Curve3D.new(); _lane_citta.bake_interval = 1.0
 		for k in range(a, b + 1, 4): _lane_citta.add_point(pts[_k(k)])
-		print("[delhi] traffico in citta': %d auto su %d m di pista" % [TRAFFICO_CITTA, _lane_citta.get_baked_length()])
+		print("[delhi] city traffic: %d cars on %d m of track" % [TRAFFICO_CITTA, _lane_citta.get_baked_length()])
 	return {"curve": _lane_citta, "offset": lane, "dir": 1.0 if rng.randf() < 0.5 else -1.0, "loop": false}

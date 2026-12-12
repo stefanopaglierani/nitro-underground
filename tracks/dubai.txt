@@ -1,21 +1,21 @@
-# DUBAI - CIRCUITO (Stefano 6/12/2026: "Dubai e deserto"). Circa 3,9 km: il via in un viale fra i grattacieli sul mare,
-# con la torre altissima nostra (ispirata al Burj Khalifa), poi la strada esce nel deserto fra le dune di sabbia e torna in citta'.
-# Curve nostre, disegnate a mano.
-PARTENZA
-DRITTO 420            # il viale fra i grattacieli
-SINISTRA 90 50
-DRITTO 300
-DESTRA 30 120
-DRITTO 200            # si esce nel deserto
-SINISTRA 60 70
-DRITTO 380            # fra le dune
-SINISTRA 45 90
-DRITTO 150
-DESTRA 45 90
-DRITTO 200
-SINISTRA 90 60
-DRITTO 300
-SINISTRA 60 80
-DRITTO 1021           # il viale verso sud, verso il mare
-SINISTRA 90 60
-DRITTO 280
+# DUBAI - CIRCUIT (Stefano 6/12/2026: "Dubai and desert"). About 3.9 km: the start on an avenue between the skyscrapers by the sea,
+# with our own very tall tower (inspired by the Burj Khalifa), then the road goes out into the desert among the sand dunes and back into the city.
+# Our own corners, drawn by hand.
+START
+STRAIGHT 420            # the avenue between the skyscrapers
+LEFT 90 50
+STRAIGHT 300
+RIGHT 30 120
+STRAIGHT 200            # out into the desert
+LEFT 60 70
+STRAIGHT 380            # among the dunes
+LEFT 45 90
+STRAIGHT 150
+RIGHT 45 90
+STRAIGHT 200
+LEFT 90 60
+STRAIGHT 300
+LEFT 60 80
+STRAIGHT 1021           # the avenue heading south, towards the sea
+LEFT 90 60
+STRAIGHT 280

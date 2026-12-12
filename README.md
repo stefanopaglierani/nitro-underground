@@ -1,214 +1,187 @@
 # Nitro-Racers
 
-_Dall'11 dicembre 2026 il gioco si chiama **Nitro-Racers** (prima Nitro Underground, poi Tropical Race, poi Nitro-Races dal 4 dicembre)._
+_Since 11 December 2026 the game has been called **Nitro-Racers** (first Nitro Underground, then Tropical Race, then Nitro-Races from 4 December)._
 
-**Gioco di corse clandestine in 3D per PC (Windows), con grafica realistica.**
-Fatto con Godot 4 · fisica dei veicoli scritta da zero · circuiti scritti come mappe di testo.
+**A 3D street-racing game for PC (Windows), built with Godot 4.**
+Vehicle physics written from scratch · circuits written as text maps · "modern American comic" look.
 
-![Nitro Underground: gara sul passo di montagna](docs/immagini/gara-montagna.jpg)
+![Nitro-Racers: a race on the mountain pass](docs/images/race-mountain.jpg)
 
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
-![GDScript](https://img.shields.io/badge/GDScript-~7.500_righe-355570)
+![GDScript](https://img.shields.io/badge/GDScript-~7,500_lines-355570)
 ![PC](https://img.shields.io/badge/PC-Windows-0078D6?logo=windows&logoColor=white)
-![Versione](https://img.shields.io/badge/versione-0.30-ff3d8b)
-![Stato](https://img.shields.io/badge/stato-prototipo_giocabile-f5a623)
+![Version](https://img.shields.io/badge/version-0.31_+_December_2026-ff3d8b)
+![Status](https://img.shields.io/badge/status-playable_prototype-f5a623)
 
-📖 [Storia dello sviluppo](docs/STORIA.md) · 🛠️ [Come è costruito](docs/TECNICO.md) · 🎨 [Crediti e licenze](CREDITI.md) · 🇬🇧 [English](#english)
+📖 [Development history](docs/HISTORY.md) · 🛠️ [How it is built](docs/TECHNICAL.md) · 🎨 [Credits and licences](CREDITS.md)
 
 ---
 
-## In 30 secondi
+## In 30 seconds
 
-- **Cos'è:** un racing arcade per PC (fino al 22/11/2026 anche per telefono Android) nello spirito delle gare su strada: sorpassi nel
-  traffico, nitro, derapate, salti e la polizia che arriva se fai troppi danni. Nome, mondo e
-  circuiti sono originali.
-- **Chi l'ha fatto:** **Stefano Paglierani** ha ideato e diretto il gioco: concept, stile,
-  circuiti, auto, comandi e ogni scelta di prodotto, provando ogni build sul suo telefono e poi sul PC.
-  Il codice è stato scritto da **Claude** (l'assistente AI di Anthropic) sulle sue indicazioni.
-- **In quanto tempo:** 13 giorni, dal 27 ottobre all'8 novembre 2026: **33 versioni** dal primo prototipo
-  alla v0.30, ognuna provata su telefono o PC e migliorata in base alle prove. Poi, dal 22 novembre
-  all'11 dicembre, il passaggio al PC, 14 circuiti dal mondo, lo stile "fumetto americano moderno",
-  10 auto in gara con danni visibili e la nuova interfaccia disegnata da Stefano.
-- **Cosa dimostra:** direzione di prodotto e game design su un progetto reale, ciclo rapido
-  prova → feedback → nuova versione, uso dell'intelligenza artificiale come squadra di sviluppo,
-  attenzione alle licenze degli asset e alle prestazioni su hardware modesto.
+- **What it is:** an arcade racer for PC (until 22/11/2026 also for Android phones) in the spirit of street racing: overtaking in
+  traffic, nitro, drifts, jumps, damage and rivals who fight for every position. The name, world and
+  circuits are original.
+- **Who made it:** **Stefano Paglierani** conceived and directed the game: concept, style,
+  circuits, cars, controls and every product choice, testing every build on his phone and later on PC.
+  The code was written by **Claude** (Anthropic's AI assistant) from his direction.
+- **How long it took:** 13 days, from 27 October to 8 November 2026: **33 versions** from the first prototype
+  to v0.30, each one tested on phone or PC and improved after the tests. Then, from 22 November
+  to 11 December, the move to PC, 14 circuits from around the world, the "modern American comic" style,
+  10 cars per race with visible damage and the new interface designed by Stefano.
+- **What it shows:** product direction and game design on a real project, a fast
+  test → feedback → new version cycle, using artificial intelligence as a development team,
+  care for asset licences and for performance on modest hardware.
 
-## Screenshot (v0.11.1, ancora con lo stile a fumetto abbandonato nella v0.13)
-
-| | |
-|---|---|
-| ![Menu Route 66 con scelta del circuito](docs/immagini/menu-circuiti.jpg) | ![Garage con scelta dell'auto](docs/immagini/menu-auto.jpg) |
-| *Menu: illustrazione originale della Route 66, scelta del circuito* | *Garage: 7 auto, ognuna con velocità e trazione proprie* |
-| ![Gara sulla costa](docs/immagini/gara-costa.jpg) | ![Gara nella città di notte](docs/immagini/gara-citta.jpg) |
-| *Costa: lungomare, palme e traffico* | *Città di notte: palazzi con finestre accese, neon* |
-| ![Gara nel deserto](docs/immagini/gara-deserto.jpg) | ![Panorama del deserto](docs/immagini/panorama-deserto.jpg) |
-| *Deserto: la Route 66 attraverso il canyon* | *Deserto: paese con motel e distributore* |
-| ![Panorama della costa](docs/immagini/panorama-costa.jpg) | ![Panorama della città di notte](docs/immagini/panorama-citta.jpg) |
-| *Costa: palme, mare e case bianche* | *Città di notte: skyline di torri illuminate* |
-
-## Cosa c'è nel gioco
+## Screenshots (v0.11.1, still with the comic style dropped in v0.13)
 
 | | |
 |---|---|
-| 🏠 **Garage** | Dopo la pagina START: scelta definitiva fra 3 auto, denaro (5.000 a gara) e reputazione (vittorie, derapate in combo, polizia seminata); le gare si susseguono: Isola tropicale, Isola X5, Costa, Città, Deserto, Montagna, Costa X5, Isola piccola |
-| 🏪 **Dealer** | Tutte le 51 auto del progetto in vendita su un piatto girevole (v0.28, per la cernita di Stefano), colore RGB, elaborazioni di motore, centralina, scarico, nitro, freni e sospensioni |
-| 🏁 **14 gare** | Circuiti a 3 giri: Caribbean, USA City, Alpine Circuit, Italian Lakes, New Delhi, Isle of Man, Greece, Tokyo, Sydney, Dubai. Percorsi da un punto a un altro: Road 66, Autobahn Black Forest, Scandinavian Road (ex Rally Finland), French Riviera. Ognuno col suo kit di case, piante e monumenti fatti da noi (dicembre 2026); su diversi circuiti tagli e strade interne che valgono come giro (USA City, Alpine Circuit con due fattorie, Italian Lakes sul lungolago, New Delhi con la città fitta, le vie e due tagli) |
-| 🚗 **14 auto** | Tutte con licenza commerciale (CC BY), con nomi inventati: le guidano anche i rivali; 4 volanti e 13 mezzi nel traffico, autobus compreso |
-| ⏱️ **Gare** | 10 auto: il giocatore (col nome scritto a inizio partita) e 9 avversari con nomi inventati (dal 10/12/2026). Si parte in griglia dietro la linea del traguardo. Premi 8000/5000/3000/1000 $ ai primi quattro. In classifica il distacco dal primo, aggiornato al 33/66/100% di ogni giro o al 30/60/90% e all'arrivo nei percorsi, con la freccia verde o rossa. Danni per ogni auto: oltre il 90% al massimo 40 km/h, al 100% ritiro. Conto alla rovescia coi suoni preparati da Stefano (11/12/2026), tasto B per tornare in strada. Danni visibili (ammaccature, graffi, fumo, il cofano che vola via) e avversari che schivano pali, muri e auto ferme (11/12/2026). Pagine di caricamento con la foto del circuito, la serranda che sale e le tacche gialle; dealer e officina (tuning e vernice) su due pagine. Le gare si scelgono su un mappamondo al neon con i 14 circuiti (la gara australiana ora si chiama Kangaroo Canyon), con l'anteprima animata del circuito sotto la mappa. Vince chi taglia per primo il traguardo (niente piu' checkpoint dal 6/12/2026), meteo tirato a dado per ogni gara; l'ora del giorno si sceglie cliccando la sua foto oppure si lascia alla ruota (RANDOM). Garage, dealer, officina e scelta dell'ora con i pulsanti disegnati da Stefano (11/12/2026) |
-| 🚓 **Polizia** | Gli incidenti alzano il livello di allerta e arrivano le volanti |
-| 💥 **Fisica vera** | Corpo rigido su 4 ruote con sospensioni, salti, derapate, traffico che si urta |
-| 🔊 **Audio** | Motore V8 sintetizzato che segue i giri, cambiate, turbo, gomme, urti, sirena |
-| 🎨 **Grafica** | Modelli 3D con lo stile "fumetto americano moderno" (11/12/2026): colori pieni, ombre nette, contorni a inchiostro, punti luce, una tavolozza per ogni circuito |
-| 🗺️ **Circuiti in testo** | Ogni pista è un file che si legge come un navigatore: chiunque può disegnarne una |
-| 🎮 **Comandi** | Tastiera (WASD, Spazio, Shift sinistro), ABS e TCS inseribili con R e T con spia di intervento, quattro viste della telecamera col tasto V (base, ravvicinata, cofano, a terra davanti al paraurti), cruscotto digitale V3 (contagiri a segmenti, velocità, marcia, SHIFT, danni, ABS/TCS, nitro), minimappa con le frecce delle auto, traiettoria ideale colorata a terra |
+| ![Route 66 menu with the circuit choice](docs/images/menu-circuits.jpg) | ![Garage with the car choice](docs/images/menu-cars.jpg) |
+| *Menu: original Route 66 illustration, circuit choice* | *Garage: 7 cars, each with its own speed and drivetrain* |
+| ![Race on the coast](docs/images/race-coast.jpg) | ![Race in the night city](docs/images/race-city.jpg) |
+| *Coast: seafront, palm trees and traffic* | *Night city: buildings with lit windows, neon* |
+| ![Race in the desert](docs/images/race-desert.jpg) | ![Desert panorama](docs/images/panorama-desert.jpg) |
+| *Desert: Route 66 through the canyon* | *Desert: a town with a motel and a petrol station* |
+| ![Coast panorama](docs/images/panorama-coast.jpg) | ![Night city panorama](docs/images/panorama-city.jpg) |
+| *Coast: palm trees, sea and white houses* | *Night city: a skyline of lit towers* |
 
-## Come è costruito, in breve
+## What's in the game
 
-Il dettaglio completo, con diagrammi e numeri, è in **[docs/TECNICO.md](docs/TECNICO.md)**.
-
-- **Fisica dell'auto scritta da zero** su `RigidBody3D` + Jolt: ruote come cilindri proiettati
-  che salgono sui cordoli, sospensioni molla-smorzatore, aderenza per ruota limitata dal carico,
-  cambio a 6 marce. Verificata con un banco prova automatico: **0-100 km/h in 3,5 s**, frenata da
-  144 km/h in 63 m, salti **entro il 2,5% della traiettoria balistica teorica**, stessi risultati a
-  30, 60 e 120 tick al secondo.
-- **Un linguaggio per disegnare i circuiti** (`tracks/*.txt`): `DRITTO 520`, `TORNANTE DESTRA`,
-  `CHICANE SINISTRA`... Il gioco chiude l'anello da solo e ne ricava strada, terreno,
-  traiettoria ideale, velocità in curva per l'IA e tempo dei checkpoint.
-- **Grafica realistica** con le impostazioni di base di Godot. Lo stile a fumetto fatto con shader
-  (v0.9-v0.12) è spento dalla v0.13: sul telefono era troppo pesante e Stefano è tornato al realistico.
-- **Costruito dal codice**: le scene sono quasi vuote, strade, terreno, auto, interfaccia e
-  materiali nascono dagli script. Tutto è testo leggibile e versionato.
-- **Leggero** (nato per il telefono): caricamento a passi con modelli letti in thread paralleli, modelli
-  3D fusi per ridurre le chiamate di disegno (la Porsche da 8.270 a 148), texture compresse con
-  mipmap (in gara da 418 a 104 MB).
-- **Licenze tracciate**: oltre 120 asset gratuiti registrati con autore, link e licenza.
-
-![Mappe dei quattro circuiti](docs/immagini/mappe-circuiti.png)
-
-## Come è cambiato
-
-![Evoluzione del gioco](docs/immagini/evoluzione.jpg)
-
-Dalla città low poly vista dall'alto del primo giorno, passando per il fumetto 2.5D, al ritorno alla grafica realistica: ogni svolta è nata
-dalle prove sul telefono. La [storia completa](docs/STORIA.md) racconta, versione per versione,
-cosa è stato chiesto e come è stato costruito.
-
-| Versione | In una riga |
+| | |
 |---|---|
-| v0.1 | Primo prototipo giocabile sul telefono: città notturna, visuale dall'alto |
-| v0.2-v0.3 | Fisica a corpo rigido, telecamera dietro l'auto, salti |
-| v0.4-v0.6 | Montagna di giorno, garage, guida dalle ruote, cruscotto, guardrail distruttibili |
-| v0.7-v0.9 | Audio, traffico urtabile, comandi a esagoni, stile a fumetto 2.5D |
-| v0.10 | Menu Route 66, caricamento leggero, tempo a scalare |
-| v0.11-v0.11.1 | Circuiti come mappe di testo, ambientazioni rifatte, Deserto, garage da 7 |
-| v0.12 | Stabilizzazione: pausa, polizia più giusta, rivali più veloci, traffico che si libera da solo |
-| v0.13-v0.13.1 | Il telefono si bloccava: auto e texture alleggerite, ritorno alla grafica realistica, via i guardrail |
-| v0.14 | OpenGL sul telefono, nuovo garage e traffico dettagliato, auto pre-cotte per un menù veloce |
-| v0.15 | Solo auto vendibili (CC BY), nomi inventati e loghi tolti |
-| v0.16 | Auto lontane leggere contro gli scatti, asfalto a filo, avviso di contromano |
-| v0.17 | Si parte dal garage (3 auto, scelta definitiva), minimappa in gara, caricamento con la serranda |
-| v0.18 | Pagina d'attesa con START, denaro e reputazione guadagnati in gara, asfalto rialzato |
-| v0.19 | Dealer: compra auto, colore RGB, 6 elaborazioni a 5 livelli; campagna Costa → Città |
-| v0.20 | Dealer rifatto: auto grande sul piatto, sezioni, vendita, 15 colori, tuning a schede, pulsanti neon |
-| v0.20.1 | Dealer: colori pastello, tuning sfogliabile come un catalogo, ombra dell'auto sul piatto |
-| v0.20.2 | Showroom con pavimento 3D che riprende la foto: ombre vere e riflesso dell'auto |
-| v0.20.3 | Dealer: colori accesi (rosso, giallo limone, verde, blu elettrico), scheda tuning sopra l'auto |
-| v0.20.4 | Pulsanti a figure colorate senza riquadro, auto ferma da girare col dito, tuning tre volte più forte |
-| v0.21 | Ambienti più pieni: 51 modelli nuovi (boschi, rocce, case americane, arredo urbano, pali della luce), meno neon in città |
-| v0.22 | Telefono molto più leggero (profilo grafico apposta), freno vero, freno a mano controllabile, nitro forte, auto più pesanti, rientro in pista nel senso giusto |
-| v0.22.1 | Garage e dealer con il set di icone disegnato per il gioco (Nitro UI Icon Pack) |
-| v0.22.2 | Le icone giuste: ritagliate dal foglio di icone racing di Stefano |
-| v0.23 | Prima gara su un mondo generato dagli strumenti: isola con strada, villaggi, alberi e collisioni in un solo file |
-| v0.24 | Isola cinque volte più grande caricata a tessere mentre si guida; niente più scatti quando arriva la polizia |
-| v0.25 | Isola x5 vestita: erba, sabbia, mare e asfalto dei circuiti, due villaggi e 6.100 tra alberi, rocce e arredi |
-| v0.26 | Il circuito Costa sull'isola grande: un giro chiuso sul mare, collegato al resto del mondo |
-| 22/11/2026 | Solo PC: tolta la versione Android (APK, preset di esportazione, script di build), aggiunta l'esportazione per Windows |
-| v0.27 | Comandi da PC: via i pulsanti touch, guida con WASD, telecamera con le frecce (4 viste e sguardo laterale), schermo intero |
-| v0.28 | ABS e TCS (tasti R e T) con spia di intervento, pulsante EXIT, partita azzerata, tutte le 51 auto al Dealer |
-| v0.29 | Avversari più bravi: partenza senza spinte al giocatore, spazio a chi è affiancato, frenate dosate; traffico che si sposta e 25% di auto in meno |
-| v0.30 | L'isola tropicale (8×8 km, 250.000 piante) a tessere come prima gara; campagna con tutti i circuiti |
-| v0.31 | Telecamera: via la vista dall'abitacolo e le frecce; un solo tasto V scorre 4 viste, la nuova è a terra davanti al paraurti |
-| 11/12/2026 | Cruscotto digitale V3, suoni del via di Stefano, garage, dealer, workshop e scelta dell'ora con i pulsanti disegnati da Stefano (NR-UI-002, NR-TOD) |
+| 🏠 **Garage** | After the START page: the player's car, money and the next race; the player types their name at the start of a new game and it appears on the driver badge |
+| 🏪 **Dealer and workshop** | The cars for sale on a turntable, a separate workshop page for tuning (engine, ECU, exhaust, nitro, brakes, suspension) and paint |
+| 🏁 **14 races** | 3-lap circuits: Caribbean, USA City, Alpine Circuit, Italian Lakes, New Delhi, Isle of Man, Greece, Tokyo, Kangaroo Canyon (Australia), Dubai. Point-to-point routes: Road 66, Autobahn Black Forest, Scandinavian Road (formerly Rally Finland), French Riviera. Each one has its own kit of houses, plants and monuments made by us (December 2026); several circuits have shortcuts and internal roads that count for the lap (USA City, Alpine Circuit with two farms, Italian Lakes on the lakefront, New Delhi with its dense city, its streets and two shortcuts) |
+| 🚗 **Cars** | All with a commercial licence (CC BY), with invented names: the rivals drive them too; police cars and traffic vehicles, bus included |
+| ⏱️ **Races** | 10 cars: the player and 9 rivals with invented names (since 10/12/2026). The grid starts behind the finish line. Prizes $8000/5000/3000/1000 for the first four. The leaderboard shows the gap to the leader, updated at 33/66/100% of each lap or at 30/60/90% and at the finish on routes, with a green or red arrow. Damage for every car: above 90% at most 40 km/h, at 100% retirement. Countdown with the sounds prepared by Stefano (11/12/2026), B key to get back on the road. Visible damage (dents, scratches, smoke, the hood flying off) and rivals that dodge poles, walls and stopped cars (11/12/2026). Loading pages with a picture of the circuit, the roller door rising and the yellow notches. Races are chosen on a neon world map with the 14 circuits, with an animated preview of the circuit under the map. Whoever crosses the line first wins (no more checkpoints since 6/12/2026), the weather is rolled like a die for every race; the time of day is chosen by clicking its picture or left to the wheel (RANDOM). Garage, dealer, workshop and time-of-day choice use the buttons drawn by Stefano (11/12/2026) |
+| 💥 **Real physics** | A rigid body on 4 wheels with suspension, jumps, drifts, traffic that can be hit |
+| 🔊 **Audio** | A synthesized V8 engine that follows the revs, gear changes, turbo, tyres, crashes |
+| 🎨 **Graphics** | 3D models in the "modern American comic" style (11/12/2026): solid colours, crisp shadows, ink outlines, highlights, one palette per circuit |
+| 🗺️ **Circuits as text** | Every track is a file that reads like satnav directions: anyone can draw one |
+| 🎮 **Controls** | Keyboard (WASD, Space, left Shift), ABS and TCS switchable with R and T with an intervention light, four camera views with the V key (base, close, hood, low in front of the bumper), V3 digital dashboard (segmented rev counter, speed, gear, SHIFT, damage, ABS/TCS, nitro), minimap with the cars' arrows |
 
-## Provarlo
+## How it is built, in short
 
-**PC Windows (il modo più semplice):** scarica [`Gioca-Nitro.bat`](tools/windows/Gioca-Nitro.bat)
-e [`gioca-nitro.ps1`](tools/windows/gioca-nitro.ps1) nella stessa cartella e fai doppio clic sul
-`.bat`. La prima volta scarica Godot 4.7.2 e l'ultima build (ramo `prova-pc`), prepara i modelli
-(5-10 minuti) e avvia il gioco.
+The full detail, with diagrams and numbers, is in **[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
 
-| Tastiera | Azione |
+- **Car physics written from scratch** on `RigidBody3D` + Jolt: wheels as projected cylinders
+  that climb kerbs, spring-damper suspension, per-wheel grip limited by load,
+  6-speed gearbox. Checked with an automated test bench: **0-100 km/h in 3.5 s**, braking from
+  144 km/h in 63 m (33 m since v0.22), jumps **within 2.5% of the theoretical ballistic trajectory**, the same results at
+  30, 60 and 120 ticks per second.
+- **A language for drawing circuits** (`tracks/*.txt`): `STRAIGHT 520`, `HAIRPIN RIGHT`,
+  `CHICANE LEFT`... The game closes the loop by itself and derives the road, terrain,
+  racing line and cornering speeds for the AI from it.
+- **Graphics**: realistic models drawn in a "modern American comic" style
+  (`scripts/stile_fumetto.gd`): a palette per circuit, crisp shadows and a full-screen ink pass.
+- **Built from code**: the scenes are almost empty; roads, terrain, cars, interface and
+  materials are born in the scripts. Everything is readable, versioned text.
+- **Light** (born for the phone): staged loading with models read in parallel threads, 3D models
+  merged to cut draw calls (the Porsche went from 8,270 to 148), compressed textures with
+  mipmaps (in a race from 418 to 104 MB).
+- **Tracked licences**: over 120 free assets recorded with author, link and licence.
+
+![Maps of the four circuits](docs/images/circuit-maps.png)
+
+## How it changed
+
+![How the game evolved](docs/images/evolution.jpg)
+
+From the low-poly city seen from above on the first day, through the 2.5D comic, back to realistic graphics and on to the
+modern comic of December: every turn came from the tests on the phone and on the PC. The [full history](docs/HISTORY.md) tells,
+version by version, what was asked and how it was built.
+
+| Version | In one line |
 |---|---|
-| A / D | Sterzo |
-| W / S | Gas / Freno e retromarcia |
-| Spazio | Freno a mano (derapata) |
-| Shift sinistro | Nitro |
-| V | Cambia telecamera, a giro: base, ravvicinata, cofano, a terra davanti al paraurti |
+| v0.1 | First playable prototype on the phone: night city, top-down view |
+| v0.2-v0.3 | Rigid-body physics, camera behind the car, jumps |
+| v0.4-v0.6 | Daytime mountain, garage, driving from the wheels, dashboard, destructible guardrails |
+| v0.7-v0.9 | Audio, traffic you can hit, hexagon controls, 2.5D comic style |
+| v0.10 | Route 66 menu, light loading, countdown timer |
+| v0.11-v0.11.1 | Circuits as text maps, environments rebuilt, Desert, 7-car garage |
+| v0.12 | Stabilisation: pause, fairer police, faster rivals, traffic that frees itself |
+| v0.13-v0.13.1 | The phone froze: lighter cars and textures, back to realistic graphics, guardrails removed |
+| v0.14 | OpenGL on the phone, new garage and detailed traffic, pre-baked cars for a fast menu |
+| v0.15 | Only sellable cars (CC BY), invented names and logos removed |
+| v0.16 | Light distant cars against stutter, flush asphalt, wrong-way warning |
+| v0.17 | The game starts in the garage (3 cars, final choice), minimap in the race, loading with the roller door |
+| v0.18 | Waiting page with START, money and reputation earned in races, raised asphalt |
+| v0.19 | Dealer: buy cars, RGB colour, 6 upgrades with 5 levels; Coast → City campaign |
+| v0.20 | Dealer redone: big car on the turntable, sections, selling, 15 colours, tuning cards, neon buttons |
+| v0.20.1 | Dealer: pastel colours, tuning you leaf through like a catalogue, the car's shadow on the turntable |
+| v0.20.2 | Showroom with a 3D floor that matches the photo: real shadows and the car's reflection |
+| v0.20.3 | Dealer: bright colours (red, lemon yellow, green, electric blue), tuning card on top of the car |
+| v0.20.4 | Coloured figure buttons without a box, a still car you turn with your finger, tuning three times stronger |
+| v0.21 | Fuller environments: 51 new models (woods, rocks, American houses, street furniture, light poles), less neon in the city |
+| v0.22 | Much lighter on the phone (a dedicated graphics profile), a real brake, a controllable handbrake, strong nitro, heavier cars, back on track facing the right way |
+| v0.22.1 | Garage and dealer with the icon set designed for the game (Nitro UI Icon Pack) |
+| v0.22.2 | The right icons: cut from Stefano's sheet of racing icons |
+| v0.23 | First race on a tool-generated world: an island with road, villages, trees and collisions in a single file |
+| v0.24 | An island five times bigger, loaded in tiles while you drive; no more stutter when the police arrive |
+| v0.25 | Island x5 dressed: grass, sand, sea and the circuits' asphalt, two villages and 6,100 trees, rocks and props |
+| v0.26 | The Coast circuit on the big island: a closed lap by the sea, connected to the rest of the world |
+| 22/11/2026 | PC only: the Android version removed (APK, export preset, build script), Windows export added |
+| v0.27 | PC controls: touch buttons removed, WASD driving, arrow-key camera (4 views and a sideways look), full screen |
+| v0.28 | ABS and TCS (R and T keys) with an intervention light, EXIT button, save reset, all 51 cars at the Dealer |
+| v0.29 | Better rivals: a start without shoving the player, room for whoever is alongside, measured braking; traffic that moves aside and 25% fewer cars |
+| v0.30 | The tropical island (8×8 km, 250,000 plants) in tiles as the first race; a campaign with every circuit |
+| v0.31 | Camera: the cockpit view and the arrow keys removed; a single V key cycles 4 views, the new one is low in front of the bumper |
+| 4-9/12/2026 | 14 circuits from around the world with their own kits, dice-roll weather, no more checkpoints, shortcuts, time of day to choose |
+| 10-11/12/2026 | 10 cars per race with time gaps and damage, the name Nitro-Racers, "modern American comic" style, world map with previews, V3 digital dashboard, Stefano's start sounds, buttons and time-of-day choice drawn by Stefano (NR-UI-002, NR-TOD) |
+| 12/12/2026 | The whole repository translated into English |
 
-Il gioco parte a schermo intero; per uscire si usa Alt+F4.
+## Try it
 
-**Eseguibile Windows:** dall'editor, Progetto → Esporta → "Windows Desktop" (servono i template
-di esportazione di Godot 4.7.2). Le build non sono nel repository. Dal 22/11/2026 il gioco è solo per PC:
-la versione Android non esiste più.
+**Windows PC (the easiest way):** download [`Gioca-Nitro.bat`](tools/windows/Gioca-Nitro.bat)
+and [`gioca-nitro.ps1`](tools/windows/gioca-nitro.ps1) into the same folder and double-click the
+`.bat`. The first time it downloads Godot 4.7.2 and the latest build (`prova-pc` branch), prepares the models
+(5-10 minutes) and starts the game.
 
-**Editor:** apri la cartella con **Godot 4.7** e premi Play.
-
-## Struttura del repository
-
-| Percorso | Contenuto |
+| Keyboard | Action |
 |---|---|
-| `scripts/` | Tutto il gioco: menu, gara, auto, circuiti, traffico, audio, stile, interfaccia |
-| `shaders/` | Passaggio a inchiostro dello stile fumetto, cielo, terreno, mare, facciate illuminate |
-| `tracks/` | Le mappe dei circuiti in testo e la guida [`COME_FARE.md`](tracks/COME_FARE.md) |
-| `assets/` | Modelli, texture e suoni, con il registro [`LICENSES.md`](assets/LICENSES.md) |
-| `tests/` | Banco prova della fisica |
-| `tools/` | Preparazione delle auto (`bake_cars.gd`), anteprima mappe, screenshot automatici, launcher Windows, sintesi audio |
-| `docs/` | Storia, documentazione tecnica, immagini |
+| A / D | Steering |
+| W / S | Throttle / Brake and reverse |
+| Space | Handbrake (drift) |
+| Left Shift | Nitro |
+| R / T | ABS / TCS on and off |
+| B | Put the car back on the road |
+| V | Change camera, in turn: base, close, hood, low in front of the bumper |
 
-## Licenze
+The game starts in full screen; use EXIT or Alt+F4 to quit.
 
-Tutti gli asset vengono da fonti gratuite (CC0 e CC BY) e sono registrati in
-[`assets/LICENSES.md`](assets/LICENSES.md). Alcuni modelli di auto (marchi reali, licenze non
-commerciali) sono usati solo perché questo è un prototipo senza scopo commerciale: il riepilogo
-onesto è in [CREDITI.md](CREDITI.md). Il codice non ha ancora una licenza open source: tutti i
-diritti sono riservati all'autore.
+**Windows executable:** from the editor, Project → Export → "Windows Desktop" (Godot 4.7.2's export
+templates are needed). The builds are not in the repository. Since 22/11/2026 the game is PC only:
+the Android version no longer exists.
+
+**Editor:** open the folder with **Godot 4.7** and press Play.
+
+## Repository structure
+
+| Path | Contents |
+|---|---|
+| `scripts/` | The whole game: menus, race, cars, circuits, traffic, audio, style, interface |
+| `shaders/`, `arte/shader/` | Comic ink pass, sky, terrain, sea, lit façades, toon materials, damage |
+| `tracks/` | The circuits' text maps and the guide [`HOW_TO.md`](tracks/HOW_TO.md) |
+| `assets/` | Models, textures and sounds, with the register [`LICENSES.md`](assets/LICENSES.md) |
+| `arte/` | Our own plants, monuments and house machine, and the shaders of the style |
+| `tests/` | Physics test bench |
+| `tools/` | Car preparation (`bake_cars.gd`), map preview, automated screenshots and tests, Windows launcher, audio synthesis |
+| `docs/` | History, technical documentation, images |
+
+Many file and variable names in the code are still in Italian (for example `tracks/deserto.txt`, `scripts/stile_fumetto.gd`):
+they were kept so as not to break the game and its saves; every comment and document is in English.
+
+## Licences
+
+All the assets come from free sources (CC0 and CC BY) or were made for the project, and are recorded in
+[`assets/LICENSES.md`](assets/LICENSES.md). Some car models (real brands) are used only because this is
+a prototype with no commercial purpose: the honest summary is in [CREDITS.md](CREDITS.md). The code
+does not have an open-source licence yet: all rights are reserved to the author.
 
 ## Roadmap
 
-1. ~~Documento di concept~~ ✔
-2. **Prototipo giocabile su PC** ← siamo qui (v0.1 → v0.30, fase di stabilizzazione)
-3. Vertical slice: un circuito e un'auto rifiniti al livello del gioco finale
-4. Produzione e pubblicazione, con sostituzione degli asset non commerciali
-
----
-
-## English
-
-**Nitro-Racers** (formerly Nitro Underground) is a 3D arcade street-racing game for Windows PC. Since 11 December 2026 it uses a
-"modern American comic" look (bold colours, crisp shadows, ink outlines; the Android version was dropped on 22 November 2026), built with **Godot 4.7** (GDScript, Compatibility/OpenGL renderer, Jolt physics). Current version:
-**v0.31** plus the December 2026 work (14 world circuits, 10-car races with visible damage, a digital V3 dashboard,
-new menus and buttons drawn by Stefano), a playable prototype.
-
-**Who made it.** **Stefano Paglierani** conceived and directed the game: concept, art direction,
-circuits, cars, controls and every product decision, testing each build on his phone and later on PC.
-The code was written by **Claude** (Anthropic's AI assistant) from his direction. 28 versions were
-designed, built and play-tested in 13 days (27 October - 8 November 2026).
-
-**Highlights**
-- **Custom vehicle physics** on a `RigidBody3D`: shape-cast wheels that climb kerbs,
-  spring-damper suspension, load-limited tyre grip, FWD/RWD/AWD, 6-speed gearbox. Validated by an
-  automated bench: 0-100 km/h in 3.5 s, ramp jumps within 2.5% of the ballistic prediction,
-  frame-rate independent at 30/60/120 Hz.
-- **A tiny track-description language** (`tracks/*.txt`, Italian keywords such as `DRITTO`,
-  `TORNANTE`, `CHICANE`) that auto-closes the loop and generates road, terrain, a
-  racing line with a speed profile for the AI, and checkpoint times.
-- **Comic-book rendering** (`scripts/stile_fumetto.gd`, `shaders/inchiostro.gdshader`): one palette per circuit, crisp
-  light/shadow edges, highlights and a full-screen ink pass; the plain look can still be switched back.
-- **Synthesized V8 engine audio**, crossfaded and pitched to RPM in real time.
-- **Lightweight** (born on the phone): staged, threaded loading; models merged into one mesh per material
-  (a 123-part model went from 1,000+ draw calls to a handful); GPU-compressed textures.
-- **Rigorous asset licensing**: 120+ free assets logged with author, link and licence; the
-  non-commercial exceptions are declared openly in [CREDITI.md](CREDITI.md).
-
-Docs (in Italian): [development history](docs/STORIA.md) · [technical deep dive](docs/TECNICO.md).
-The code has no open-source licence yet (all rights reserved).
+1. ~~Concept document~~ ✔
+2. **Playable prototype on PC** ← we are here (v0.1 → v0.31 and the December 2026 work)
+3. Vertical slice: one circuit and one car polished to the level of the final game
+4. Production and release, replacing the non-commercial assets

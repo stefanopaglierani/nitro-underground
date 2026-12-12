@@ -22,8 +22,8 @@ const DODGE_STEP := 3.2
 const DODGE_RATE := 1.6
 ## How far ahead (m) a car looks for a racing car in its way.
 const DODGE_LOOK := 18.0
-## v0.29 (Stefano: il traffico "cercherà per quanto possibile di evitare scontri con le auto in
-## gara"): a racing car that will pass within YIELD_NEAR metres of this one in the next
+## v0.29 (Stefano: the traffic "will try as far as possible to avoid crashing into the cars in
+## the race"): a racing car that will pass within YIELD_NEAR metres of this one in the next
 ## YIELD_TIME seconds makes the driver move over by YIELD_SHIFT metres, away from its path (and
 ## slow down if it comes head-on), then go back to the lane once it has gone by.
 const YIELD_TIME := 2.5
@@ -49,8 +49,8 @@ var cruise := 11.0
 var speed := 11.0
 var t := 0.0
 var crashed := false
-## 10/12/2026 (Stefano): danni anche del traffico (li da' l'auto che lo urta, vedi Car._danni_urti). A 100 l'auto e'
-## distrutta: resta ferma e non riparte; sparisce come gli altri relitti quando nessuno la vede e torna nuova.
+## 10/12/2026 (Stefano): traffic damage too (given by the car that hits it, see Car._danni_urti). At 100 the car is
+## destroyed: it stays still and does not move off again; it disappears like the other wrecks when nobody sees it and comes back new.
 var danni := 0.0
 var distrutta := false
 ## 11/12: danni visibili (scripts/danni_visivi.gd)
@@ -82,7 +82,7 @@ func setup(track: Track, rng: RandomNumberGenerator, start_t := -1.0) -> void:
 	dir = lane["dir"]
 	loop = lane["loop"]
 	_length = curve.get_baked_length()
-	var c: Vector2 = lane.get("cruise", Vector2(9.0, 14.0))   # 4/12: in autostrada piu' veloci
+	var c: Vector2 = lane.get("cruise", Vector2(9.0, 14.0))   # 4/12: faster on the motorway
 	cruise = rng.randf_range(c.x, c.y)
 	speed = cruise
 	t = start_t if start_t >= 0.0 else rng.randf_range(0.0, _length)

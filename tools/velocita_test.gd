@@ -1,8 +1,8 @@
 extends SceneTree
-## PROVA DELLA VELOCITA' MASSIMA (4/12/2026, Stefano: "qualsiasi auto scelga il giocatore riesca ad arrivare, senza
-## modifiche, tra i 250 e i 270 km/h"). Su un rettilineo piatto lunghissimo ogni auto del garage parte da ferma col
-## gas a fondo (niente nitro) per 55 s; stampa la velocita' massima raggiunta e quando passa 200 e 250 km/h.
-## Senza pezzi comprati: lanciarla con override.cfg (cartella utente di prova), mai sul salvataggio di Stefano.
+## TOP SPEED TEST (4/12/2026, Stefano: "whatever car the player chooses can reach, without
+## modifications, between 250 and 270 km/h"). On a very long flat straight every garage car starts from standstill with
+## full throttle (no nitro) for 55 s; prints the top speed reached and when it passes 200 and 250 km/h.
+## Without bought parts: run it with override.cfg (a test user folder), never on Stefano's save.
 ## Uso: Godot_console.exe --headless --path <progetto> --script res://tools/velocita_test.gd [-- --body=phoenix_455]
 func _initialize() -> void:
 	await process_frame

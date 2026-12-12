@@ -1,11 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
-// Come toon.gdshader ma per foglie e piante con ritaglio (alpha scissor), visibili da entrambi i lati.
+// Like toon.gdshader but for leaves and plants with cut-out (alpha scissor), visible from both sides.
 #include "res://arte/shader/toon_luce.gdshaderinc"
 global uniform float manga_saturazione;
 global uniform float manga_semplifica;
-global uniform vec4 manga_tinta_foglie;   // spinta di colore della palette sulle chiome
-global uniform float manga_contrasto;   // 11/12 fumetto (1 = come prima)
+global uniform vec4 manga_tinta_foglie;   // palette colour push on the crowns
+global uniform float manga_contrasto;   // 11/12 comic (1 = as before)
 
 uniform vec4 colore : source_color = vec4(1.0);
 uniform sampler2D tex_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;

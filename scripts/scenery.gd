@@ -13,8 +13,8 @@ static var _parts := {}
 static var _bounds := {}
 
 
-## Tropical Race (4/12/2026, Stefano: "utilizziamo tutto quello che abbiamo salvato"): le piante dei circuiti
-## diventano le NOSTRE (arte/piante_nostre, fatte da zero, stile B2) al posto dei modelli scaricati.
+## Tropical Race (4/12/2026, Stefano: "let's use everything we have saved"): the circuits' plants
+## become OUR OWN (arte/piante_nostre, made from scratch, style B2) instead of the downloaded models.
 const ALIAS := {"coast_coconut_palm": "res://arte/piante_nostre/palma.tscn", "coast_arabic_palm": "res://arte/piante_nostre/palma.tscn",
 	"pine": "res://arte/piante_nostre/pino.tscn", "spruce": "res://arte/piante_nostre/pino.tscn",
 	"scots_pine": "res://arte/piante_nostre/pino.tscn", "pine_scan": "res://arte/piante_nostre/albero.tscn"}
@@ -27,7 +27,7 @@ static func exists(name: String) -> bool:
 static func _path(name: String) -> String:
 	if ALIAS.has(name): return ALIAS[name]
 	var k := name.trim_prefix("env/")
-	if k.begins_with("nostro_"):   # piante nostre o case della libreria modulare (roadside.gd, _nostri)
+	if k.begins_with("nostro_"):   # our own plants or houses from the modular library (roadside.gd, _nostri)
 		var pianta := "res://arte/piante_nostre/%s.tscn" % k.trim_prefix("nostro_")
 		return pianta if ResourceLoader.exists(pianta) else "res://assets/edifici_nostri/%s.glb" % k.trim_prefix("nostro_")
 	var glb := "res://assets/scenery/%s.glb" % name
@@ -152,7 +152,7 @@ static func _load(name: String) -> void:
 		var scene := (load(_path(name)) as PackedScene).instantiate() as Node3D
 		var first := true
 		var mis: Array = scene.find_children("*", "MeshInstance3D", true, false)
-		if scene is MeshInstance3D: mis.push_front(scene)   # le piante nostre: la scena e' la mesh stessa
+		if scene is MeshInstance3D: mis.push_front(scene)   # our own plants: the scene is the mesh itself
 		for mi in mis:
 			var xf := (mi as Node3D).transform
 			var n := (mi.get_parent() as Node3D) if mi != scene else scene
@@ -182,7 +182,7 @@ static var _pieces := {}
 ## right as laid out in the file.
 static func pieces(name: String) -> Array:
 	if not _pieces.has(name) and name.trim_prefix("env/").begins_with("nostro_"):
-		# i nostri edifici (libreria modulare): un solo pezzo, il modello intero
+		# our own buildings (modular library): a single piece, the whole model
 		_load(name)
 		_pieces[name] = [{"box": _bounds[name], "parts": _parts[name]}]
 	if not _pieces.has(name):

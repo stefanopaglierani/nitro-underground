@@ -1,32 +1,32 @@
-# PASSO ALPINO - mappa del circuito "Montagna"
-# Si legge come un navigatore: un pezzo di strada per riga. Istruzioni in COME_FARE.md
-# 4/12/2026: stesse curve di prima ma tutte larghe (i tornanti sono curvoni da 180), pendenze dolci
-PARTENZA
-DRITTO 300            # rettilineo di partenza
-DESTRA 30 260         # esse veloce
-SINISTRA 30 260
-DRITTO 60
-SALITA 4              # si sale verso il passo: quattro curvoni
-DESTRA 180 55
-DRITTO 170
-SINISTRA 180 55
-DRITTO 170
-DESTRA 180 55
-DRITTO 170
-SINISTRA 180 55
-DRITTO 90
-PIANO
-ESSE DESTRA 20 160    # era una chicane
-DRITTO 140
-DESTRA 90 100
-DISCESA 3
-DRITTO 200
-DESTRA 90 120
-DRITTO 380
-DESTRA 90 90          # era un gomito
-PIANO
-DRITTO 160
-SINISTRA 45 120
-DRITTO 100
-DESTRA 135 90
-DRITTO 60
+# ALPINE PASS - map of the "Mountain" circuit
+# It reads like a satnav: one piece of road per line. Instructions in HOW_TO.md
+# 4/12/2026: same corners as before but all wide (the hairpins are 180-degree sweepers), gentle grades
+START
+STRAIGHT 300            # start straight
+RIGHT 30 260         # fast S-bend
+LEFT 30 260
+STRAIGHT 60
+CLIMB 4              # climbing to the pass: four sweeping bends
+RIGHT 180 55
+STRAIGHT 170
+LEFT 180 55
+STRAIGHT 170
+RIGHT 180 55
+STRAIGHT 170
+LEFT 180 55
+STRAIGHT 90
+FLAT
+S-BEND RIGHT 20 160    # was a chicane
+STRAIGHT 140
+RIGHT 90 100
+DESCENT 3
+STRAIGHT 200
+RIGHT 90 120
+STRAIGHT 380
+RIGHT 90 90          # was an elbow corner
+FLAT
+STRAIGHT 160
+LEFT 45 120
+STRAIGHT 100
+RIGHT 135 90
+STRAIGHT 60

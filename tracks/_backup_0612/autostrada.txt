@@ -1,50 +1,50 @@
-# INTERSTATE - autostrada americana (Stefano 4/12/2026: "tipo New York - Chicago, gara lunghissima,
-# poche curve molto ampie, gara di massima velocita'"). Doppia carreggiata: la seconda corre a sinistra.
-# 4/12 sera (Stefano): "la highway ha davvero troppe poche curve, triplichiamole, tanto cosi' morbide e lunghe
-# non faranno altro che rendere la gara piu' intensa". Da 10 a 30 curve, tutte larghe (raggio 500-650 m).
-# Mappa di prima in _backup_0412/autostrada.txt.
-PARTENZA
-DRITTO 700            # rettilineo dell'Interstate
-ESSE DESTRA 20 600
-DRITTO 200
-SINISTRA 25 550
-DESTRA 25 550
-DRITTO 250
-SALITA 2
-DESTRA 45 550
-DRITTO 150
-DESTRA 50 500
-PIANO
-DRITTO 150
-SINISTRA 20 600
-DESTRA 45 500
-DRITTO 300
-ESSE SINISTRA 20 600
-DRITTO 200
-DESTRA 30 600
-SINISTRA 30 600
-DRITTO 250
-DESTRA 60 550
-DRITTO 150
-DISCESA 2
-SINISTRA 25 600
-DESTRA 55 500
-PIANO
-DRITTO 200
-DESTRA 50 550
-DRITTO 250
-ESSE DESTRA 15 650
-DRITTO 150
-SINISTRA 20 650
-DESTRA 20 650
-DRITTO 200
-ESSE DESTRA 18 650
-DRITTO 200
-SINISTRA 30 600
-DRITTO 150
-DESTRA 30 600
-DRITTO 300
-DESTRA 50 550
-DRITTO 150
-DESTRA 50 500
-DRITTO 200
+# INTERSTATE - American highway (Stefano 4/12/2026: "like New York - Chicago, a very long race,
+# few very wide bends, a top-speed race"). Dual carriageway: the second one runs on the left.
+# 4/12 evening (Stefano): "the highway really has too few bends, let's triple them, being so soft and long
+# they will only make the race more intense". From 10 to 30 bends, all wide (radius 500-650 m).
+# Previous map in _backup_0412/autostrada.txt.
+START
+STRAIGHT 700            # Interstate straight
+S-BEND RIGHT 20 600
+STRAIGHT 200
+LEFT 25 550
+RIGHT 25 550
+STRAIGHT 250
+CLIMB 2
+RIGHT 45 550
+STRAIGHT 150
+RIGHT 50 500
+FLAT
+STRAIGHT 150
+LEFT 20 600
+RIGHT 45 500
+STRAIGHT 300
+S-BEND LEFT 20 600
+STRAIGHT 200
+RIGHT 30 600
+LEFT 30 600
+STRAIGHT 250
+RIGHT 60 550
+STRAIGHT 150
+DESCENT 2
+LEFT 25 600
+RIGHT 55 500
+FLAT
+STRAIGHT 200
+RIGHT 50 550
+STRAIGHT 250
+S-BEND RIGHT 15 650
+STRAIGHT 150
+LEFT 20 650
+RIGHT 20 650
+STRAIGHT 200
+S-BEND RIGHT 18 650
+STRAIGHT 200
+LEFT 30 600
+STRAIGHT 150
+RIGHT 30 600
+STRAIGHT 300
+RIGHT 50 550
+STRAIGHT 150
+RIGHT 50 500
+STRAIGHT 200

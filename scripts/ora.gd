@@ -1,11 +1,11 @@
 class_name Ora
-## ORA DEL GIORNO (6/12/2026 notte, Stefano: "dopo la scelta del circuito, prima di iniziare la gara, mettere 4 opzioni:
-## giorno, notte, tramonto e alba, e vedere su tutte le gare... per il momento mettiamolo manuale, cosi' facciamo i
-## nostri test"). Il menu mette `scelta`; in gara, dopo Luce e Meteo e PRIMA dello stile B2 (che legge la direzione del
-## sole), `applica` cambia sole, cielo, luce diffusa e foschia. "day" non tocca i circuiti di giorno; Chicago (nata di
-## notte) con "night" resta com'e' e con le altre tre riceve cielo e sole nuovi.
-## Con pioggia o neve il cielo coperto del meteo resta: cambiano solo colore e forza della luce.
-## Prove senza menu: -- --ora=day|dawn|sunset|night
+## TIME OF DAY (6/12/2026 night, Stefano: "after choosing the circuit, before starting the race, put 4 options:
+## day, night, sunset and dawn, and see them on all the races... for the moment let's make it manual, so we can do
+## our tests"). The menu sets `scelta`; in the race, after Luce and Meteo and BEFORE style B2 (which reads the sun
+## direction), `applica` changes sun, sky, diffuse light and haze. "day" does not touch the daytime circuits; Chicago (born at
+## night) with "night" stays as it is and with the other three gets a new sky and sun.
+## With rain or snow the weather's overcast sky stays: only the colour and strength of the light change.
+## Tests without the menu: -- --ora=day|dawn|sunset|night
 const GIORNO := "day"
 const ALBA := "dawn"
 const TRAMONTO := "sunset"
@@ -13,12 +13,12 @@ const NOTTE := "night"
 const ORE := [GIORNO, ALBA, TRAMONTO, NOTTE]
 const NOMI := {GIORNO: "DAY", ALBA: "DAWN", TRAMONTO: "SUNSET", NOTTE: "NIGHT"}
 
-## "" = l'ora propria del circuito (prove senza menu: Chicago di notte, gli altri di giorno)
+## "" = the circuit's own time (tests without the menu: Chicago at night, the others by day)
 static var scelta := ""
 
-## altezza del sole (gradi), giro rispetto al sole del circuito (gradi), colore e forza del sole, colore e forza della
-## luce diffusa, colore della foschia e fattore di densita', esposizione, cielo [zenit, orizzonte, nuvole in luce,
-## nuvole in ombra, copertura, forza del disco del sole]
+## sun height (degrees), turn relative to the circuit's sun (degrees), sun colour and strength, colour and strength of the
+## diffuse light, haze colour and density factor, exposure, sky [zenith, horizon, lit clouds,
+## shaded clouds, coverage, strength of the sun disc]
 const TABELLA := {
 	GIORNO: [42.0, 0.0, Color(1.0, 0.96, 0.88), 0.95, Color(0.75, 0.83, 1.0), 0.38, Color(0.55, 0.66, 0.82), 1.0, 0.85,
 		[Color(0.10, 0.42, 0.93), Color(0.62, 0.82, 1.0), Color(1.0, 1.0, 1.0), Color(0.80, 0.86, 0.96), 0.62, 1.0]],
@@ -34,7 +34,7 @@ static func e_notte() -> bool:
 	return scelta == NOTTE
 
 
-## La gara e' al buio? (fari accesi): l'ora scelta, oppure quella propria del circuito se non si e' scelto.
+## Is the race in the dark? (headlights on): the chosen time, or the circuit's own if none was chosen.
 static func buio(livello_di_notte: bool) -> bool:
 	return livello_di_notte if scelta == "" else scelta == NOTTE
 
@@ -47,13 +47,13 @@ static func leggi_argomenti() -> void:
 
 static func applica(parent: Node, livello_di_notte: bool) -> void:
 	leggi_argomenti()
-	print("[ora] %s" % (scelta if scelta != "" else "(del circuito)"))
+	print("[ora] %s" % (scelta if scelta != "" else "(the circuit's own)"))
 	if scelta == "":
 		return
 	if scelta == NOTTE and livello_di_notte:
-		return   # Chicago di notte e' gia' fatta
+		return   # Chicago at night is already done
 	if scelta == GIORNO and not livello_di_notte:
-		return   # i circuiti di giorno restano come sono
+		return   # the daytime circuits stay as they are
 	var env: Environment = null
 	var sole: DirectionalLight3D = null
 	for c in parent.get_children():
@@ -63,7 +63,7 @@ static func applica(parent: Node, livello_di_notte: bool) -> void:
 		return
 	var t: Array = TABELLA[scelta]
 	var coperto := Meteo.tempo != Meteo.SERENO
-	var meno := 0.35 if coperto else 1.0   # sotto le nuvole del meteo il sole passa poco
+	var meno := 0.35 if coperto else 1.0   # under the weather's clouds little sun gets through
 	sole.rotation_degrees = Vector3(-float(t[0]), sole.rotation_degrees.y + float(t[1]), 0.0)
 	sole.light_color = (t[2] as Color).lerp(Color(0.9, 0.93, 1.0), 0.6 if coperto else 0.0)
 	sole.light_energy = float(t[3]) * meno
@@ -85,7 +85,7 @@ static func applica(parent: Node, livello_di_notte: bool) -> void:
 		env.glow_intensity = 0.7
 		env.glow_hdr_threshold = 0.95
 	if coperto:
-		return   # resta il cielo coperto del meteo
+		return   # the weather's overcast sky stays
 	if env.sky == null:
 		env.sky = Sky.new(); env.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	var mat := ShaderMaterial.new()

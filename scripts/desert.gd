@@ -6,8 +6,8 @@ extends Mountain
 ## Red mesas and buttes all around, cactus and boulders on the sand. Models: Sketchfab, CC-BY
 ## (assets/LICENSES.md).
 
-## 8/12/2026 (Stefano, mappa segnata): il paese e' un vero paese western (WesternTown) a cavallo del rettilineo
-## da 450 m; frazioni del percorso dalla linea di partenza.
+## 8/12/2026 (Stefano, marked map): the town is a real western town (WesternTown) straddling the 450 m
+## straight; fractions of the route from the start line.
 const TOWN_FROM := 0.704
 const TOWN_TO := 0.740
 ## Roadside stops (gas station and motel) on the first straights.
@@ -22,7 +22,7 @@ var paese: WesternTown
 
 func _init() -> void:
 	super()
-	usura = 0.6; tinta_crepe = Color(0.62, 0.48, 0.34)   # 6/12: Route 66 vecchia, sabbia nelle crepe
+	usura = 0.6; tinta_crepe = Color(0.62, 0.48, 0.34)   # 6/12: old Route 66, sand in the cracks
 	layout_id = "deserto"
 	rng_seed = 6666
 	noise_seed = 66
@@ -31,9 +31,9 @@ func _init() -> void:
 	snow_line = 100000.0
 	tinta_rocce = Color(0.95, 0.56, 0.38)   # arenaria rossa
 	view_distance = 1800.0
-	# 6/12/2026: percorso di 13 km (3 km di lato): terreno a celle da 8 m come l'Interstate
+	# 6/12/2026: 13 km route (3 km side): terrain in 8 m cells like the Interstate
 	cella = 8.0
-	strada_stretta(3.6, 2.2)  # 6/12: la vera Route 66, 2 corsie con banchine larghe
+	strada_stretta(3.6, 2.2)  # 6/12: the real Route 66, 2 lanes with wide shoulders
 	extent = 3000.0
 	road_tint = Color(0.82, 0.8, 0.78)
 	verge_tint = Color(1.25, 1.05, 0.85)
@@ -47,12 +47,12 @@ func build_steps() -> Array:
 		["Track", _make_road_line],
 		["Desert and canyon", _build_terrain],
 		["Asphalt", _build_road],
-		# 8/12 (Stefano): "eliminerei i guardrail su tutto il percorso"
+		# 8/12 (Stefano): "I would remove the guardrails along the whole route"
 		["Town", _build_town],
 		["Cacti and rocks", _build_desert_plants],
 		["Signs", _build_rocks],
 		["Scenery", func(): Roadside.dress(self, "desert")],
-		# ["Ramps", _build_ramps],  # 4/12 sera (Stefano): salti tolti, servivano solo per provare la fisica
+		# ["Ramps", _build_ramps],  # 4/12 evening (Stefano): jumps removed, they were only for testing the physics
 		["Racing line", _build_racing_line],
 	]
 
@@ -68,9 +68,9 @@ func _natural(x: float, z: float) -> float:
 		var n := pts.size()
 		paese = WesternTown.new(self, start_i + int((TOWN_FROM + TOWN_TO) / 2.0 * n), 215.0)
 		print("[desert] paese: centro ", paese.o, " lungo ", paese.u)
-	# 8/12 (Stefano: "il nastro d'asfalto sta su una collinetta che segue il percorso... la riporterei a livello 0"):
-	# la strada ora e' tutta in piano a quota road_floor e le dune ondeggiano attorno a quella quota; il paese sta
-	# su un ripiano e le mesa gli stanno lontane.
+	# 8/12 (Stefano: "the asphalt ribbon sits on a little hill that follows the route... I would bring it back to level 0"):
+	# the road is now flat all along at the road_floor height and the dunes undulate around that height; the town sits
+	# on a shelf and the mesas keep away from it.
 	var piano := paese.peso(x, z, 50.0)
 	var largo := paese.peso(x, z, 170.0)
 	var dunes := road_floor - 0.1 + _noise.get_noise_2d(x, z) * 6.0 * (1.0 - piano)
@@ -90,7 +90,7 @@ func _terrain_material() -> Material:
 	mat.shader = preload("res://shaders/terrain.gdshader")
 	mat.set_shader_parameter("grass_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))
 	mat.set_shader_parameter("rock_albedo", load("res://arte/texture_dipinte/rock_face_03_alb_ht.png"))
-	# 8/12: la banchina accanto all'asfalto e' sabbia come il resto (prima usciva verde prato: nel deserto no)
+	# 8/12: the shoulder next to the asphalt is sand like the rest (before it came out lawn green: not in the desert)
 	mat.set_shader_parameter("gravel_albedo", load("res://arte/texture_dipinte/coast_sand_01_alb_ht.png"))
 	mat.set_shader_parameter("grass_tint", Vector3(1.25, 0.92, 0.66))
 	mat.set_shader_parameter("grass_scale", 0.035)
@@ -100,7 +100,7 @@ func _terrain_material() -> Material:
 
 # ---------- Cactus and rocks ----------
 
-## 8/12/2026: le rocce sono le nostre in 3D (scripts/rocce.gd), sparse nel deserto e a gruppetti lungo la strada.
+## 8/12/2026: the rocks are our own 3D ones (scripts/rocce.gd), scattered in the desert and in small groups along the road.
 func _build_desert_plants() -> void:
 	var size := (_gw - 1) * cella
 	var cactus_n := Scenery.pieces("desert_cactus_pack").size() if Scenery.exists("desert_cactus_pack") else 0
@@ -126,7 +126,7 @@ func _build_desert_plants() -> void:
 			var idx := (5 + _rng.randi() % 3) if grande else _rng.randi() % 5
 			var raggio := _rng.randf_range(4.0, 9.0) if grande else (_rng.randf_range(1.6, 3.2) if _rng.randf() < 0.3 else _rng.randf_range(0.5, 1.5))
 			if d - raggio * 1.4 < rail_offset + 1.5:
-				continue   # niente rocce che sporgono sulla strada
+				continue   # no rocks sticking out onto the road
 			Rocce.aggiungi(rocce, idx, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * raggio), Vector3(x, h - raggio * 0.12, z)))
 			if d < 45.0 and raggio > 0.9:
 				var shape := CylinderShape3D.new()
@@ -146,7 +146,7 @@ func _build_desert_plants() -> void:
 		var want := _rng.randf_range(2.5, 6.5) * (0.6 if in_paese else 1.0)
 		var s := want / maxf(box.size.y, 0.01)
 		if d - maxf(box.size.x, box.size.z) * s * 0.5 < rail_offset + 1.0:
-			continue   # Tropical Race (4/12): niente rocce o cactus che sporgono sulla strada
+			continue   # Tropical Race (4/12): no rocks or cacti sticking out onto the road
 		cactus[idx].append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(x, h - 0.15, z)))
 		if d < 40.0:
 			var shape := CylinderShape3D.new()
@@ -156,7 +156,7 @@ func _build_desert_plants() -> void:
 			col.shape = shape
 			col.position = Vector3(x, h + 1.5, z)
 			body.add_child(col)
-	# sassi e massi anche lungo la strada (quelli che si vedono guidando), a gruppetti
+	# stones and boulders along the road too (the ones you see while driving), in small groups
 	for i in 520:
 		var k := _rng.randi() % pts.size()
 		var lato := 1.0 if _rng.randf() < 0.5 else -1.0
@@ -218,10 +218,10 @@ func _build_town() -> void:
 	var body := StaticBody3D.new()
 	add_child(body)
 	var n := pts.size()
-	# 8/12 notte (Stefano: "le texture delle nuove case sono molto belle... le utilizziamo su tutte le case del
-	# tracciato"): anche le case sparse lungo il percorso sono western; via negozi moderni, motel e distributori.
+	# 8/12 night (Stefano: "the textures of the new houses are very nice... let's use them on all the houses of the
+	# track"): the scattered houses along the route are western too; modern shops, motels and petrol stations removed.
 	var quante := paese.costruisci(_rng, 44)
-	print("[desert] paese western: %d case (comprese le sparse)" % quante)
+	print("[desert] western town: %d houses (scattered ones included)" % quante)
 	# Red buttes far out in the desert.
 	if Scenery.exists("desert_desert_cliff"):
 		var xfs := []

@@ -1,9 +1,9 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled;
-// VERSIONE VECCHIA (stile B del 24/11): le linee prendono il colore della nebbia (azzurro-grigio). Tenuta solo per confronto.
-// Contorni a tutto schermo dalla profondita' (silhouette di colline, alberi, case) - OpenGL/Compatibility.
-// Verificato 24/11/2026: in Compatibility la depth texture si legge SOLO da un materiale opaco: i pixel senza
-// bordo sono scartati con discard. Si usa su un quadrato che copre lo schermo (arte/stile_manga.gd).
+// OLD VERSION (style B of 24/11): the lines take the colour of the fog (blue-grey). Kept only for comparison.
+// Full-screen outlines from depth (silhouettes of hills, trees, houses) - OpenGL/Compatibility.
+// Verified 24/11/2026: in Compatibility the depth texture can ONLY be read from an opaque material: the pixels with no
+// edge are thrown away with discard. Used on a quad that covers the screen (arte/stile_manga.gd).
 global uniform vec4 manga_linea;
 global uniform float manga_bordi;           // 0 = spenti
 uniform sampler2D tex_prof : hint_depth_texture, filter_nearest;

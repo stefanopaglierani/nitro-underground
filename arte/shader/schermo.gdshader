@@ -1,13 +1,13 @@
 shader_type spatial;
-// SCHERMI GIGANTI DEI PALAZZI (6/12/2026, nostro; Stefano: "schermi che proiettano immagini"): tre immagini che si
-// danno il cambio in dissolvenza, con un lento zoom, la griglia dei LED e una riga chiara che scorre.
+// GIANT SCREENS ON THE BUILDINGS (6/12/2026, our own; Stefano: "screens that project images"): three images that
+// take turns with a crossfade, with a slow zoom, the LED grid and a light line that scrolls.
 render_mode unshaded;
 
 uniform sampler2D img_a : source_color, filter_linear_mipmap;
 uniform sampler2D img_b : source_color, filter_linear_mipmap;
 uniform sampler2D img_c : source_color, filter_linear_mipmap;
 uniform float sfasa = 0.0;
-uniform float durata = 5.0;   // secondi per immagine
+uniform float durata = 5.0;   // seconds per image
 
 vec3 prendi(int quale, vec2 uv) {
 	if (quale == 0) return texture(img_a, uv).rgb;

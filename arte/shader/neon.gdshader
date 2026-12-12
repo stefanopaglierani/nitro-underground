@@ -1,9 +1,9 @@
 shader_type spatial;
-// NEON E CORNICI DELLE INSEGNE (6/12/2026, nostro): colore pieno senza luce, preso dal colore dell'istanza del MultiMesh.
-// I colori accesi pulsano appena; quelli scuri (tavole delle insegne, cornici degli schermi) restano fermi.
+// NEON AND SIGN FRAMES (6/12/2026, our own): flat unlit colour, taken from the MultiMesh instance colour.
+// The bright colours pulse slightly; the dark ones (sign boards, screen frames) stay still.
 render_mode unshaded;
 
-uniform vec3 tinta = vec3(1.0);   // fanali delle auto: colore del materiale (il MultiMesh dei neon usa quello dell'istanza)
+uniform vec3 tinta = vec3(1.0);   // car lights: material colour (the neon MultiMesh uses the instance one)
 
 void fragment() {
 	float acceso = max(COLOR.r, max(COLOR.g, COLOR.b));

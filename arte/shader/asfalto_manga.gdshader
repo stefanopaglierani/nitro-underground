@@ -1,20 +1,20 @@
 shader_type spatial;
 render_mode cull_back, specular_disabled;
-// Asfalto "manga" (deriva da prova_strade/v3/asfalto.gdshader): righe del Road Generator, grana dipinta
-// (texture_dipinte/asphalt_02), colore grigio scuro della palette, luce a fasce.
+// "Manga" asphalt (derived from prova_strade/v3/asfalto.gdshader): Road Generator lines, painted grain
+// (texture_dipinte/asphalt_02), dark grey colour from the palette, banded light.
 #include "res://arte/shader/toon_luce.gdshaderinc"
 global uniform float manga_saturazione;
 uniform sampler2D linee : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D asf_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 colore_asfalto : source_color = vec3(0.25, 0.25, 0.27);
 uniform float scala = 0.1;
-// 6/12/2026 (Stefano: "rovinare un pochettino anche l'asfalto... erosione dal tempo, dalla neve"): usura per circuito,
-// 0 = nuovo, 1 = molto rovinato. texture_dipinte/asfalto_usura.png (nostra, 16 m): R crepe, G rattoppi, B buche, A zone.
+// 6/12/2026 (Stefano: "wear the asphalt a little bit too... erosion from time, from snow"): wear per circuit,
+// 0 = new, 1 = very worn. texture_dipinte/asfalto_usura.png (our own, 16 m): R cracks, G patches, B potholes, A zones.
 uniform sampler2D usura_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float usura : hint_range(0.0, 1.0) = 0.0;
-uniform vec3 tinta_crepe : source_color = vec3(0.05, 0.05, 0.06);   // neve in Finlandia, sabbia nel deserto
+uniform vec3 tinta_crepe : source_color = vec3(0.05, 0.05, 0.06);   // snow in Finland, sand in the desert
 uniform float rattoppi : hint_range(0.0, 1.0) = 1.0;
-// 6/12 sera, meteo parte 2 (scripts/meteo.gd): asfalto bagnato (piu' scuro, lucido, pozzanghere) e innevato
+// 6/12 evening, weather part 2 (scripts/meteo.gd): wet asphalt (darker, glossy, puddles) and snowy
 uniform float bagnato : hint_range(0.0, 1.0) = 0.0;
 uniform float neve : hint_range(0.0, 1.0) = 0.0;
 varying vec3 wpos;
@@ -29,22 +29,22 @@ void fragment() {
 	vec3 base = colore_asfalto * (0.8 + 0.4 * dot(a, vec3(0.333))) * bordo;
 	if (usura > 0.001) {
 		vec4 u = texture(usura_tex, wpos.xz / 22.0);
-		vec4 u2 = texture(usura_tex, wpos.zx / 37.0 + 0.31);          // seconda scala: niente ripetizione evidente
-		float zona = u2.a;                                           // zone piu' o meno rovinate
+		vec4 u2 = texture(usura_tex, wpos.zx / 37.0 + 0.31);          // second scale: no obvious repetition
+		float zona = u2.a;                                           // more or less worn zones
 		float k = clamp((usura * 1.25 - (1.0 - zona)) * 3.0, 0.0, 1.0);
-		// rattoppi: asfalto rifatto piu' scuro e piu' liscio
+		// patches: resurfaced asphalt, darker and smoother
 		float g = smoothstep(0.4, 0.6, u2.g) * step(1.0 - usura * 0.9 * rattoppi, zona);
 		base = mix(base, colore_asfalto * 0.72, g);
-		// asfalto vecchio: piu' chiaro e slavato dove e' consumato
+		// old asphalt: lighter and washed out where it is worn
 		base = mix(base, base * 1.18 + 0.02, usura * 0.6 * zona * (1.0 - g));
-		// crepe (non dentro i rattoppi)
+		// cracks (not inside the patches)
 		float c = max(u.r, u2.r * 0.6) * k * (1.0 - g);
 		base = mix(base, tinta_crepe, clamp(c * 0.75, 0.0, 0.6));
-		// buche: scure col bordo un po' piu' chiaro
+		// potholes: dark with a slightly lighter edge
 		float b = u.b * step(0.45, usura) * k;
 		base = mix(base, colore_asfalto * 0.35, smoothstep(0.5, 0.8, b));
 		base = mix(base, base * 1.25, smoothstep(0.15, 0.4, b) * (1.0 - smoothstep(0.5, 0.8, b)) * 0.6);
-		// righe sbiadite e interrotte
+		// faded and broken lines
 		riga *= 1.0 - usura * 0.85 * smoothstep(0.3, 0.8, zona + u.r * 0.5);
 		riga *= 1.0 - smoothstep(0.5, 0.8, b);
 	}
@@ -72,7 +72,7 @@ void fragment() {
 	}
 	ALBEDO = mix(base, rr, riga);
 	ROUGHNESS = rough;
-	// bagnato: riflesso radente del cielo grigio (finto, senza costo: il renderer Compatibility non ha riflessi veri)
+	// wet: grazing reflection of the grey sky (fake, free: the Compatibility renderer has no real reflections)
 	if (bagnato > 0.001) {
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 		EMISSION = vec3(0.34, 0.36, 0.40) * fres * bagnato * 0.9;

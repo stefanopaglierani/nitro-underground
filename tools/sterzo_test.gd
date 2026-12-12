@@ -1,7 +1,7 @@
 extends SceneTree
-## PROVA DELLO STERZO (4/12/2026, Stefano: "sopra i 100 all'ora non curva"). Su un piazzale piatto l'auto del
-## giocatore viene lanciata dritta a una velocita' fissa, poi gira con lo sterzo tutto da una parte tenendo la
-## velocita' (gas quando scende sotto). Dopo 2,5 s stampa velocita', raggio della curva e accelerazione laterale.
+## STEERING TEST (4/12/2026, Stefano: "above 100 km/h it does not turn"). On a flat square the player's
+## car is launched straight at a fixed speed, then turns with the steering fully to one side keeping the
+## speed (throttle when it drops below). After 2.5 s it prints speed, turning radius and lateral acceleration.
 ## Uso: Godot_console.exe --headless --path <progetto> --script res://tools/sterzo_test.gd -- --body=phoenix_455 --tcs=1
 func _initialize() -> void:
 	await process_frame
@@ -41,7 +41,7 @@ func _initialize() -> void:
 				yaw_sum += absf(car.angular_velocity.y); vs += car.speed; n += 1
 				slip = maxf(slip, absf(car.lateral))
 		var yaw: float = yaw_sum / n; var sp: float = vs / n
-		print("[STERZO] %s tcs=%s %3d km/h -> velocita' %3d km/h, giro %.2f rad/s, raggio %.0f m, laterale %.1f m/s2 (%.2f g), scivolata max %.1f m/s" % [Car.player_body, tcs, kmh, sp * 3.6, yaw, sp / maxf(yaw, 0.001), sp * yaw, sp * yaw / 9.8, slip])
+		print("[STERZO] %s tcs=%s %3d km/h -> speed %3d km/h, yaw %.2f rad/s, radius %.0f m, lateral %.1f m/s2 (%.2f g), max slide %.1f m/s" % [Car.player_body, tcs, kmh, sp * 3.6, yaw, sp / maxf(yaw, 0.001), sp * yaw, sp * yaw / 9.8, slip])
 		car.queue_free()
 		await physics_frame
 	quit()
