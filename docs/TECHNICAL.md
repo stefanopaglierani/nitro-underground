@@ -217,10 +217,15 @@ ELBOW LEFT              # entering the town
 ...
 ```
 
-![The maps of the four circuits drawn by tools/map_preview.gd](images/circuit-maps.png)
+![The maps of the 14 races drawn by tools/map_preview.gd](images/circuit-maps.png)
 
-*Mountain (2.8 km), Coast (2.0 km), Night City (2.2 km), Desert (1.7 km), drawn from their
-text maps. The colour shows the altitude, from yellow (lowest point) to red (highest); the white square is the start.*
+*The 14 races of December 2026, drawn from their text maps by `tools/map_preview.gd` (measured 13/12/2026):
+Caribbean 2.8 km, USA City 2.6 km, Road 66 12.3 km, Alpine Circuit 3.9 km, Autobahn Black Forest 15.4 km,
+Italian Lakes 3.1 km, New Delhi 3.0 km, Scandinavian Road 6.8 km, French Riviera 8.0 km, Isle of Man 3.9 km,
+Greece 3.6 km, Tokyo 3.2 km, Kangaroo Canyon 3.1 km, Dubai 3.9 km. Road 66, the Autobahn, Scandinavian Road
+and the French Riviera are point-to-point routes; the others are 3-lap circuits. The colour shows the altitude,
+from yellow (lowest point) to red (highest); the white square is the start.
+The maps of the first four circuits (v0.11) are in [v0.11-circuit-maps.png](images/v0.11-circuit-maps.png).*
 
 From the map to the playable circuit:
 

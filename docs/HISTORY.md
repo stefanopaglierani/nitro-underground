@@ -265,7 +265,7 @@ the environment, the most realistic models available for free, but drawn in 2.5D
 
 ## v0.10 — Route 66 menu and light loading (31 October)
 
-![Route 66 menu](images/menu-circuits.jpg)
+![Route 66 menu](images/v0.11.1-menu-circuits.jpg)
 
 **Request:** on the phone the game froze at 69% of loading ("lights and shadows"). Don't
 load everything at start-up; a new menu with a 2.5D **Route 66** background, a single panel
@@ -307,11 +307,11 @@ chicanes, straights) **or a way to draw them yourself**, and a picture on every 
 - **Library of 58 models** split by environment, for future work; checkpoint time
   now comes from the ideal time on the racing line (× 1.55 + 4 s).
 
-![Circuit maps](images/circuit-maps.png)
+![Circuit maps](images/v0.11-circuit-maps.png)
 
 ## v0.11.1 — Gentler driving (31 October)
 
-![7-car garage](images/menu-cars.jpg)
+![7-car garage](images/v0.11.1-menu-cars.jpg)
 
 **Request:** player steering 30% gentler, no more nose pitching up when braking
 in the air, and a 7-car garage: McLaren 600LT, Porsche 911 GT3, Mustang 1969, Skyline R34,

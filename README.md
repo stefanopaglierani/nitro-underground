@@ -5,7 +5,7 @@ _Since 11 December 2026 the game has been called **Nitro-Racers** (first Nitro U
 **A 3D street-racing game for PC (Windows), built with Godot 4.**
 Vehicle physics written from scratch · circuits written as text maps · "modern American comic" look.
 
-![Nitro-Racers: a race on the mountain pass](docs/images/race-mountain.jpg)
+![Nitro-Racers: a race on the French Riviera, with the red cliffs and the sea](docs/images/race-riviera.jpg)
 
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org)
 ![GDScript](https://img.shields.io/badge/GDScript-~7,500_lines-355570)
@@ -33,18 +33,22 @@ Vehicle physics written from scratch · circuits written as text maps · "modern
   test → feedback → new version cycle, using artificial intelligence as a development team,
   care for asset licences and for performance on modest hardware.
 
-## Screenshots (v0.11.1, still with the comic style dropped in v0.13)
+## Screenshots (December 2026)
 
 | | |
 |---|---|
-| ![Route 66 menu with the circuit choice](docs/images/menu-circuits.jpg) | ![Garage with the car choice](docs/images/menu-cars.jpg) |
-| *Menu: original Route 66 illustration, circuit choice* | *Garage: 7 cars, each with its own speed and drivetrain* |
-| ![Race on the coast](docs/images/race-coast.jpg) | ![Race in the night city](docs/images/race-city.jpg) |
-| *Coast: seafront, palm trees and traffic* | *Night city: buildings with lit windows, neon* |
-| ![Race in the desert](docs/images/race-desert.jpg) | ![Desert panorama](docs/images/panorama-desert.jpg) |
-| *Desert: Route 66 through the canyon* | *Desert: a town with a motel and a petrol station* |
-| ![Coast panorama](docs/images/panorama-coast.jpg) | ![Night city panorama](docs/images/panorama-city.jpg) |
-| *Coast: palm trees, sea and white houses* | *Night city: a skyline of lit towers* |
+| ![START page](docs/images/menu-start.jpg) | ![Garage with the player's car](docs/images/menu-garage.jpg) |
+| *START page with the Nitro-Racers logo* | *Garage: the player's car, money, Dealer and START RACE* |
+| ![World map with the 14 races](docs/images/menu-world-map.jpg) | ![Dealer with a car on the turntable](docs/images/menu-dealer.jpg) |
+| *The neon world map: the 14 races; the first three are open, the others unlock by winning the previous one* | *Dealer: the cars for sale on the turntable* |
+| ![Race on the French Riviera](docs/images/race-riviera.jpg) | ![Race in Tokyo](docs/images/race-tokyo.jpg) |
+| *French Riviera: red cliffs, sea, 10 cars and the leaderboard on the right* | *Tokyo: apartment blocks with signs, V3 dashboard and minimap* |
+| ![Dubai](docs/images/circuit-dubai.jpg) | ![New Delhi in the rain](docs/images/weather-rain.jpg) |
+| *Dubai: the avenue towards the sea* | *New Delhi in the rain: wet asphalt and falling rain* |
+
+_Pictures taken on 13/12/2026 from the `prova-pc` build with the game's own screenshot options, in a
+container without a graphics card (OpenGL, 1280×720). The screenshots of v0.11.1 are kept in
+[`docs/images/`](docs/images/) with the version in their names (`v0.11.1-*.jpg`)._
 
 ## What's in the game
 
@@ -82,7 +86,7 @@ The full detail, with diagrams and numbers, is in **[docs/TECHNICAL.md](docs/TEC
   mipmaps (in a race from 418 to 104 MB).
 - **Tracked licences**: over 120 free assets recorded with author, link and licence.
 
-![Maps of the four circuits](docs/images/circuit-maps.png)
+![Maps of the 14 races](docs/images/circuit-maps.png)
 
 ## How it changed
 
