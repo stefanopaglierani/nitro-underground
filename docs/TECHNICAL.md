@@ -29,15 +29,15 @@ game designers) and wants to understand what is behind the screenshots.
 
 | | |
 |---|---|
-| Duration | 5 days, from 27 to 31 October 2026 (concept → v0.11.1) |
-| Versions tested on phone or PC | 12 (v0.1 → v0.11.1), plus test variants |
-| Code | ~7,500 lines of GDScript in the game, ~500 of shaders, ~1,000 of tools and tests |
-| Circuits | 4 (Mountain, Coast, Night City, Desert), from 1.7 to 2.8 km |
-| Cars in the garage | 7, each with its own top speed and drivetrain |
+| Duration | from 27 October to 12 December 2026 (concept → v0.31, then the December work on `prova-pc`) |
+| Versions tested on phone or PC | 38 (v0.1 → v0.31), plus test variants, then the December builds tested by Stefano on PC |
+| Code (measured 13/12/2026) | ~21,600 lines of GDScript in `scripts/`, ~3,400 of shaders, ~3,300 of tools and tests |
+| Races | 14 since December 2026: 10 three-lap circuits from 2.6 to 3.9 km and 4 point-to-point routes from 6.8 to 15.4 km (see the maps in section 5) |
+| Cars | 29 in the catalogue (`scripts/car_catalog.gd`), 3 to choose from in the starting garage, the others at the Dealer; traffic and service vehicles |
 | Third-party assets | over 120 entries in the licence register (models, textures, sounds), CC0 and CC BY plus the declared exceptions |
 | Budget | €0: only free tools and assets |
 
-*These numbers describe the first five days; the [history](HISTORY.md) has the later ones.*
+*Until 11/12/2026 this table described the first five days (v0.11.1); the [history](HISTORY.md) tells every step.*
 
 ## 2. Architecture
 
@@ -49,7 +49,10 @@ opening the editor, which was essential for a project developed in remote sessio
 
 ```mermaid
 flowchart LR
-    Menu["menu.gd<br/>Route 66: circuit → car → GO!"] --> Main["main.gd<br/>race rules, checkpoints,<br/>time, police, camera"]
+    Title["title.gd<br/>waiting page: START"] --> Menu["menu.gd<br/>garage: car, money,<br/>world map → RACE"]
+    Menu <--> Dealer["dealer.gd + Tuning<br/>buy, sell, paint,<br/>6 upgrades"]
+    Save["SaveGame<br/>user://partita.cfg"] -.-> Menu
+    Menu --> Main["main.gd<br/>race rules, laps,<br/>leaderboard, damage, camera"]
     Main --> Track["Track (track.gd)<br/>common interface of the circuits"]
     Track --> Mountain["Mountain<br/>road, terrain, guardrails,<br/>racing line"]
     Mountain --> Coast & Night["NightCity"] & Desert
@@ -59,7 +62,8 @@ flowchart LR
     Car --> CarAudio["CarAudio"]
     Car --> CarModel["CarModel / CarCatalog"]
     Main --> Traffic["TrafficCar<br/>traffic you can hit"]
-    Main --> Hud["Hud + Dashboard<br/>dashboard, minimap"]
+    Main --> Hud["Hud + Dashboard + Minimap<br/>dashboard, minimap,<br/>loading"]
+    Main -.-> Save
     Comic["ComicStyle<br/>toon materials + screen pass"] -.-> Main
 ```
 
@@ -72,6 +76,33 @@ flowchart LR
   inputs (`in_throttle`, `in_steer`...) and the physics does the rest. The computer's cars therefore drive
   with the same rules as the player, without shortcuts.
 - **`CarCatalog`** describes every car (model, top speed, drivetrain, name) and the garage.
+
+### From the START page to the race, and progress (v0.17-v0.22, updated in December)
+
+- **Waiting page** (`scenes/title.tscn`, `scripts/title.gd`): the first scene of the game, with the
+  picture chosen by Stefano and a START button that opens the garage (since 10/12/2026 a new game also asks for the player's name).
+- **Starting garage** (`scripts/menu.gd`): the 3D car in the middle, arrows to browse three starting
+  cars, SELECT with a two-tap confirmation because **the choice is final**, money, DEALER and START RACE.
+  Only the cars on offer are read from disk. Since December the race is chosen on the neon world map.
+- **Save** (`scripts/save_game.gd`): owned cars and the one being driven, the colour and upgrades of each,
+  money and wins live in a `ConfigFile` (`user://partita.cfg`) with a version number, so an older save is
+  brought up to date.
+- **Economy** (`scripts/main.gd`, rules decided by Stefano): 2,000 of money at the start. Until December
+  every race brought money and reputation; since 4/12/2026 there is no reputation and the prizes go by finishing
+  place (since 10/12/2026 8,000/5,000/3,000/1,000 for the first four, none from 5th or after a retirement).
+- **Dealer** (v0.19, redone in v0.20, `scripts/dealer.gd`): the car turns on the turntable of the
+  showroom picture, always centred whatever the shape of the screen. Sections MY CARS (drive, paint,
+  sell if it is not the last one) and FOR SALE; since 11/12/2026 tuning and paint have their own workshop page.
+- **Tuning** (`scripts/tuning.gd`): six parts (engine, ECU, exhaust, nitro, brakes, suspension) with
+  five levels; taking them all to the maximum costs about twice the car, and every level costs more than
+  the previous one. The effects apply to the player's car when the race starts: for example every engine
+  level gives +12% force, every brake level +18% braking, every suspension level +7.5% grip. A sold
+  car returns about half its price.
+- **Minimap** (`scripts/minimap.gd`): the route seen from above, north up, an arrow for the player and
+  for the rivals. The track is drawn only once; each frame only the arrows are redrawn, so it costs almost nothing.
+- **Loading with the roller door** (`scripts/hud.gd`): over the picture of the garage the roller door rises
+  with the percentage. Loading waits at most 0.12 s per step for the door to catch up (`Main.DOOR_WAIT`), so the
+  animation adds at most a couple of seconds.
 
 ## 3. Car physics
 
@@ -259,6 +290,12 @@ flowchart LR
 also contains the `terrain_data`, including the path and heights of the roads: the first one is the
 race. The game does not use the code of the tools that created it.
 
+From the road's path the circuit derives start, checkpoints, rivals' route, traffic, police and
+back-on-track, like the other `Track`s. It starts with `--level=isola` (small island), `--level=x5`
+(big island) or `--level=x5costa` (Coast on the big island); with the phone profile it showed FPS
+(current and minimum), memory, video memory, triangles and draw calls on screen, read from Godot's
+`Performance` monitors.
+
 Since v0.24 a world too big to fit in memory all at once comes in tiles
 (`scripts/tiled_world.gd`): every 320 m tile has a detailed mesh, a light one beyond 480 m
 and its collision. The tiles around the camera are read in the background, at most three at a
@@ -395,6 +432,8 @@ reported by Stefano:
   traffic is 12 cars, the player's headlight is on only at night and the street lamps lit in the
   city are 3 instead of 8 (in the Compatibility renderer every light redraws what it lights).
   In the same shots triangles drop by 25-39% and draw calls by 21-32%.
+- **Generated island (v0.23)**: with the phone profile the PC draws about a million triangles,
+  almost twice the Coast, and the world file weighs 45 MB. Never tested on the phone.
 - **Measurements**: the screenshot tool prints triangles and draw calls per shot,
   to check the cost of every environment before testing on the phone.
 
@@ -419,6 +458,10 @@ by Stefano on the phone: his impressions are the basis of the next version.
   preset, `apk-prova` workflow and `tools/build_android.sh`). The only export
   preset is "Windows Desktop" (`build/NitroUnderground.exe`, x86_64). Until v0.26 the APKs
   were built in a cloud container with the official templates and signed with `apksig`.
+- **Test APK in the cloud (v0.23-v0.26, removed on 22/11/2026 with the Android version)**: at every update of
+  `prova-pc` GitHub Actions downloaded Godot 4.7.2 and the Android templates, created a throwaway signing key
+  and built the APK (about two and a half minutes). The app was called "Nitro Prova", installed next to the
+  real game and had the island as its first race: these changes applied only to that build.
 - **Testing on PC without installing anything**: `tools/windows/Gioca-Nitro.bat` downloads Godot and
   the latest build from the `prova-pc` branch, imports it and starts it; it downloads again only when the branch changes.
   It was born because moving a 300 MB APK to the phone every time was the most awkward part of testing.

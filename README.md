@@ -50,6 +50,26 @@ _Pictures taken on 13/12/2026 from the `prova-pc` build with the game's own scre
 container without a graphics card (OpenGL, 1280×720). The screenshots of v0.11.1 are kept in
 [`docs/images/`](docs/images/) with the version in their names (`v0.11.1-*.jpg`)._
 
+<details>
+<summary>Earlier versions (November 2026 and v0.11.1)</summary>
+
+| | |
+|---|---|
+| ![Dealer with the car on the turntable](docs/images/v0.20.4-dealer.jpg) | ![Tuning card over the car](docs/images/v0.20.3-tuning.jpg) |
+| *Dealer: the car on the showroom turntable, colours and purchases (v0.20.4)* | *Tuning: six upgrades with five levels (v0.20.3)* |
+| ![Waiting page with the START button](docs/images/v0.18-start.jpg) | ![Starting garage with the car choice](docs/images/v0.17-garage.jpg) |
+| *Waiting page: the picture chosen by Stefano and the START button (v0.18)* | *Garage: 3 cars, final choice, money and reputation (v0.17)* |
+| ![Loading with the garage roller door](docs/images/v0.17-loading.jpg) | ![Coast race with the minimap](docs/images/v0.17-minimap.jpg) |
+| *Loading: the roller door rises with the percentage (v0.17)* | *Coast race: minimap with the cars' arrows (v0.17)* |
+| ![Coast on the big island](docs/images/v0.26-coast-x5.jpg) | ![The tropical island](docs/images/v0.30-tropical-island.jpg) |
+| *Coast on the big island, as a closed loop (v0.26)* | *The tropical island as the first race (v0.30)* |
+| ![Route 66 menu with the circuit choice](docs/images/v0.11.1-menu-circuits.jpg) | ![Race on the mountain pass](docs/images/v0.11.1-race-mountain.jpg) |
+| *Route 66 menu: original illustration, circuit choice (v0.11.1)* | *Mountain pass in the 2.5D comic style, dropped in v0.13 (v0.11.1)* |
+| ![Race in the night city](docs/images/v0.11.1-race-city.jpg) | ![Desert panorama](docs/images/v0.11.1-panorama-desert.jpg) |
+| *Night city: lit windows and neon (v0.11.1)* | *Desert: a town with a motel and a petrol station (v0.11.1)* |
+
+</details>
+
 ## What's in the game
 
 | | |

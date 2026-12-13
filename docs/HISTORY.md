@@ -35,24 +35,27 @@ For the full architecture see [TECHNICAL.md](TECHNICAL.md). The most recent entr
 | v0.11 | 31/10/2026 | Circuits written as text maps, environments rebuilt, Desert | [#17](https://github.com/stefanopaglierani/nitro-underground/pull/17) |
 | v0.11.1 | 31/10/2026 | Gentler steering, no more flipping in the air, 7-car garage | [#17](https://github.com/stefanopaglierani/nitro-underground/pull/17) |
 | v0.12 | 02/11/2026 | Stabilisation: pause, fairer police, smarter rivals and traffic | [#19](https://github.com/stefanopaglierani/nitro-underground/pull/19) |
-| v0.13.1 | 04/11/2026 | The phone froze: lighter cars and textures, goodbye 2.5D comic (basic realistic graphics), guardrails removed, new police | branch `claude/project-thread-8bmj8s` |
-| v0.14 | 05/11/2026 | OpenGL on the phone, new 5-car garage also driven by the rivals, traffic with 9 detailed cars, "pre-baked" cars for a faster menu, all low-poly cars removed | branch `claude/project-thread-8bmj8s` |
-| v0.15 | 06/11/2026 | Only "sellable" cars (CC BY): 14 in the garage and for the rivals, 4 police cars, 13 traffic vehicles; invented names and logos removed from real-brand cars | branch `claude/project-thread-8bmj8s` |
-| v0.16 | 06/11/2026 | Light versions of distant cars against stutter, asphalt flush with the terrain, red wrong-way warning, Petalo Roadster no longer floating | branch `claude/project-thread-8bmj8s` |
-| v0.17 | 07/11/2026 | The game opens straight in the garage (3 cars, final choice, money and reputation), minimap in the race, loading screen with the garage door opening | branch `claude/project-thread-v3cjse` |
-| v0.18 | 07/11/2026 | Waiting page with START, money and reputation earned in races, asphalt 10 cm above the terrain, semi-transparent racing line | branch `claude/project-thread-v3cjse` |
-| v0.19 | 08/11/2026 | Dealer with 14 cars, RGB colour and 5-level upgrades; new drift combo; after the Coast comes the City | branch `claude/project-thread-v3cjse` |
-| v0.21 | 08/11/2026 | Richer environments: 51 new models (woods, rocks, American houses, street furniture, light poles, American road signs), city neon cut to a third | branch `claude/project-thread-u6ha4a` |
-| v0.22 | 08/11/2026 | Light graphics profile for the phone; brake, handbrake and nitro fixed, heavier cars, back on track facing the right way | branch `claude/project-thread-u6ha4a` |
-| v0.23 | 09/11/2026 | First race on a tool-generated world: island with road, villages and collisions in a single file | branch `claude/mondo-generato-isola` |
-| v0.24 | 10/11/2026 | Island x5 loaded in tiles; police cars prepared during loading | branch `claude/mondo-x5` |
-| v0.25 | 11/11/2026 | Island x5 with textures, sea, two villages, trees and light models in the distance | branch `claude/mondo-x5-aspetto` |
-| v0.26 | 11/11/2026 | Coast circuit in the single world, as a closed loop, with a village and a link road | branch `claude/mondo-x5-costa` |
-| v0.27 | 22/11/2026 | PC controls: WASD, arrow-key camera with 4 views, full screen, first Windows executable | branch `claude/controlli-pc-fullscreen` |
-| v0.28 | 22/11/2026 | ABS and TCS (R and T keys) with intervention light, EXIT button, save reset, all 51 cars at the Dealer | branch `claude/abs-tcs-exit-dealer` |
-| v0.29 | 22/11/2026 | Better rivals: no more shoving the player at the start, room for whoever is alongside, measured braking, traffic that moves aside, 25% less traffic | branch `claude/project-thread-vhvw0q` |
-| v0.30 | 22/11/2026 | The tropical island from the Unreal period, in tiles, as the first race of the campaign; then Island X5 and all the other circuits | branch `claude/isola-tropicale` |
-| v0.31 | 22/11/2026 | Camera on the V key only: cockpit view and arrow keys removed, new low view in front of the bumper | branch `claude/project-thread-2wp00z` |
+| v0.13.1 | 04/11/2026 | The phone froze: lighter cars and textures, goodbye 2.5D comic (basic realistic graphics), guardrails removed, new police | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.14 | 05/11/2026 | OpenGL on the phone, new 5-car garage also driven by the rivals, traffic with 9 detailed cars, "pre-baked" cars for a faster menu, all low-poly cars removed | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.15 | 06/11/2026 | Only "sellable" cars (CC BY): 14 in the garage and for the rivals, 4 police cars, 13 traffic vehicles; invented names and logos removed from real-brand cars | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.16 | 06/11/2026 | Light versions of distant cars against stutter, asphalt flush with the terrain, red wrong-way warning, Petalo Roadster no longer floating | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.17 | 07/11/2026 | The game opens straight in the garage (3 cars, final choice, money and reputation), minimap in the race, loading screen with the garage door opening | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.18 | 07/11/2026 | Waiting page with START, money and reputation earned in races, asphalt 10 cm above the terrain, semi-transparent racing line | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.19 | 08/11/2026 | Dealer with 14 cars, RGB colour and 5-level upgrades; new drift combo; after the Coast comes the City | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.20-v0.20.4 | 08/11/2026 | Dealer redone: big car on the turntable, sections, selling, 15 colours, tuning cards, icon buttons; showroom with a 3D floor, shadows and reflection | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.21 | 08/11/2026 | Richer environments: 51 new models (woods, rocks, American houses, street furniture, light poles, American road signs), city neon cut to a third | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.22 | 08/11/2026 | Light graphics profile for the phone; brake, handbrake and nitro fixed, heavier cars, back on track facing the right way | [#21](https://github.com/stefanopaglierani/nitro-underground/pull/21) |
+| v0.22.1-v0.22.2 | 08/11/2026 | Garage and dealer with the icons of the racing icon sheet chosen by Stefano | [#20](https://github.com/stefanopaglierani/nitro-underground/pull/20) |
+| v0.23 | 09/11/2026 | First race on a tool-generated world: island with road, villages and collisions in a single file; test APK built in the cloud with the performance numbers on screen | [#22](https://github.com/stefanopaglierani/nitro-underground/pull/22), [#23](https://github.com/stefanopaglierani/nitro-underground/pull/23) |
+| v0.24 | 10/11/2026 | Island x5 loaded in tiles; police cars prepared during loading | [#25](https://github.com/stefanopaglierani/nitro-underground/pull/25) |
+| v0.25 | 11/11/2026 | Island x5 with textures, sea, two villages, trees and light models in the distance | [#26](https://github.com/stefanopaglierani/nitro-underground/pull/26) |
+| v0.26 | 11/11/2026 | Coast circuit in the single world, as a closed loop, with a village and a link road | [#27](https://github.com/stefanopaglierani/nitro-underground/pull/27) |
+| — | 22/11/2026 | PC only: the Android version removed (APK, export preset, build script), Windows export added | [#29](https://github.com/stefanopaglierani/nitro-underground/pull/29) |
+| v0.27 | 22/11/2026 | PC controls: WASD, arrow-key camera with 4 views, full screen, first Windows executable | [#30](https://github.com/stefanopaglierani/nitro-underground/pull/30) |
+| v0.28 | 22/11/2026 | ABS and TCS (R and T keys) with intervention light, EXIT button, save reset, all 51 cars at the Dealer | [#31](https://github.com/stefanopaglierani/nitro-underground/pull/31) |
+| v0.29 | 22/11/2026 | Better rivals: no more shoving the player at the start, room for whoever is alongside, measured braking, traffic that moves aside, 25% less traffic | [#32](https://github.com/stefanopaglierani/nitro-underground/pull/32) |
+| v0.30 | 22/11/2026 | The tropical island from the Unreal period, in tiles, as the first race of the campaign; then Island X5 and all the other circuits | [#33](https://github.com/stefanopaglierani/nitro-underground/pull/33) |
+| v0.31 | 22/11/2026 | Camera on the V key only: cockpit view and arrow keys removed, new low view in front of the bumper | [#34](https://github.com/stefanopaglierani/nitro-underground/pull/34) |
 | December | 4-9/12/2026 | 14 circuits from around the world with their own kits, dice-roll weather, no more checkpoints, Stefano's marked maps, shortcuts, time of day to choose | branch `prova-pc` (commit 3073322) |
 | December | 10-11/12/2026 | 10 cars per race with time gaps and damage (visible too), the name Nitro-Racers, "modern American comic" style on every circuit, world map with previews, V3 dashboard, start sounds, buttons and time-of-day choice drawn by Stefano | branch `prova-pc` |
 | December | 12/12/2026 | The whole repository translated into English: documentation, in-game text and code comments | branch `claude/project-thread-rmpyjk` |
@@ -71,6 +74,23 @@ tests on his phone:
 4. **From formula-generated circuits to circuits written as maps** (v0.11): now anyone can draw
    a circuit, even without programming.
 5. **From 54 cars to 7** (v0.5 → v0.11.1): fewer cars, but detailed and picked one by one.
+6. **From the 2.5D comic back to realistic** (v0.13): on the test phone the game froze while
+   loading; Stefano decided to go back to realistic graphics, and then to OpenGL (v0.14).
+7. **Only cars that could be sold** (v0.15): every car in the game is CC BY, with invented
+   names; the non-commercial models left the repository too.
+8. **From the menu to the garage** (v0.17-v0.18): the game opens with a START page and a garage with
+   money and reputation earned in races, the first foundations of a career.
+9. **From the garage to the dealer** (v0.19-v0.20.4): cars are bought, sold, painted and
+   tuned; the races become a campaign (Coast, City, Desert, Mountain).
+10. **A profile made for the phone** (v0.22): v0.21, with much richer environments, stuttered
+   on the A51; the game now recognised the phone and lightened the graphics by itself.
+11. **From a world of circuits to an island in tiles** (v0.23-v0.26, v0.30): first an island generated
+   by the tools, then a world five times bigger loaded in pieces around the car, and finally
+   the tropical island as the first race of the campaign.
+12. **From the phone to the PC** (22 November): after a trial with Unreal Engine, Stefano stayed with
+   Godot and chose to make the game for PC only; keyboard controls, ABS and TCS (v0.27-v0.31).
+13. **From one island to the world** (December): 14 races in as many countries, each with its own kit,
+   10 cars per race with damage, the "modern American comic" style and the new name Nitro-Racers.
 
 ---
 
@@ -938,11 +958,24 @@ is a circuit like the others (`Track`): it opens the file, reads the road's path
 the start, checkpoints, rivals' route, traffic, police and back-on-track. The world is not
 yet in the campaign: it starts with `--level=isola`.
 
+Right after it (PR #23) came a **test APK built in the cloud**, for free, without installing
+anything on the PC: `.github/workflows/apk-prova.yml` was a GitHub Actions workflow that, at every
+update of `prova-pc`, downloaded Godot 4.7.2 and the Android templates, created a throwaway signing
+key and built the APK. In this build the app was called "Nitro Prova" and installed next to the
+real game, and the island became the first race of the campaign (only there). With the phone profile
+`scripts/baked_world.gd` showed FPS (the minimum too), memory, triangles and draw calls on screen,
+to measure the island directly on the Galaxy A51.
+
 **Testing and outcome:** complete races with the autopilot, rivals, traffic and police,
 headless, in Vulkan and in OpenGL with the phone profile. Stefano drove it on PC and is
 satisfied with it. The real phone was not tested: with the phone profile the PC draws about a
 million triangles, almost twice the Coast, and the file adds 45 MB. The models are listed
 in [`assets/LICENSES.md`](../assets/LICENSES.md).
+
+For the test APK: successful build on GitHub in about two and a half minutes (a 480 MB APK with the
+"test" app and the island inside) and a complete race on PC with the phone profile and the numbers on screen.
+Installation and a race on a real phone were never tested; the signing key changed at every build,
+so "Nitro Prova" had to be uninstalled before updating. The workflow was removed on 22/11/2026 with the Android version.
 
 ## v0.24 — A world five times bigger, in tiles (10 November)
 

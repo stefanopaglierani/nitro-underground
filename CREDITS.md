@@ -9,7 +9,8 @@ the full list, file by file, with author, link, licence and changes, is in
 - **Idea, direction, game choices and testing:** Stefano Paglierani
 - **Code, shaders, tools and builds:** written by Claude (Anthropic) at Stefano's request
 - **Engine sounds:** synthesized from scratch with `tools/audio/make_engine_sounds.py` (CC0)
-- **Illustration of the old Route 66 menu:** original, drawn in SVG (removed from the game on 11/12/2026)
+- **Illustration of the old Route 66 menu:** original, drawn in SVG (`tools/art/route66.svg`), used in the menu until v0.16 (removed from the game on 11/12/2026)
+- **Pictures of the START page, garage, loading and dealer, garage and dealer icons (v0.17-v0.22.2):** supplied by Stefano Paglierani (see below)
 - **Interface pictures and sounds since December 2026:** supplied by Stefano Paglierani: backgrounds for START, garage, dealer,
   workshop and world map, the 14 loading pages, the 14 circuit banners, the NR buttons (`assets/ui/navigation`),
   the tuning icons, the time-of-day choice (`assets/ui/time_of_day`) and the countdown sounds (see below)
@@ -57,6 +58,10 @@ release on the stores**. Stefano decided this on 29 October 2026.
    commercial release (if they were generated with artificial intelligence tools, the terms
    of the tool used apply). The loading pages contain signs in Greek, Japanese,
    Hindi and Arabic as well: for Stefano they are environment illustrations, not real directions.
+   The same applies to the earlier pictures supplied by Stefano (v0.17-v0.22.2): the waiting page
+   (`assets/ui/title.jpg`), the garage seen from the bonnet (`loading_garage.jpg`, from which `loading_door.png`
+   and `garage_bg.jpg` were made), the dealer showroom (`dealer_bg.jpg`) and the 18 icons in `assets/ui/icons/`
+   (from the "Glossy Racing Garage UI Icon Sheet").
 
 Everything else (CC0 and CC BY) can be used in a game for sale too. For CC BY assets the credits
 will also have to appear **in the game's end credits**, which do not exist yet.
@@ -80,14 +85,14 @@ CC BY 4.0 and CC0: the CC BY ones will have to appear in the end credits like th
 | Jersey Barrier | emran.bayati | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-b52246c9611a42a99a03b425535a0237 |
 | Road Barrier | sousinho | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-85b489ac36344ca9af98a78ecffa186f |
 | Concrete fence | BlackMike | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-1ca049b5951542f094ef409f74534ae3 |
-| Brick Shop Building | Lowpoly | Fridqeir | Sketchfab | 1868 |
+| Brick Shop Building / Lowpoly | Fridqeir | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-548d4a0e62b54efcab4483fb6d0c3611 |
 | LP Americans House Mobile | spaceparmesan | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-bdd2465e5ff54fe09701cd55b9543b25 |
 | Suburban shabby house low poly | simlion | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-f4678340de204c829e79a01f216e1be0 |
 | Old Wooden House | rescue3d | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-5dcfdaa520814efa931275563ffb7391 |
 | Barn with mini-shop (old age) | Dorin.Stoica | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-5e59322d38d445ada354967ef5932abf |
 | Small Brick House | jimbogies | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-c9ef0a360eff405682015c8813eee41d |
 | The gas pump | ivanjirons0708 | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-47e11796eae3458e955c0809bfcf47cf |
-| Building | Container | Metal | yadrogames | CC BY 4.0 |
+| Building / Container / Metal | yadrogames | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-36380c606bae46848237e9bbe073fa3b |
 | Small Warehouse | WardsterSAW | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-c7f4c017c20943cb9e9e559822a5c402 |
 | Stack Of Bricks (Game Ready / 2K PBR) | meerschaumdigital | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-1a9092ab6cb243d990fddad116f04825 |
 | Old rubbish Skip | sousinho | Sketchfab | CC BY 4.0 | https://sketchfab.com/3d-models/none-2f9aa03ede3a46a0888e76fed382667f |
