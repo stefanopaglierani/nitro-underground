@@ -1,0 +1,23 @@
+# SYDNEY - CIRCUIT (Stefano 6/12/2026: "Sydney and canyon"). About 3.1 km: the harbour front with the Opera House on the
+# headland, then the road runs flat through the red desert, with the sandstone canyon walls in the distance (6/12 evening, Stefano).
+# Our own corners, drawn by hand.
+START
+STRAIGHT 320            # the harbour front, the Opera House on the headland
+RIGHT 60 60
+STRAIGHT 160
+RIGHT 30 90
+STRAIGHT 200            # into the canyon
+LEFT 70 40
+STRAIGHT 120
+RIGHT 70 40
+STRAIGHT 220            # the canyon floor between the sandstone walls
+RIGHT 90 45
+STRAIGHT 160
+LEFT 45 60
+STRAIGHT 200
+RIGHT 45 60
+STRAIGHT 250
+RIGHT 90 50
+STRAIGHT 861            # the avenue along the harbour towards the start
+RIGHT 90 60
+STRAIGHT 42

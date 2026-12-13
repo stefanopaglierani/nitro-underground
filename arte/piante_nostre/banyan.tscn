@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/banyan_mesh.res" id="1_aj2od"]
+
+[node name="Banyan" type="MeshInstance3D" unique_id=390313146]
+mesh = ExtResource("1_aj2od")

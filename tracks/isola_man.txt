@@ -1,0 +1,56 @@
+# ISLE OF MAN - CIRCUIT (Stefano 6/12/2026: "Isle of Man / Ireland as a circuit"). About 3.9 km, inspired by the
+# Tourist Trophy Mountain Course: a narrow country road between dry-stone walls and hedges, Bray Hill downhill,
+# slow corners at the bridges, the Sulby straight, the Ramsey hairpin near the sea and the climb of the Mountain.
+# The names in the comments are only reminders: the corners are our own, not a copy of the real course.
+START
+STRAIGHT 150            # Glencrutchery Road, the start straight
+DESCENT 7
+RIGHT 70 71          # Bray Hill
+STRAIGHT 100
+LEFT 25 104
+STRAIGHT 80
+FLAT
+RIGHT 45 19          # Quarter Bridge, slow corner
+STRAIGHT 80
+S-BEND LEFT 30 58   # Braddan Bridge
+STRAIGHT 160
+LEFT 30 143
+STRAIGHT 140            # Crosby
+RIGHT 30 169
+STRAIGHT 150
+ELBOW RIGHT 25      # Ballacraine
+STRAIGHT 90
+S-BEND LEFT 35 58   # Glen Helen
+STRAIGHT 110
+LEFT 40 78
+STRAIGHT 80
+RIGHT 40 117
+STRAIGHT 250            # Sulby Straight
+RIGHT 60 45
+STRAIGHT 80
+RIGHT 30 65
+STRAIGHT 100
+CLIMB 3              # The Mountain
+HAIRPIN LEFT 26  # Ramsey Hairpin
+STRAIGHT 80
+HAIRPIN RIGHT 26
+STRAIGHT 440
+LEFT 20 130
+STRAIGHT 150
+RIGHT 20 130
+STRAIGHT 150
+FLAT
+RIGHT 70 58
+STRAIGHT 40
+S-BEND RIGHT 30 71
+STRAIGHT 50
+RIGHT 20 91          # Bungalow
+STRAIGHT 50
+DESCENT 4
+LEFT 30 91
+STRAIGHT 40
+RIGHT 30 39          # Creg-ny-Baa
+STRAIGHT 50
+FLAT
+S-BEND LEFT 40 32   # Governor's Bridge
+STRAIGHT 50

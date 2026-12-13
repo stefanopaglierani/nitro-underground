@@ -1,5 +1,5 @@
 extends SceneTree
-## Prepares every car the game shows (garage, police, traffic) ahead of time and saves it to
+## Prepares every car the game shows (garage, traffic) ahead of time and saves it to
 ## assets/cars_baked/<id>.res: turned, scaled, split into body and wheels, welded into few meshes
 ## and lightened to a triangle budget. The phone then only loads the result.
 ##
@@ -7,7 +7,6 @@ extends SceneTree
 ##   godot --headless --path . --script tools/bake_cars.gd [-- id id ...]
 
 const BUDGET_GARAGE := 45000
-const BUDGET_POLICE := 30000
 const BUDGET_TRAFFIC := 18000
 ## Triangles of the far version (whole car in one mesh), shown beyond CarModel.FAR_DISTANCE.
 const BUDGET_FAR := 4000
@@ -25,7 +24,6 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.is_empty():
 		ids.append_array(CarCatalog.GARAGE)
-		ids.append_array(Car.POLICE_BODIES)
 		ids.append_array(CarCatalog.TRAFFIC)
 		ids.append_array(CarCatalog.NEW)  # needs the originals copied to assets/cars_new
 	else:
@@ -37,7 +35,7 @@ func _run() -> void:
 		if entry.is_empty():
 			push_error("unknown car " + id)
 			continue
-		var budget := BUDGET_TRAFFIC if id in CarCatalog.TRAFFIC else (BUDGET_POLICE if id.contains("police") else BUDGET_GARAGE)
+		var budget := BUDGET_TRAFFIC if id in CarCatalog.TRAFFIC else BUDGET_GARAGE
 		# A catalog "tris" overrides the budget (the jeep's tyres are part of its body).
 		budget = entry.get("tris", budget)
 		CarModel.build_generic(Color(0, 0, 0, 0), entry).free()

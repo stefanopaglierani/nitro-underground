@@ -1,0 +1,20 @@
+# ROUTE 66 - map of the "Desert" circuit
+START
+STRAIGHT 520            # the very long Route 66 straight
+RIGHT 60 220         # very fast sweeping bend
+STRAIGHT 160
+CLIMB 4
+S-BEND LEFT 45 70   # inside the canyon
+STRAIGHT 90
+RIGHT 70 60
+DESCENT 5
+STRAIGHT 140
+HAIRPIN RIGHT 24    # hairpin at the bottom of the canyon
+FLAT
+STRAIGHT 260
+ELBOW LEFT       # entering the village
+STRAIGHT 90
+ELBOW RIGHT
+STRAIGHT 220            # the village's main street
+RIGHT 50 90
+STRAIGHT 160

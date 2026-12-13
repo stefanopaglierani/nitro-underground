@@ -1,0 +1,31 @@
+# TOKYO - CIRCUIT (Stefano 6/12/2026: "Tokyo and ancient Japan as a circuit"). About 3.2 km: an avenue between
+# Tokyo's apartment blocks, elbow corners between the machiya, the hairpin climb to the pagoda hill, the road
+# along the bay (the sea is to the south) and a long straight between the cherry trees in blossom. Our own corners, drawn by hand.
+START
+STRAIGHT 260            # the start avenue between the apartment blocks
+RIGHT 90 40
+STRAIGHT 180
+LEFT 90 35
+STRAIGHT 140
+RIGHT 90 40
+CLIMB 5
+STRAIGHT 160            # climbing to the temple
+HAIRPIN LEFT 24
+STRAIGHT 140
+HAIRPIN RIGHT 24
+FLAT
+STRAIGHT 200
+RIGHT 45 80
+DESCENT 5
+STRAIGHT 180
+RIGHT 45 80
+FLAT
+STRAIGHT 300            # the road along the bay
+S-BEND LEFT 30 70
+STRAIGHT 160
+RIGHT 90 45
+DESCENT 2
+STRAIGHT 640           # the long straight to the north, between the cherry trees
+FLAT
+RIGHT 90 50
+STRAIGHT 120

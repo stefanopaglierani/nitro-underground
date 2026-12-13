@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/neem_mesh.res" id="1_5ku1e"]
+
+[node name="Neem" type="MeshInstance3D" unique_id=1085271616]
+mesh = ExtResource("1_5ku1e")

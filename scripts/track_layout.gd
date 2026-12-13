@@ -4,20 +4,27 @@ extends RefCounted
 ## one after the other, as a driver would describe them: straight 300 m, right-hand hairpin,
 ## chicane, 90-degree corner... The file is read here and turned into the road centre line
 ## (seen from above) plus the grade, which Mountain and the levels built on it use instead of
-## their old formula. Anyone can edit the file with a text editor: see tracks/COME_FARE.md.
+## their old formula. Anyone can edit the file with a text editor: see tracks/HOW_TO.md.
 ##
 ## Commands (one per line, upper or lower case, # starts a comment):
-##   DRITTO <metri>                     straight
-##   DESTRA <gradi> [raggio]            right-hand bend (raggio = radius in m, default 60)
-##   SINISTRA <gradi> [raggio]          left-hand bend
-##   TORNANTE DESTRA|SINISTRA [raggio]  hairpin: 180 degrees, radius 16 m by default
-##   GOMITO DESTRA|SINISTRA [raggio]    elbow corner: 90 degrees, radius 14 m by default
-##   CHICANE DESTRA|SINISTRA [gradi]    quick S: first one way, then the other (35 degrees)
-##   ESSE DESTRA|SINISTRA <gradi> [raggio]  long S bend (two opposite bends)
-##   SALITA <percento> / DISCESA <percento> / PIANO   grade of the road from here on
-##   PARTENZA                           start and finish line here
+##   STRAIGHT <metres>                  straight
+##   RIGHT <degrees> [radius]           right-hand bend (radius in m, default 60)
+##   LEFT <degrees> [radius]            left-hand bend
+##   HAIRPIN RIGHT|LEFT [radius]        hairpin: 180 degrees, radius 16 m by default
+##   ELBOW RIGHT|LEFT [radius]          elbow corner: 90 degrees, radius 14 m by default
+##   CHICANE RIGHT|LEFT [degrees]       quick S: first one way, then the other (35 degrees)
+##   S-BEND RIGHT|LEFT <degrees> [radius]  long S bend (two opposite bends)
+##   CLIMB <percent> / DESCENT <percent> / FLAT   grade of the road from here on
+##   START                              start and finish line here
+##   OPEN                               a route, not a circuit: the road is NOT closed (6/12/2026)
+##   FINISH                             finish line of a route (OPEN) here
+##   ORIGIN <x> <z> <degrees>           where the road begins in the world and which way it heads (0 = east,
+##                                      90 = south); the road is then NOT centred on the origin (8/12/2026)
+## The Italian keywords of the first maps (DRITTO, DESTRA, SINISTRA, TORNANTE, GOMITO, ESSE, SALITA,
+## DISCESA, PIANO, PARTENZA, APERTO, ARRIVO, INIZIO) are still understood (see ALIASES).
 ## The loop is closed automatically: the turns are trimmed so they add up to a full circle and
-## the straights are stretched or shortened a little so the end meets the start.
+## the straights are stretched or shortened a little so the end meets the start. With OPEN the
+## road stays open: it starts at the first line and ends at the last one, as written.
 
 const DEFAULT_RADIUS := 60.0
 const HAIRPIN_RADIUS := 16.0
@@ -25,6 +32,17 @@ const ELBOW_RADIUS := 14.0
 const CHICANE_RADIUS := 26.0
 const MIN_STRAIGHT := 8.0
 const STEP := 1.0  # metres between output points
+## English keywords (and the Italian ones of the first maps) -> the internal command names.
+const ALIASES := {
+	"STRAIGHT": "DRITTO", "RETTILINEO": "DRITTO",
+	"RIGHT": "DESTRA", "LEFT": "SINISTRA",
+	"HAIRPIN": "TORNANTE", "ELBOW": "GOMITO",
+	"S-BEND": "ESSE", "SBEND": "ESSE",
+	"CLIMB": "SALITA", "DESCENT": "DISCESA", "FLAT": "PIANO",
+	"START": "PARTENZA", "OPEN": "APERTO", "FINISH": "ARRIVO", "ORIGIN": "INIZIO",
+}
+const RIGHT_WORDS := ["RIGHT", "R", "DESTRA", "DX", "D"]
+const LEFT_WORDS := ["LEFT", "L", "SINISTRA", "SX", "S"]
 
 ## Road centre seen from above, one point every STEP metres, closed (last point != first).
 var points := PackedVector2Array()
@@ -32,6 +50,13 @@ var points := PackedVector2Array()
 var grades := PackedFloat32Array()
 ## Where the start line is, as a fraction of the lap (0..1), or -1 to let the level choose.
 var start_frac := -1.0
+## Routes (OPEN): the road is not closed; finish line as a fraction of the road, or -1 (the end).
+var aperto := false
+var finish_frac := -1.0
+## ORIGIN: fixed first point and heading (radians); without it the road is centred on the origin.
+var inizio_fisso := false
+var inizio_pos := Vector2.ZERO
+var inizio_dir := 0.0
 ## Problems found while reading the file (shown in the log).
 var warnings: PackedStringArray = []
 ## Pieces after closing: [kind, value, radius, grade]; kind "S" straight (value = length),
@@ -68,13 +93,13 @@ func parse(text: String) -> void:
 		if line.is_empty():
 			continue
 		var w := line.split(" ", false)
-		var cmd := w[0]
+		var cmd: String = ALIASES.get(w[0], w[0])
 		var nums: Array[float] = []
 		var side := 0.0
 		for i in range(1, w.size()):
-			if w[i] in ["DESTRA", "DX", "D"]:
+			if w[i] in RIGHT_WORDS:
 				side = 1.0
-			elif w[i] in ["SINISTRA", "SX", "S"]:
+			elif w[i] in LEFT_WORDS:
 				side = -1.0
 			elif w[i].is_valid_float():
 				nums.append(w[i].to_float())
@@ -88,7 +113,7 @@ func parse(text: String) -> void:
 				pieces.append(["T", deg_to_rad(ang) * s, r, grade])
 			"TORNANTE", "GOMITO":
 				if side == 0.0:
-					warnings.append("riga %d: manca DESTRA o SINISTRA" % line_no)
+					warnings.append("line %d: RIGHT or LEFT is missing" % line_no)
 					side = 1.0
 				var hair := cmd == "TORNANTE"
 				var r: float = nums[0] if nums.size() > 0 else (HAIRPIN_RADIUS if hair else ELBOW_RADIUS)
@@ -118,16 +143,26 @@ func parse(text: String) -> void:
 				grade = 0.0
 			"PARTENZA":
 				start_piece = pieces.size()
+			"APERTO":
+				aperto = true
+			"INIZIO":
+				if nums.size() >= 2:
+					inizio_fisso = true
+					inizio_pos = Vector2(nums[0], nums[1])
+					inizio_dir = deg_to_rad(nums[2]) if nums.size() > 2 else 0.0
+			"ARRIVO":
+				pieces.append(["FINISH", 0.0, 0.0, grade])
 			_:
-				warnings.append("riga %d: non capisco '%s'" % [line_no, cmd])
+				warnings.append("line %d: unknown command '%s'" % [line_no, w[0]])
 	if start_piece >= 0:
 		pieces.insert(start_piece, ["START", 0.0, 0.0, grade])
 
 
 ## Closes the loop and draws the points.
 func build() -> void:
-	_close_heading()
-	_close_position()
+	if not aperto:
+		_close_heading()
+		_close_position()
 	_trace()
 
 
@@ -139,12 +174,12 @@ func _close_heading() -> void:
 			total += p[1]
 			turn_sum += absf(p[1])
 	if turn_sum == 0.0:
-		warnings.append("nessuna curva: il circuito non può chiudersi")
+		warnings.append("no turns: the circuit cannot be closed")
 		return
 	var goal := TAU * signf(total)
 	var err := goal - total
 	if absf(err) > deg_to_rad(40.0):
-		warnings.append("le curve sommano %.0f gradi invece di %.0f: corretto" % [rad_to_deg(total), rad_to_deg(goal)])
+		warnings.append("the turns add up to %.0f degrees instead of %.0f: corrected" % [rad_to_deg(total), rad_to_deg(goal)])
 	# Spread the error over the turns in proportion to their size (hairpins stay hairpins).
 	for p in pieces:
 		if p[0] == "T":
@@ -179,7 +214,7 @@ func _close_position() -> void:
 			c += d.y * d.y
 		var det := a * c - b * b
 		if dirs.is_empty() or absf(det) < 1e-6:
-			warnings.append("non riesco a chiudere il giro: servono rettilinei in più direzioni")
+			warnings.append("cannot close the lap: straights in more directions are needed")
 			return
 		var tx := -end.x
 		var ty := -end.y
@@ -195,7 +230,7 @@ func _close_position() -> void:
 			p[1] = nl
 		if not any_frozen:
 			return
-	warnings.append("il giro si chiude solo in parte: allunga i rettilinei")
+	warnings.append("the lap only partly closes: make the straights longer")
 
 
 func _end_point() -> Vector2:
@@ -220,14 +255,17 @@ func _end_point() -> Vector2:
 func _trace() -> void:
 	points.clear()
 	grades.clear()
-	var pos := Vector2.ZERO
-	var h := 0.0
+	var pos := inizio_pos if inizio_fisso else Vector2.ZERO
+	var h := inizio_dir if inizio_fisso else 0.0
 	var length := 0.0
 	var start_len := -1.0
+	var finish_len := -1.0
 	for p in pieces:
 		var g: float = p[3]
 		if p[0] == "START":
 			start_len = length
+		elif p[0] == "FINISH":
+			finish_len = length
 		elif p[0] == "S":
 			var n := maxi(int(round(p[1] / STEP)), 1)
 			var d := Vector2(cos(h), sin(h))
@@ -253,6 +291,10 @@ func _trace() -> void:
 			length += arc
 	if start_len >= 0.0 and length > 0.0:
 		start_frac = start_len / length
+	if finish_len >= 0.0 and length > 0.0:
+		finish_frac = finish_len / length
+	if inizio_fisso:
+		return
 	# Centre the circuit on the origin.
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)

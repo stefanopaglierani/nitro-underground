@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/cespuglio_mesh.res" id="1_twdoi"]
+
+[node name="Cespuglio" type="MeshInstance3D" unique_id=1328132815]
+mesh = ExtResource("1_twdoi")

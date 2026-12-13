@@ -1,20 +1,59 @@
-# ROUTE 66 - mappa del circuito "Deserto"
-PARTENZA
-DRITTO 520            # il lunghissimo rettilineo della Route 66
-DESTRA 60 220         # curvone velocissimo
-DRITTO 160
-SALITA 4
-ESSE SINISTRA 45 70   # dentro il canyon
-DRITTO 90
-DESTRA 70 60
-DISCESA 5
-DRITTO 140
-TORNANTE DESTRA 24    # tornante in fondo al canyon
-PIANO
-DRITTO 260
-GOMITO SINISTRA       # entrata in paese
-DRITTO 90
-GOMITO DESTRA
-DRITTO 220            # via principale del paese
-DESTRA 50 90
-DRITTO 160
+# ROAD 66 - ROUTE (Stefano 6/12/2026: "we turn Route 66 from a circuit into a route").
+# 8/12/2026 (Stefano, marked map): new start from the north, with the road coming in from off the map as at the
+# finish; the old beginning in the middle of the desert removed. The road is flat all along, at ground level.
+# Previous map in _backup_0612/deserto.txt.
+OPEN
+# ORIGIN x z degrees: where the road starts in the world and which way it faces (90 = south). This way the rest of the
+# route stays exactly where it was.
+ORIGIN -722.3 -1867.4 90
+STRAIGHT 230
+START
+STRAIGHT 50
+LEFT 12 350
+RIGHT 72 250
+STRAIGHT 230
+RIGHT 15 300
+LEFT 19 253
+LEFT 38 280
+STRAIGHT 527
+LEFT 70 186
+RIGHT 39 239
+STRAIGHT 887
+LEFT 60 376
+STRAIGHT 1080
+LEFT 70 406
+LEFT 21 163
+LEFT 62 213
+STRAIGHT 352
+RIGHT 54 357
+RIGHT 51 439
+LEFT 26 301
+RIGHT 37 276
+LEFT 43 172
+LEFT 52 223
+STRAIGHT 429
+LEFT 17 435
+LEFT 47 277
+LEFT 26 304
+RIGHT 48 352
+RIGHT 26 324
+RIGHT 74 243
+RIGHT 49 168
+RIGHT 17 177
+STRAIGHT 450
+RIGHT 46 189
+LEFT 39 227
+STRAIGHT 253
+LEFT 20 162
+RIGHT 66 183
+RIGHT 40 230
+RIGHT 52 157
+LEFT 49 164
+LEFT 35 169
+STRAIGHT 296
+RIGHT 69 256
+LEFT 27 302
+LEFT 31 230
+LEFT 65 334
+FINISH
+STRAIGHT 350

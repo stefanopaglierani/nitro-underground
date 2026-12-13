@@ -1,0 +1,50 @@
+# INTERSTATE - American highway (Stefano 4/12/2026: "like New York - Chicago, a very long race,
+# few very wide bends, a top-speed race"). Dual carriageway: the second one runs on the left.
+# 4/12 evening (Stefano): "the highway really has too few bends, let's triple them, being so soft and long
+# they will only make the race more intense". From 10 to 30 bends, all wide (radius 500-650 m).
+# Previous map in _backup_0412/autostrada.txt.
+START
+STRAIGHT 700            # Interstate straight
+S-BEND RIGHT 20 600
+STRAIGHT 200
+LEFT 25 550
+RIGHT 25 550
+STRAIGHT 250
+CLIMB 2
+RIGHT 45 550
+STRAIGHT 150
+RIGHT 50 500
+FLAT
+STRAIGHT 150
+LEFT 20 600
+RIGHT 45 500
+STRAIGHT 300
+S-BEND LEFT 20 600
+STRAIGHT 200
+RIGHT 30 600
+LEFT 30 600
+STRAIGHT 250
+RIGHT 60 550
+STRAIGHT 150
+DESCENT 2
+LEFT 25 600
+RIGHT 55 500
+FLAT
+STRAIGHT 200
+RIGHT 50 550
+STRAIGHT 250
+S-BEND RIGHT 15 650
+STRAIGHT 150
+LEFT 20 650
+RIGHT 20 650
+STRAIGHT 200
+S-BEND RIGHT 18 650
+STRAIGHT 200
+LEFT 30 600
+STRAIGHT 150
+RIGHT 30 600
+STRAIGHT 300
+RIGHT 50 550
+STRAIGHT 150
+RIGHT 50 500
+STRAIGHT 200

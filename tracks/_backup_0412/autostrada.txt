@@ -1,0 +1,24 @@
+# INTERSTATE - American highway (Stefano 4/12/2026: "like New York - Chicago, a very long race,
+# few very wide bends, a top-speed race"). Dual carriageway: the second one runs on the left.
+START
+STRAIGHT 1300           # Interstate straight
+S-BEND RIGHT 10 900
+STRAIGHT 300
+RIGHT 60 600
+STRAIGHT 600
+CLIMB 2
+RIGHT 60 650
+STRAIGHT 300
+FLAT
+RIGHT 60 600
+STRAIGHT 1100
+S-BEND LEFT 12 800
+STRAIGHT 200
+RIGHT 60 600
+DESCENT 2
+STRAIGHT 500
+RIGHT 60 650
+FLAT
+STRAIGHT 300
+RIGHT 60 600
+STRAIGHT 100

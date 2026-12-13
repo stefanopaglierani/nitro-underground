@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/opera_house_mesh.res" id="1_1l4p1"]
+
+[node name="Opera House" type="MeshInstance3D" unique_id=853932428]
+mesh = ExtResource("1_1l4p1")

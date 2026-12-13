@@ -1,0 +1,129 @@
+[gd_resource type="Terrain3DAssets" format=3]
+
+[ext_resource type="PackedScene" path="res://arte/stile/pronti/albero.tscn" id="1_wvmx6"]
+[ext_resource type="PackedScene" path="res://arte/stile/pronti/palma.tscn" id="2_k8o81"]
+[ext_resource type="PackedScene" path="res://arte/stile/pronti/cespuglio.tscn" id="3_umtat"]
+[ext_resource type="PackedScene" path="res://arte/stile/pronti/roccia.tscn" id="4_cgddt"]
+[ext_resource type="PackedScene" path="res://arte/stile/pronti/felce.tscn" id="5_22owx"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/rock_face_03_alb_ht.png" id="6_whttn"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/rock_face_03_nrm_rgh.png" id="7_ah7ho"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/rocky_terrain_02_alb_ht.png" id="8_531kf"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/rocky_terrain_02_nrm_rgh.png" id="9_hrqri"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/sparse_grass_alb_ht.png" id="10_n2vb2"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/sparse_grass_nrm_rgh.png" id="11_vub8y"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/red_laterite_soil_stones_alb_ht.png" id="12_8bu7g"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/red_laterite_soil_stones_nrm_rgh.png" id="13_knybf"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/coast_sand_01_alb_ht.png" id="14_pubca"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/coast_sand_01_nrm_rgh.png" id="15_cs866"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/gray_rocks_alb_ht.png" id="16_w6djn"]
+[ext_resource type="Texture2D" path="res://arte/texture_dipinte/gray_rocks_nrm_rgh.png" id="17_6i44v"]
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_auak1"]
+name = "albero"
+scene_file = ExtResource("1_wvmx6")
+density = 0.01
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 100.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_0kyfb"]
+name = "palma"
+id = 1
+scene_file = ExtResource("2_k8o81")
+density = 0.020064952
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 220.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_q414b"]
+name = "cespuglio"
+id = 2
+scene_file = ExtResource("3_umtat")
+density = 0.96613485
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 60.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_nu6ia"]
+name = "roccia"
+id = 3
+scene_file = ExtResource("4_cgddt")
+density = 1.8315802
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 80.0
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_h2jym"]
+name = "felce"
+id = 4
+scene_file = ExtResource("5_22owx")
+density = 5.634499
+cast_shadows = 0
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 40.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_bthon"]
+name = "rock_face_03"
+albedo_texture = ExtResource("6_whttn")
+normal_texture = ExtResource("7_ah7ho")
+normal_depth = 0.65
+uv_scale = 0.12
+detiling_rotation = 0.2
+detiling_shift = 0.3
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_r4n0p"]
+name = "rocky_terrain_02"
+id = 1
+albedo_texture = ExtResource("8_531kf")
+normal_texture = ExtResource("9_hrqri")
+normal_depth = 0.5
+uv_scale = 0.2
+detiling_rotation = 0.35
+detiling_shift = 0.5
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_wns6g"]
+name = "sparse_grass"
+id = 2
+albedo_texture = ExtResource("10_n2vb2")
+normal_texture = ExtResource("11_vub8y")
+normal_depth = 0.5
+uv_scale = 0.25
+detiling_rotation = 0.35
+detiling_shift = 0.5
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_nhple"]
+name = "red_laterite_soil_stones"
+id = 3
+albedo_texture = ExtResource("12_8bu7g")
+normal_texture = ExtResource("13_knybf")
+normal_depth = 0.5
+uv_scale = 0.25
+detiling_rotation = 0.3
+detiling_shift = 0.5
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_ie86v"]
+name = "coast_sand_01"
+id = 4
+albedo_texture = ExtResource("14_pubca")
+normal_texture = ExtResource("15_cs866")
+normal_depth = 0.5
+uv_scale = 0.2
+detiling_rotation = 0.3
+detiling_shift = 0.5
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_x1lpf"]
+name = "gray_rocks"
+id = 5
+albedo_texture = ExtResource("16_w6djn")
+normal_texture = ExtResource("17_6i44v")
+normal_depth = 0.6
+uv_scale = 0.25
+detiling_rotation = 0.3
+detiling_shift = 0.5
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_auak1"), SubResource("Terrain3DMeshAsset_0kyfb"), SubResource("Terrain3DMeshAsset_q414b"), SubResource("Terrain3DMeshAsset_nu6ia"), SubResource("Terrain3DMeshAsset_h2jym")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_bthon"), SubResource("Terrain3DTextureAsset_r4n0p"), SubResource("Terrain3DTextureAsset_wns6g"), SubResource("Terrain3DTextureAsset_nhple"), SubResource("Terrain3DTextureAsset_ie86v"), SubResource("Terrain3DTextureAsset_x1lpf")])

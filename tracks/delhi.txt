@@ -1,0 +1,30 @@
+# NEW DELHI (Stefano 4/12/2026: "we start from a dense, crumbling, narrow city full of traffic,
+# climb into the mountains and then come back down into the city")
+START
+STRAIGHT 250            # town
+RIGHT 90 50
+STRAIGHT 200
+LEFT 90 50
+STRAIGHT 200
+RIGHT 90 50
+STRAIGHT 150
+CLIMB 4              # out of town, climbing
+STRAIGHT 200
+LEFT 60 90
+RIGHT 120 70
+STRAIGHT 200
+LEFT 45 100
+RIGHT 45 100
+FLAT
+STRAIGHT 200            # at the top
+DESCENT 4
+RIGHT 90 80
+STRAIGHT 250
+LEFT 60 90
+RIGHT 60 90
+STRAIGHT 200
+FLAT
+RIGHT 90 50          # back into town
+STRAIGHT 200
+RIGHT 30 100
+STRAIGHT 100

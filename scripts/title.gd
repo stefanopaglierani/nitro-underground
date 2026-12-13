@@ -3,14 +3,19 @@ extends Control
 ## button at the bottom centre, which opens the garage (scenes/menu.tscn). Nothing else is loaded.
 
 const GARAGE_SCENE := "res://scenes/menu.tscn"
-const BACKGROUND := "res://assets/ui/title.jpg"
+const BACKGROUND := "res://assets/ui/start_bg.jpg"
 
 var _start: Button
 var _leaving := false
 var _t := 0.0
+## 10/12/2026 (Stefano): the player's name box, the first time (new game or a save without a name)
+var _nome_box: Control
+var _nome_campo: LineEdit
+var _nome_avviso: Label
 
 
 func _ready() -> void:
+	preload("res://scripts/stile_b2.gd").install(get_tree())   # Tropical Race: stile B2 (4/12)
 	DisplayServer.screen_set_keep_on(true)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_viewport().disable_3d = true
@@ -74,6 +79,23 @@ func _ready() -> void:
 			await get_tree().create_timer(2.0).timeout
 			get_viewport().get_texture().get_image().save_png(a.substr(12))
 			get_tree().quit()
+		if a.begins_with("--provanome="):
+			# 10/12 test: START, the name box, a typed name, the photo, then confirm (use with --partita=...)
+			await get_tree().create_timer(1.5).timeout
+			_go()
+			await get_tree().create_timer(0.6).timeout
+			_nome_campo.text = ""
+			_conferma_nome()
+			print("[provanome] empty: warning='%s' saved='%s'" % [_nome_avviso.text, SaveGame.player_name])
+			_nome_campo.text = "Sam Taylor"
+			await get_tree().create_timer(0.4).timeout
+			get_viewport().get_texture().get_image().save_png(a.substr(12))
+			var albero := get_tree()
+			_conferma_nome()
+			print("[provanome] saved='%s' short='%s' file=%s" % [SaveGame.player_name, SaveGame.nome_giocatore(false), SaveGame.file])
+			await albero.create_timer(1.5).timeout
+			print("[provanome] scene after START: %s" % albero.current_scene.scene_file_path)
+			albero.quit()
 		if a == "--skiptitle" or a.begins_with("--menu"):
 			# Test aid: straight to the garage.
 			_go.call_deferred()
@@ -97,12 +119,95 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept"):
+	if event.is_action_pressed("ui_accept") and _nome_box == null:
 		_go()
 
 
 func _go() -> void:
 	if _leaving:
 		return
+	# 10/12 (Stefano): in a new game, before the garage, the player types their name
+	SaveGame.load_game()
+	if SaveGame.player_name.strip_edges() == "":
+		_chiedi_nome()
+		return
 	_leaving = true
 	get_tree().change_scene_to_file(GARAGE_SCENE)
+
+
+## 10/12/2026 (Stefano: "at the start of a new game... a label in the middle of the screen asking the player to
+## type their name, we will keep that name for the rest of the game"). From 1 to 16 characters.
+func _chiedi_nome() -> void:
+	if _nome_box != null:
+		return
+	_start.visible = false
+	_nome_box = ColorRect.new()
+	_nome_box.color = Color(0, 0, 0, 0.55)
+	_nome_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_nome_box)
+	var pan := PanelContainer.new()
+	pan.add_theme_stylebox_override("panel", _box(Color(0.06, 0.05, 0.08, 0.94)))
+	pan.set_anchors_preset(Control.PRESET_CENTER)
+	pan.custom_minimum_size = Vector2(640, 0)
+	pan.offset_left = -320; pan.offset_right = 320; pan.offset_top = -170; pan.offset_bottom = 170
+	_nome_box.add_child(pan)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 18)
+	var margine := MarginContainer.new()
+	for lato in ["left", "right", "top", "bottom"]: margine.add_theme_constant_override("margin_" + lato, 34)
+	margine.add_child(col); pan.add_child(margine)
+	var titolo := Label.new()
+	titolo.text = "ENTER YOUR NAME"
+	titolo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titolo.add_theme_font_size_override("font_size", 44)
+	titolo.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
+	titolo.add_theme_color_override("font_outline_color", Color(0.1, 0.02, 0.0))
+	titolo.add_theme_constant_override("outline_size", 10)
+	col.add_child(titolo)
+	_nome_campo = LineEdit.new()
+	_nome_campo.max_length = 16
+	_nome_campo.placeholder_text = "Driver name"
+	_nome_campo.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_nome_campo.custom_minimum_size = Vector2(0, 74)
+	_nome_campo.add_theme_font_size_override("font_size", 38)
+	var campo := StyleBoxFlat.new()
+	campo.bg_color = Color(0.0, 0.0, 0.0, 0.6); campo.border_color = Color(1, 0.85, 0.3)
+	campo.set_border_width_all(3); campo.set_corner_radius_all(10)
+	_nome_campo.add_theme_stylebox_override("normal", campo)
+	_nome_campo.add_theme_stylebox_override("focus", campo)
+	_nome_campo.text_submitted.connect(func(_t: String): _conferma_nome())
+	_nome_campo.text_changed.connect(func(_t: String): _nome_avviso.text = "")
+	col.add_child(_nome_campo)
+	_nome_avviso = Label.new()
+	_nome_avviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_nome_avviso.add_theme_font_size_override("font_size", 22)
+	_nome_avviso.add_theme_color_override("font_color", Color(1, 0.55, 0.45))
+	col.add_child(_nome_avviso)
+	var ok := Button.new()
+	ok.text = "START"
+	ok.focus_mode = Control.FOCUS_NONE
+	ok.custom_minimum_size = Vector2(300, 80)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ok.add_theme_font_size_override("font_size", 40)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		ok.add_theme_color_override(state, Color.WHITE)
+	ok.add_theme_color_override("font_outline_color", Color(0.1, 0.02, 0.0))
+	ok.add_theme_constant_override("outline_size", 10)
+	ok.add_theme_stylebox_override("normal", _box(Color(0.85, 0.15, 0.05, 0.92)))
+	ok.add_theme_stylebox_override("hover", _box(Color(0.85, 0.15, 0.05, 0.92)))
+	ok.add_theme_stylebox_override("pressed", _box(Color(1, 0.45, 0.1)))
+	ok.pressed.connect(_conferma_nome)
+	col.add_child(ok)
+	_nome_campo.grab_focus.call_deferred()
+
+
+func _conferma_nome() -> void:
+	var n := _nome_campo.text.strip_edges()
+	if n == "":
+		_nome_avviso.text = "Please type a name"
+		return
+	SaveGame.player_name = n
+	SaveGame.save_game()
+	_nome_box.queue_free()
+	_nome_box = null
+	_go()

@@ -47,7 +47,7 @@ func _init() -> void:
 
 
 func build_steps() -> Array:
-	return [["Mondo", _load_world], ["Mare", _build_sea]]
+	return [["World", _load_world], ["Sea", _build_sea]]
 
 
 func _load_world() -> void:
@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
 	_stats_wait = 0.5
 	if racing and _race_time > 2.0:
 		_lowest_fps = minf(_lowest_fps, fps)
-	_stats.text = "FPS %d  min %d\nRAM %d MB  video %d MB\n%d mila triangoli  %d draw\n%s" % [fps, _lowest_fps,
+	_stats.text = "FPS %d  min %d\nRAM %d MB  video %d MB\n%d thousand triangles  %d draws\n%s" % [fps, _lowest_fps,
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0,
@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 
 ## One more line for the numbers on the screen.
 func stats_extra() -> String:
-	return "Peggior frame %d ms" % worst_frame_ms
+	return "Worst frame %d ms" % worst_frame_ms
 
 
 ## Radius of the circle through three points, on the ground plane.
@@ -291,24 +291,6 @@ func start_grid(count: int) -> Array:
 func escape_start() -> Array:
 	var k := mini(ROAD_MARGIN + 30, pts.size() - 1)
 	return [pts[k] + _right(k) * LANE, tangents[k]]
-
-
-func police_spawn(player_pos: Vector3, player_fwd: Vector3, behind: bool, min_d: float, max_d: float, rng: RandomNumberGenerator) -> Array:
-	var best := -1
-	var best_score := -INF
-	for k in range(0, pts.size(), 5):
-		var to := pts[k] - player_pos
-		var d := to.length()
-		if d < min_d or d > max_d:
-			continue
-		var score := -to.normalized().dot(player_fwd) if behind else rng.randf()
-		if score > best_score:
-			best_score = score
-			best = k
-	if best < 0:
-		best = maxi(nearest(player_pos) - 45, 0)
-	var p := pts[best] + Vector3.UP * 0.4
-	return [p, route_point(p, player_pos) - p]
 
 
 func menu_camera(t: float) -> Array:

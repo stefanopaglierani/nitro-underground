@@ -1,0 +1,26 @@
+# RIVIERA - map of the "Coast" circuit
+START
+STRAIGHT 220            # hill road, the sea is to the south
+RIGHT 30 150
+LEFT 30 150
+STRAIGHT 100
+ELBOW RIGHT
+DESCENT 7             # down to the sea through hairpins
+STRAIGHT 110
+HAIRPIN LEFT 18
+STRAIGHT 90
+HAIRPIN RIGHT 18
+STRAIGHT 150
+FLAT
+RIGHT 90 40
+STRAIGHT 260            # seafront
+CHICANE LEFT      # in the middle of the village
+STRAIGHT 200
+RIGHT 60 80
+CLIMB 6              # climbing back towards the hill
+STRAIGHT 120
+RIGHT 30 60
+STRAIGHT 100
+ELBOW RIGHT
+FLAT
+STRAIGHT 40

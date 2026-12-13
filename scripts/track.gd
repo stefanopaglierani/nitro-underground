@@ -90,11 +90,6 @@ func escape_start() -> Array:
 	return [Vector3.ZERO, Vector3.FORWARD]
 
 
-## [position, facing] for a police car joining the chase. `behind` prefers spots behind the player.
-func police_spawn(player_pos: Vector3, _player_fwd: Vector3, _behind: bool, _min_d: float, _max_d: float, _rng: RandomNumberGenerator) -> Array:
-	return [player_pos + Vector3(90, 0, 0), Vector3(-1, 0, 0)]
-
-
 ## [camera position, look-at point] for the title screen, t in seconds.
 func menu_camera(t: float) -> Array:
 	var c := Vector3(extent / 2.0, 0, extent / 2.0)

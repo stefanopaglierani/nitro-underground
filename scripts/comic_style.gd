@@ -84,7 +84,7 @@ static func _convert(g: GeometryInstance3D) -> void:
 static func _is_car_part(n: Node) -> bool:
 	var p := n.get_parent()
 	while p:
-		# Player, rivals, police, traffic and the garage car (tagged by main.gd). Not the guardrail
+		# Player, rivals, traffic and the garage car (tagged by main.gd). Not the guardrail
 		# debris: its pieces are flat panels, and the outline would draw them as black slabs.
 		if p is Car or p is TrafficCar or p.has_meta("comic_ink"):
 			return true

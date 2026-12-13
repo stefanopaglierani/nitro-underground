@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://arte/piante_nostre/anteprima_piante.gd" id="1"]
+
+[node name="Anteprima" type="Node3D"]
+script = ExtResource("1")

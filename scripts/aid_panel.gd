@@ -104,7 +104,7 @@ func _draw_key(at: Vector2, key: String, name: String, on: bool, level: float, c
 	if level > 0.0:
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(level, 0.0, 1.0), BAR_H)), AMBER)
 	if on:
-		draw_string(font, at + Vector2(0, KEY_SIZE.y + BAR_H + 24), "interventi %d" % count, HORIZONTAL_ALIGNMENT_CENTER, KEY_SIZE.x, 15, Color(1, 1, 1, 0.7))
+		draw_string(font, at + Vector2(0, KEY_SIZE.y + BAR_H + 24), "interventions %d" % count, HORIZONTAL_ALIGNMENT_CENTER, KEY_SIZE.x, 15, Color(1, 1, 1, 0.7))
 
 
 ## The amber tag in the middle of the screen, next to the dashboard: "ABS" and/or "TCS" while they

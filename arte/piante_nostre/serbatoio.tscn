@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/serbatoio_mesh.res" id="1_118jp"]
+
+[node name="Serbatoio" type="MeshInstance3D" unique_id=1267505195]
+mesh = ExtResource("1_118jp")

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/ciliegio_mesh.res" id="1_o5nb3"]
+
+[node name="Ciliegio" type="MeshInstance3D" unique_id=226588154]
+mesh = ExtResource("1_o5nb3")

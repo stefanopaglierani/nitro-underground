@@ -12,7 +12,7 @@ extends Resource
 ## The whole car (wheels included, standing still) in one light mesh, shown instead of the
 ## detailed one when the car is far from the camera (v0.16).
 @export var far: Array[ArrayMesh] = []
-## Height of the car, used to place the police sirens on the roof.
+## Height of the car, measured from the model.
 @export var height := 1.4
 
 

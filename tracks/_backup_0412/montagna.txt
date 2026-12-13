@@ -1,0 +1,31 @@
+# ALPINE PASS - map of the "Mountain" circuit
+# It reads like a satnav: one piece of road per line. Instructions in HOW_TO.md
+START
+STRAIGHT 300            # start straight
+RIGHT 30 140         # fast S-bend
+LEFT 30 140
+STRAIGHT 60
+CLIMB 8              # climbing to the pass: four hairpins
+HAIRPIN RIGHT 20
+STRAIGHT 170
+HAIRPIN LEFT 20
+STRAIGHT 170
+HAIRPIN RIGHT 20
+STRAIGHT 170
+HAIRPIN LEFT 20
+STRAIGHT 90
+FLAT                 # at the top of the pass
+CHICANE RIGHT
+STRAIGHT 140
+RIGHT 90 45
+DESCENT 6             # down the other side
+STRAIGHT 200
+RIGHT 90 70
+STRAIGHT 380            # long downhill straight
+ELBOW RIGHT         # heavy braking!
+FLAT
+STRAIGHT 160
+LEFT 45 50
+STRAIGHT 100
+RIGHT 135 45
+STRAIGHT 60

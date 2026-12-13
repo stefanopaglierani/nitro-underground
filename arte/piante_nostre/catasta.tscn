@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/piante_nostre/catasta_mesh.res" id="1_enm31"]
+
+[node name="Catasta" type="MeshInstance3D" unique_id=236731939]
+mesh = ExtResource("1_enm31")

@@ -1,4 +1,14 @@
 shader_type spatial;
+render_mode specular_disabled;
+// Tropical Race (4/12/2026): terrain in style B2 "brushed" (Stefano: "remove that layer of realism and add
+// lots of brushwork"): banded light (toon_luce), simplified painted textures (mipmap), colours in wide patches
+// like brushstrokes and slightly posterised, saturation and tint of the B2 palette.
+#include "res://arte/shader/toon_luce.gdshaderinc"
+global uniform float manga_saturazione;
+global uniform float manga_semplifica;
+global uniform vec4 manga_tinta_terreno;
+global uniform float manga_verde;
+global uniform float manga_contrasto;   // 11/12 comic test (1 = as before)
 // Mountain terrain: grass on gentle ground, rock on steep slopes (cuttings, cliffs).
 // Grass is mapped from above at two scales to hide tiling; rock is triplanar so cliffs do not
 // stretch. Textures: see assets/LICENSES.md.
@@ -21,32 +31,45 @@ uniform float snow_line = 100000.0;
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying float road_near;
+varying float cemento;
+uniform vec3 cemento_tint = vec3(0.36, 0.36, 0.38);
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	// COLOR.r is 1 next to the road (gravel verge) and 0 away from it.
 	road_near = COLOR.r;
+	// COLOR.g: paved terrain (city): concrete slabs instead of the lawn (6/12/2026)
+	cemento = COLOR.g;
+}
+
+vec3 dip(sampler2D tex, vec2 uv) {
+	return mix(texture(tex, uv).rgb, textureLod(tex, uv, 4.0).rgb, manga_semplifica);
 }
 
 vec3 triplanar(sampler2D tex, vec3 p, vec3 n, float s) {
 	vec3 w = pow(abs(n), vec3(4.0));
 	w /= (w.x + w.y + w.z);
-	return texture(tex, p.zy * s).rgb * w.x + texture(tex, p.xz * s).rgb * w.y + texture(tex, p.xy * s).rgb * w.z;
+	return dip(tex, p.zy * s) * w.x + dip(tex, p.xz * s) * w.y + dip(tex, p.xy * s) * w.z;
 }
 
 void fragment() {
 	float slope = 1.0 - world_normal.y;
 	float rock_w = smoothstep(0.22, 0.42, slope);
-	vec3 grass = mix(texture(grass_albedo, world_pos.xz * grass_scale).rgb,
-			texture(grass_albedo, world_pos.xz * grass_scale * 0.17).rgb, 0.45) * grass_tint;
+	vec3 grass = mix(dip(grass_albedo, world_pos.xz * grass_scale), dip(grass_albedo, world_pos.xz * grass_scale * 0.17), 0.45) * grass_tint;
 	vec3 rock = triplanar(rock_albedo, world_pos, world_normal, rock_scale) * rock_tint;
-	vec3 gravel = texture(gravel_albedo, world_pos.xz * 0.15).rgb;
+	vec3 gravel = dip(gravel_albedo, world_pos.xz * 0.15);
 	vec3 col = mix(grass, rock, rock_w);
 	col = mix(col, gravel, road_near * (1.0 - rock_w));
+	if (cemento > 0.0) {
+		vec3 cem = cemento_tint * (0.86 + 0.28 * dip(gravel_albedo, world_pos.xz * 0.08).g);
+		vec2 lastra = abs(fract(world_pos.xz / 5.0) - 0.5);
+		cem *= 1.0 - 0.35 * smoothstep(0.482, 0.495, max(lastra.x, lastra.y));
+		col = mix(col, cem, cemento * (1.0 - rock_w));
+	}
 	float sand_w = (1.0 - smoothstep(sand_top - 1.5, sand_top + 1.5, world_pos.y)) * (1.0 - smoothstep(0.3, 0.5, slope)) * (1.0 - road_near);
 	if (sand_w > 0.0) {
-		vec3 sand = texture(sand_albedo, world_pos.xz * 0.04).rgb * sand_tint;
+		vec3 sand = dip(sand_albedo, world_pos.xz * 0.04) * sand_tint;
 		col = mix(col, sand, sand_w);
 	}
 	// Under the sea: wet, then fading into blue-green with depth.
@@ -56,7 +79,18 @@ void fragment() {
 	float ragged = texture(rock_albedo, world_pos.xz * 0.013).r * 22.0;
 	float snow_w = smoothstep(snow_line - 6.0, snow_line + 6.0, world_pos.y + ragged) * (1.0 - smoothstep(0.3, 0.55, slope) * 0.85);
 	col = mix(col, vec3(0.8, 0.85, 0.95), snow_w);
-	ALBEDO = col;
-	ROUGHNESS = mix(0.95, 0.85, rock_w);
-	SPECULAR = 0.3;
+	// brushstrokes: wide patches of light and shade (from a very high mipmap of the lawn texture, at a large scale)
+	float macchia = textureLod(grass_albedo, world_pos.xz * 0.004, 6.0).g * 2.0 - 0.9;
+	col *= 1.0 + 0.18 * clamp(macchia, -1.0, 1.0);
+	// slightly posterised colours (in soft bands) and saturated as in the B2 palette
+	col = mix(col, floor(col * 9.0 + 0.5) / 9.0, 0.45);
+	float l = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(vec3(l), col, manga_saturazione * 0.95);
+	col.g *= mix(1.0, manga_verde, 1.0 - rock_w);
+	// 11/12 comic: contrast on brightness only (1 = as before)
+	float l_c = max(dot(col, vec3(0.299, 0.587, 0.114)), 0.001);
+	col *= max((l_c - 0.35) * manga_contrasto + 0.35, 0.0) / l_c;
+	if (manga_contrasto != 1.0) col /= max(1.0, max(col.r, max(col.g, col.b)));   // off: as before
+	ALBEDO = clamp(col * manga_tinta_terreno.rgb, 0.0, 1.0);
+	ROUGHNESS = 1.0;
 }

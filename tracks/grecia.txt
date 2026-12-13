@@ -1,0 +1,38 @@
+# GREECE - CIRCUIT (Stefano 6/12/2026: "Greece and the Parthenon as a circuit"). About 3.6 km around a hill
+# with the Parthenon on top (the Acropolis is in the middle of the lap): an avenue in town, climbs between the white houses,
+# a stretch along the sea, slow corners between the neoclassical houses. Our own corners, drawn by hand.
+START
+STRAIGHT 200            # the start avenue, in town
+RIGHT 20 200
+STRAIGHT 220
+CLIMB 4
+RIGHT 90 45          # climbing between the white houses
+STRAIGHT 160
+LEFT 40 70
+STRAIGHT 120
+RIGHT 60 50
+FLAT
+STRAIGHT 180            # the road along the sea (the sea is to the south)
+S-BEND RIGHT 25 80
+STRAIGHT 140
+RIGHT 70 40
+STRAIGHT 220
+LEFT 30 90
+DESCENT 4
+STRAIGHT 160
+RIGHT 60 60
+STRAIGHT 140
+ELBOW LEFT 22
+STRAIGHT 100
+RIGHT 90 45
+FLAT
+STRAIGHT 200
+RIGHT 30 120
+STRAIGHT 100
+STRAIGHT 90
+RIGHT 50 70           # Plaka
+STRAIGHT 60
+LEFT 20 100
+STRAIGHT 120
+RIGHT 70 60
+STRAIGHT 560

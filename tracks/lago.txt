@@ -1,0 +1,25 @@
+# NORTHERN ITALIAN LAKES (Stefano 4/12/2026: "a lap around the lake with the typical villages of northern Italy")
+# Clockwise: the lake is inside the lap, on the right. Two villages on the shore, hills around.
+START
+STRAIGHT 300            # lakefront of the first village
+RIGHT 45 150
+STRAIGHT 200
+S-BEND LEFT 20 160
+RIGHT 45 120
+STRAIGHT 250
+RIGHT 90 80
+STRAIGHT 300
+CLIMB 3              # on the hill above the lake
+RIGHT 30 200
+STRAIGHT 200
+DESCENT 3
+STRAIGHT 200
+FLAT
+RIGHT 60 100
+STRAIGHT 300            # lakefront of the second village
+S-BEND RIGHT 20 160
+RIGHT 90 90
+STRAIGHT 250
+LEFT 30 150
+RIGHT 30 150
+STRAIGHT 150

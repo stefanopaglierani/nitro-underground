@@ -1,18 +1,29 @@
 extends Control
 ## The dealer (v0.19, redone in v0.20 on Stefano's notes): the car turns on the platform of his
 ## showroom picture, big and right on its centre. Three sections, chosen with the tabs at the top:
-## LE MIE AUTO (the cars owned: drive one, paint it, sell it if it isn't the last), IN VENDITA (the
+## MY CARS (the cars owned: drive one, paint it, sell it if it isn't the last), FOR SALE (the
 ## cars to buy) and TUNING (six parts, five stages each, as big cards scrolling sideways). The
 ## buttons are neon icons with marker-font captions (Neon). Everything is kept in SaveGame.
 ## Opened from the garage (menu.gd), GARAGE goes back.
 
 const GARAGE_SCENE := "res://scenes/menu.tscn"
-const BACKGROUND := "res://assets/ui/dealer_bg.jpg"
-## Where the turntable is in the background picture (pixels of the 1672 x 941 image): centre of
-## its top and its width. The car is placed there whatever the shape of the screen.
+const DEALER_SCENE := "res://scenes/dealer.tscn"
+const WORKSHOP_SCENE := "res://scenes/workshop.tscn"
+## 11/12/2026 (Stefano): new pictures, and TUNING and PAINT move to a page of their own, the
+## WORKSHOP (scenes/workshop.tscn, this same script with `officina` on). The dealer keeps MY CARS
+## and FOR SALE; a button bottom right goes from one page to the other.
+const DEALER_BG := "res://assets/ui/dealer_bg_1112.jpg"
+const WORKSHOP_BG := "res://assets/ui/workshop_bg.jpg"
+## Where the car stands in the background picture (pixels of the 1672 x 941 image): centre of
+## the turntable's top (dealer) or of the floor in front of the door (workshop), and its width.
+## The car is placed there whatever the shape of the screen.
 const IMAGE_SIZE := Vector2(1672, 941)
-const PLATFORM_CENTER := Vector2(852, 722)
-const PLATFORM_WIDTH := 1275.0
+const DEALER_PLATFORM := [Vector2(843, 700), 1260.0]
+const WORKSHOP_PLATFORM := [Vector2(836, 772), 900.0]
+var officina := false
+var BACKGROUND := DEALER_BG
+var PLATFORM_CENTER := Vector2(843, 700)
+var PLATFORM_WIDTH := 1260.0
 ## Length of a car seen from the side, as a share of the platform width (v0.20: about twice v0.19).
 const CAR_FILL := 0.85
 ## The camera looks down a little, like the picture (the platform is a flat ellipse).
@@ -27,6 +38,10 @@ const PALETTE := [
 	Color(0.04, 0.14, 0.72), Color(0.42, 0.08, 0.72), Color(1.0, 0.32, 0.68),
 ]
 const PART_COLORS := [Neon.ORANGE, Neon.CYAN, Neon.RED, Neon.PINK, Neon.YELLOW, Neon.LIME]
+## NR-UI-002 (11/12/2026, Stefano): the approved pictures on the same buttons (same signals and destinations).
+## Sizes on the 720-row screen: main buttons and tabs (a bit above the document's starting values, for the lettering).
+const NR_PRINCIPALE := 112.0
+const NR_TAB := 96.0
 
 var _all: Array = []
 ## Cars of the section on show, and the one on the platform.
@@ -60,7 +75,7 @@ var _tune_buy: Neon.NeonButton
 var _tune_page: Label
 ## The part shown on the tuning card (index in Tuning.PARTS).
 var _part := 0
-var _paint_mats: Array[StandardMaterial3D] = []
+var _paint_mats: Array[Material] = []
 var _view: SubViewportContainer
 var _stage: Node3D
 var _cam: Camera3D
@@ -80,9 +95,14 @@ var _leaving := false
 
 
 func _ready() -> void:
+	preload("res://scripts/stile_b2.gd").install(get_tree())   # Tropical Race: stile B2 (4/12)
 	DisplayServer.screen_set_keep_on(true)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	get_viewport().disable_3d = true
+	if officina:
+		BACKGROUND = WORKSHOP_BG
+		PLATFORM_CENTER = WORKSHOP_PLATFORM[0]
+		PLATFORM_WIDTH = WORKSHOP_PLATFORM[1]
 	SaveGame.load_game()
 	# Every car of the project is on sale (v0.28), read from disk only when it is on show.
 	_all = CarCatalog.available(CarCatalog.shop())
@@ -106,7 +126,7 @@ func _ready() -> void:
 	resized.connect(_place_camera)
 	_build_floor()
 	_status = UiKit.label(28)
-	_status.text = "Carico l'auto..."
+	_status.text = "Loading the car..."
 	_status.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -117,7 +137,7 @@ func _ready() -> void:
 	_build_color_panel()
 	_build_tune_card()
 
-	var start_mode := "mine"
+	var start_mode := "tune" if officina else "mine"
 	var show := SaveGame.car
 	var args := OS.get_cmdline_user_args()
 	for a in args:
@@ -146,12 +166,12 @@ func _ready() -> void:
 # ---------- Layout ----------
 
 func _build_header() -> void:
-	_back_button = Neon.NeonButton.new().setup("GARAGE", "garage", Neon.CYAN, true, 24)
+	_back_button = Neon.NeonButton.new().setup("GARAGE", "garage", Neon.CYAN, true, 24).con_immagine(Neon.nr_button("003_garage"))
 	_back_button.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	_back_button.offset_left = 18
-	_back_button.offset_top = 14
-	_back_button.offset_right = 158
-	_back_button.offset_bottom = 154
+	_back_button.offset_left = 14
+	_back_button.offset_top = 10
+	_back_button.offset_right = 14 + NR_PRINCIPALE
+	_back_button.offset_bottom = 10 + NR_PRINCIPALE
 	_back_button.pressed.connect(_back)
 	add_child(_back_button)
 
@@ -178,13 +198,16 @@ func _build_header() -> void:
 	UiKit.anchor(tabs, 0.5, 0.0, 0.5, 0.0)
 	tabs.offset_left = -340
 	tabs.offset_right = 340
-	tabs.offset_top = 102
-	tabs.offset_bottom = 152
-	tabs.add_theme_constant_override("separation", 14)
+	tabs.offset_top = 100
+	tabs.offset_bottom = 100 + NR_TAB
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs.add_theme_constant_override("separation", 18)
 	add_child(tabs)
-	for t in [["mine", "LE MIE AUTO", Neon.CYAN, "my_cars"], ["shop", "IN VENDITA", Neon.YELLOW, "for_sale"], ["tune", "TUNING", Neon.LIME, "tuning"]]:
-		var b := Neon.NeonButton.new().setup(t[1], t[3], t[2], false, 22)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sezioni := [["tune", "TUNING", Neon.LIME, "tuning", "015_tuning"], ["paint", "PAINT", Neon.PINK, "paint", "008_paint"]] if officina \
+			else [["mine", "MY CARS", Neon.CYAN, "my_cars", "013_my_cars"], ["shop", "FOR SALE", Neon.YELLOW, "for_sale", "006_for_sale"]]
+	for t in sezioni:
+		var b := Neon.NeonButton.new().setup(t[1], t[3], t[2], false, 22).con_immagine(Neon.nr_button(t[4]))
+		b.custom_minimum_size = Vector2(NR_TAB, NR_TAB)   # square: the click area is the picture
 		b.pressed.connect(_on_tab.bind(t[0]))
 		tabs.add_child(b)
 		_tabs[t[0]] = b
@@ -231,7 +254,7 @@ func _build_header() -> void:
 ## VERNICIATURA bottom left, the main button (drive / buy / buy a new one) in the middle with
 ## VENDI beside it, TUNING bottom right.
 func _build_bottom() -> void:
-	_paint_button = Neon.NeonButton.new().setup("VERNICIATURA", "paint", Neon.PINK, true, 21)
+	_paint_button = Neon.NeonButton.new().setup("PAINT", "paint", Neon.PINK, true, 21)
 	_paint_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_paint_button.offset_left = 18
 	_paint_button.offset_right = 178
@@ -240,16 +263,23 @@ func _build_bottom() -> void:
 	_paint_button.pressed.connect(_open_colors)
 	add_child(_paint_button)
 
-	_tune_button = Neon.NeonButton.new().setup("TUNING", "tuning", Neon.LIME, true, 24)
+	# From the dealer to the workshop and back (11/12/2026).
+	_tune_button = Neon.NeonButton.new().setup("DEALER" if officina else "WORKSHOP", "shop" if officina else "tuning", Neon.YELLOW if officina else Neon.LIME, true, 22) \
+			.con_immagine(Neon.nr_button("004_dealer" if officina else "007_workshop"))
 	_tune_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_tune_button.offset_left = -158
+	_tune_button.offset_left = -18 - NR_PRINCIPALE
 	_tune_button.offset_right = -18
-	_tune_button.offset_top = -158
+	_tune_button.offset_top = -14 - NR_PRINCIPALE
 	_tune_button.offset_bottom = -14
-	_tune_button.pressed.connect(_on_tab.bind("tune"))
+	_tune_button.pressed.connect(func(): _back(DEALER_SCENE if officina else WORKSHOP_SCENE))
+	if officina:
+		# bottom right is the tuning card's place: the way back to the dealer goes bottom left
+		_tune_button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		_tune_button.offset_left = 14
+		_tune_button.offset_right = 14 + NR_PRINCIPALE
 	add_child(_tune_button)
 
-	_action = Neon.NeonButton.new().setup("", "key", Neon.GREEN, false, 28)
+	_action = Neon.NeonButton.new().setup("", "key", Neon.GREEN, false, 28).con_immagine(null)
 	_action.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_action.offset_left = -200
 	_action.offset_right = 200
@@ -258,7 +288,7 @@ func _build_bottom() -> void:
 	_action.pressed.connect(_on_action)
 	add_child(_action)
 
-	_sell = Neon.NeonButton.new().setup("VENDI", "wallet", Neon.RED, false, 22)
+	_sell = Neon.NeonButton.new().setup("SELL", "wallet", Neon.RED, false, 22)
 	_sell.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_sell.offset_left = 214
 	_sell.offset_right = 444
@@ -282,7 +312,7 @@ func _build_color_panel() -> void:
 	box.add_theme_constant_override("separation", 10)
 	_color_panel.add_child(box)
 	var t := Neon.label(30, Neon.PINK, 8)
-	t.text = "VERNICIATURA"
+	t.text = "PAINT"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
 	var grid := GridContainer.new()
@@ -300,7 +330,7 @@ func _build_color_panel() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
-	var reset := Neon.NeonButton.new().setup("ORIGINALE", "reset", Neon.CYAN, false, 20)
+	var reset := Neon.NeonButton.new().setup("ORIGINAL", "reset", Neon.CYAN, false, 20)
 	reset.custom_minimum_size = Vector2(0, 52)
 	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reset.pressed.connect(_reset_color)
@@ -393,6 +423,9 @@ func _turn_page(dir: int) -> void:
 # ---------- Sections ----------
 
 func _on_tab(mode: String) -> void:
+	if mode == "paint" and _mode == "paint" and not _leaving:
+		_open_colors()
+		return
 	if _leaving or mode == _mode:
 		return
 	_set_mode(mode, _id() if not _list.is_empty() else SaveGame.car)
@@ -422,6 +455,8 @@ func _set_mode(mode: String, show := "") -> void:
 		_tabs[k].queue_redraw()
 	_tune_box.visible = mode == "tune"
 	_show_car()
+	if mode == "paint":
+		_open_colors()
 
 
 # ---------- Showing a car ----------
@@ -441,6 +476,8 @@ func _step(dir: int) -> void:
 	_index = posmod(_index + dir, _list.size())
 	_turn = VIEW_ANGLE
 	_show_car()
+	if _mode == "paint":
+		_open_colors()
 
 
 func _show_car() -> void:
@@ -451,23 +488,23 @@ func _show_car() -> void:
 			_preview = null
 		_name.text = ""
 		_info.text = ""
-		_status.text = "Hai già tutte le auto!"
+		_status.text = "You already own every car!"
 		_status.visible = true
 		return
 	var entry: Dictionary = _list[_index]
 	var id := _id()
 	_name.text = entry["name"]
-	var drive := {"RWD": "Trazione posteriore", "FWD": "Trazione anteriore", "AWD": "4 ruote motrici"}
+	var drive := {"RWD": "Rear-wheel drive", "FWD": "Front-wheel drive", "AWD": "All-wheel drive"}
 	_info.text = "%d / %d   ·   %d km/h   ·   %s" % [_index + 1, _list.size(), CarCatalog.top_speed(id), drive[CarCatalog.drivetrain(id)]]
 	if _mode == "tune":
-		_info.text = "Stage montati: %d / %d" % [Tuning.points(id), Tuning.PARTS.size() * Tuning.LEVELS]
+		_info.text = "Stages fitted: %d / %d" % [Tuning.points(id), Tuning.PARTS.size() * Tuning.LEVELS]
 	var path := _model_file(entry)
 	if _loaded.has(path) or ResourceLoader.has_cached(path):
 		_build_preview()
 		return
 	if _preview:
 		_preview.visible = false
-	_status.text = "Carico l'auto..."
+	_status.text = "Loading the car..."
 	_status.visible = true
 	if not _pending.has(path):
 		_pending.append(path)
@@ -482,29 +519,38 @@ func _refresh() -> void:
 	_rep_label.text = UiKit.thousands(SaveGame.reputation)
 	var tune := _mode == "tune"
 	for b in _arrows:
-		b.visible = not tune and _list.size() > 1 and not _color_panel.visible
+		b.visible = not officina and _list.size() > 1 and not _color_panel.visible
 	for b in _car_arrows:
-		b.visible = tune and _list.size() > 1
-	_paint_button.visible = _mode == "mine" and owned
-	_tune_button.visible = _mode == "mine" and owned
-	_action.visible = not tune and id != ""
+		b.visible = officina and _list.size() > 1
+	_paint_button.visible = false   # painting is in the workshop now (PAINT tab)
+	_tune_button.visible = true
+	_action.visible = not officina and id != ""
 	_sell.visible = _mode == "mine" and owned and SaveGame.owned.size() > 1
 	_sell_armed = 0.0
 	if _sell.visible:
-		_sell.set_caption("VENDI  %s $" % UiKit.thousands(Tuning.sale_value(id)))
+		_sell.set_caption("SELL  %s $" % UiKit.thousands(Tuning.sale_value(id)))
 	_action.disabled = false
 	if _mode == "shop" and id != "":
 		var price := CarCatalog.price(id)
 		_action.icon_kind = "shop"
-		_action.set_caption("COMPRA  %s $" % UiKit.thousands(price), Neon.YELLOW)
+		_action.set_caption("BUY  %s $" % UiKit.thousands(price), Neon.YELLOW)
 		_action.disabled = SaveGame.money < price
 	elif id == SaveGame.car:
 		# Stefano: on the car in use the button becomes "buy a new one".
 		_action.icon_kind = "for_sale"
-		_action.set_caption("ACQUISTA NUOVA", Neon.YELLOW)
+		_action.set_caption("BUY A NEW ONE", Neon.YELLOW)
 	else:
 		_action.icon_kind = "switch_car"
-		_action.set_caption("GUIDA QUESTA", Neon.GREEN)
+		_action.set_caption("DRIVE THIS ONE", Neon.GREEN)
+	# NR-UI-002: BUY A NEW ONE is the approved picture NR-BTN-014 (same action: opens FOR SALE); BUY ... $ and
+	# DRIVE THIS ONE have no picture in the document and stay as they were
+	var nuova := _mode != "shop" and id != "" and id == SaveGame.car
+	_action.immagine = Neon.nr_button("014_buy_new") if nuova else null
+	_action.offset_left = -NR_PRINCIPALE * 0.5 if nuova else -200.0
+	_action.offset_right = NR_PRINCIPALE * 0.5 if nuova else 200.0
+	_action.offset_top = -12 - NR_PRINCIPALE if nuova else -92.0
+	_action.offset_bottom = -12 if nuova else -18.0
+	_action.queue_redraw()
 	if tune and id != "":
 		var lv := SaveGame.levels_of(id)
 		var col: Color = PART_COLORS[_part]
@@ -539,7 +585,7 @@ func _build_preview() -> void:
 	if _preview:
 		_preview.queue_free()
 	var id := _id()
-	_preview = CarModel.build(Color(0, 0, 0, 0), false, id)
+	_preview = CarModel.build(Color(0, 0, 0, 0), id)
 	_paint_mats.clear()
 	if _owned():
 		_paint_mats = CarModel.paint_model(_preview, id, SaveGame.color_of(id))
@@ -733,14 +779,14 @@ func _on_action() -> void:
 		SaveGame.owned.append(id)
 		SaveGame.car = id
 		SaveGame.save_game()
-		_say("%s è tua!" % _list[_index]["name"])
+		_say("%s is yours!" % _list[_index]["name"])
 		_set_mode("mine", id)
 	elif id == SaveGame.car:
 		_set_mode("shop")
 	else:
 		SaveGame.car = id
 		SaveGame.save_game()
-		_say("Guiderai la %s" % _list[_index]["name"])
+		_say("Now driving the %s" % _list[_index]["name"])
 		_refresh()
 
 
@@ -751,17 +797,17 @@ func _on_sell() -> void:
 		return
 	if _sell_armed <= 0.0:
 		_sell_armed = 3.0
-		_sell.set_caption("SICURO? +%s $" % UiKit.thousands(Tuning.sale_value(id)))
+		_sell.set_caption("SURE? +%s $" % UiKit.thousands(Tuning.sale_value(id)))
 		return
 	var car_name: String = _list[_index]["name"]
 	var got := SaveGame.sell(id)
 	if got > 0:
-		_say("%s venduta: +%s $" % [car_name, UiKit.thousands(got)])
+		_say("%s sold: +%s $" % [car_name, UiKit.thousands(got)])
 		_set_mode("mine", SaveGame.car)
 
 
 func _open_colors() -> void:
-	if not _owned() or _mode != "mine":
+	if not _owned() or _mode != "paint":
 		return
 	_color_panel.visible = true
 	_sync_swatches()
@@ -787,7 +833,7 @@ func _pick_color(c: Color) -> void:
 	if _paint_mats.is_empty() and _preview:
 		_paint_mats = CarModel.paint_model(_preview, _id(), c)
 	for m in _paint_mats:
-		m.albedo_color = c
+		CarModel.set_paint(m, c)
 	_sync_swatches()
 
 
@@ -812,7 +858,7 @@ func _buy_part(part: int) -> void:
 	SaveGame.save_game()
 	_say("%s: stage %d" % [Tuning.PARTS[part], lv[part]])
 	_refresh()
-	_info.text = "Stage montati: %d / %d" % [Tuning.points(id), Tuning.PARTS.size() * Tuning.LEVELS]
+	_info.text = "Stages fitted: %d / %d" % [Tuning.points(id), Tuning.PARTS.size() * Tuning.LEVELS]
 
 
 ## Dragging on the screen (not on a button) turns the car.
@@ -827,7 +873,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------- Leaving ----------
 
-func _back() -> void:
+func _back(scene := GARAGE_SCENE) -> void:
 	if _leaving:
 		return
 	_leaving = true
@@ -841,4 +887,4 @@ func _back() -> void:
 	_pending.clear()
 	_loaded.clear()
 	CarModel.clear_cache()
-	get_tree().change_scene_to_file(GARAGE_SCENE)
+	get_tree().change_scene_to_file(scene)

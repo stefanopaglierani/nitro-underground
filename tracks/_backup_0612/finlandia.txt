@@ -1,0 +1,29 @@
+# RALLY FINLAND (Stefano 4/12/2026: "completely snowed in, few houses, many woods, dense vegetation,
+# and here too there can be quite a lot of corners"). It replaces the square circuit.
+START
+STRAIGHT 200
+RIGHT 60 80
+LEFT 45 70
+S-BEND RIGHT 25 120
+RIGHT 75 60
+STRAIGHT 150
+CLIMB 4              # up through the woods
+LEFT 60 80
+RIGHT 90 60
+STRAIGHT 120
+FLAT
+S-BEND LEFT 25 110
+RIGHT 45 90
+LEFT 50 70
+DESCENT 4             # down towards the frozen lake
+RIGHT 90 70
+STRAIGHT 180
+LEFT 40 90
+RIGHT 70 60
+FLAT
+S-BEND RIGHT 20 140
+STRAIGHT 150
+RIGHT 60 80
+LEFT 45 90
+RIGHT 110 70
+STRAIGHT 150
